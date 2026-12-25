@@ -902,19 +902,26 @@
       { id: 'biscuit', name: 'Biscuits (2 pcs)', cat: 'pg', unit: '2 pcs', cal: 95, pro: 1, keys: ['biscuit','biscuits'] },
       { id: 'maggi', name: 'Maggi (1 pack)', cat: 'pg', unit: '1 bowl', cal: 310, pro: 7, warn: 'Maida heavy — eggs add karo aur dinner light rakho.', keys: ['maggi','noodles'] },
       { id: 'momos', name: 'Momos (6 pcs)', cat: 'pg', unit: '1 plate', cal: 280, pro: 10, keys: ['momo','momos'] },
-      { id: 'cold_drink', name: 'Cold Drink (250ml)', cat: 'pg', unit: '1 glass', cal: 105, pro: 0, keys: ['coke','pepsi','cold drink'] }
+      { id: 'cold_drink', name: 'Cold Drink (250ml)', cat: 'pg', unit: '1 glass', cal: 105, pro: 0, keys: ['coke','pepsi','cold drink'] },
+      { id: 'chicken_biryani', name: 'Chicken Biryani (2 pcs chicken)', cat: 'pg', unit: '1 plate', cal: 650, pro: 25, warn: 'Eat 60–70% rice + both chicken pcs + dahi. Dinner: skip rice, 1–2 roti + 3–4 egg whites + 25m walk!', keys: ['chicken biryani','biryani'] },
+      { id: 'naan_chole', name: 'Naan + Chole Plate (outside)', cat: 'pg', unit: '1 plate', cal: 620, pro: 16, warn: 'Maida heavy — ask for plain naan/roti (no butter). Dinner: 3–4 egg whites + salad + 25m walk!', keys: ['naan chole','naan sabji','naan aur chole','naan with chole'] },
+      { id: 'naan', name: 'Plain / Butter Naan', cat: 'pg', unit: '1 pc', cal: 290, pro: 8, warn: 'Skip butter & prefer tandoori roti when possible.', keys: ['butter naan','plain naan','naan'] },
+      { id: 'puri_sabji', name: 'Puri Sabji Plate (outside)', cat: 'pg', unit: '1 plate', cal: 600, pro: 9, warn: 'High oil + low protein — max 3 puri. Dinner: 1 roti max + 3–4 egg whites + dahi + 30m walk!', keys: ['puri sabji','poori sabji','puri aloo'] }
     ];
 
     const LUNCH_SWAPS = [
-      { id: 'soya', label: 'Soya + Dahi + Eggs', pg: 'Kettle Bowl', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
+      { id: 'soya', label: 'Soya + Dahi + Eggs (Best)', pg: 'Kettle Bowl', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
       { id: 'paneer', label: 'Real Paneer + Sprouts', pg: 'No-Cook', hack: '100g real paneer + sprouts + 100g dahi + salad', cal: 495, pro: 32 },
-      { id: 'chicken', label: 'Tandoori Chicken', pg: 'Clean Order', hack: '130–150g plain tandoori chicken tikka + salad', cal: 340, pro: 38 },
-      { id: 'eggs', label: 'Egg Chaat + Oats', pg: 'Kettle Quick', hack: '4 boiled eggs (2W+2Ew) + salad + 35g hot-water oats', cal: 400, pro: 30 }
+      { id: 'chicken', label: 'Tandoori Chicken (Clean)', pg: 'Clean Order', hack: '130–150g plain tandoori chicken tikka + salad', cal: 340, pro: 38 },
+      { id: 'eggs', label: 'Egg Chaat + Oats', pg: 'Kettle Quick', hack: '4 boiled eggs (2W+2Ew) + salad + 35g hot-water oats', cal: 400, pro: 30 },
+      { id: 'biryani', label: 'Chicken Biryani (2 pcs)', pg: 'Outside Order', hack: 'Eat ~65% rice + both chicken pcs + plain dahi (skip oily salan). Tonight: skip rice, 1–2 roti + 3 egg whites + 25m walk.', cal: 650, pro: 25 },
+      { id: 'naan_chole', label: 'Naan + Chole (Outside)', pg: 'Outside Meal', hack: 'Ask for plain naan / tandoori roti (no butter) + drained chole. Tonight: 3–4 egg whites + salad + 25m walk.', cal: 620, pro: 16 },
+      { id: 'puri_sabji', label: 'Puri Sabji (Outside)', pg: 'Outside Meal', hack: 'Max 3 puri + light sabji (leave oil). Tonight: 1 roti max + 3–4 egg whites + dahi + 30m walk.', cal: 600, pro: 9 }
     ];
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-25.4',
+        configVersion: '2026-12-25.5',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 110, waterL: 3.0, walkMin: 30 },
         weekPlan: {
@@ -1438,7 +1445,7 @@
     function offlineAdvice(text, parsed, hasPhoto) {
       const log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log), t = state.config.targets;
       const cl = t.calories - tot.cal, pl = Math.max(0, Math.round((t.protein - tot.pro)*10)/10);
-      if (hasPhoto && (!parsed || !parsed.logged.length)) return { text: 'Photo received. Add a free Gemini key in **Profile → AI Coach** for automatic photo analysis, or tap what was on your plate:', photoTags: ['paratha','roti','rice','rajma','chole','analog_paneer','egg_whole','soya','samosa','chicken_tikka'] };
+      if (hasPhoto && (!parsed || !parsed.logged.length)) return { text: 'Photo received. Add a free Gemini key in **Profile → AI Coach** for automatic photo analysis, or tap what was on your plate:', photoTags: ['chicken_biryani','naan_chole','puri_sabji','paratha','roti','rajma','analog_paneer','egg_whole','soya','chicken_tikka'] };
       if (parsed && parsed.logged.length) {
         let out = `Logged. Today stands at **${tot.cal}/${t.calories} kcal** (${cl>=0?cl+' left':Math.abs(cl)+' over'}) and **${tot.pro}/${t.protein}g protein**.`;
         if (parsed.warnings.length) out += `\n\n- ${parsed.warnings[0]}`;
@@ -1446,11 +1453,13 @@
         return { text: out };
       }
       const l = text.toLowerCase();
+      if (l.includes('biryani')) return { text: '### Chicken Biryani Day\n- Eat **60–70% rice** + **both chicken pieces** + plain dahi (skip oily salan)\n- **Evening:** black coffee + 1 fruit only\n- **Dinner:** skip rice, **1–2 roti + 3–4 egg whites** + salad\n- **Walk:** 25 min brisk walk' };
+      if (l.includes('naan') || l.includes('puri sabji')) return { text: '### Heavy Outside Lunch Fix\n- Ask for **plain naan / tandoori roti** (no butter), or max **3 puri**\n- **Evening:** black coffee + 1 fruit (skip chana/makhana)\n- **Dinner:** **1 roti max + 3–4 egg whites + dahi + salad**\n- **Walk:** 25–30 min after dinner' };
       if (l.includes('status') || l.includes('bacha')) return { text: `### Today\n- **Calories:** ${tot.cal} / ${t.calories} kcal (${cl>=0?cl+' left':Math.abs(cl)+' over'})\n- **Protein:** ${tot.pro} / ${t.protein}g (${pl}g left)\n- **Habits:** ${log.waterL.toFixed(1)}L water · ${log.walkMin}m walk` };
       if (l.includes('samosa') || l.includes('cheat')) return { text: 'One cheat meal won\'t hurt. Cut 1 roti at dinner, eat **2–3 egg whites + salad**, and walk **25 min**.' };
       if (l.includes('analog') || l.includes('paneer') || l.includes('bhature')) return { text: '**Saturday rule:** 1 bhature + drained chole. Skip or limit **analog paneer** (palm oil + starch) and add boiled eggs + dahi.' };
       if (l.includes('craving') || l.includes('bhookh') || l.includes('raat')) return { text: '### Late Craving\n- Warm water, wait 10 min\n- **2 boiled egg whites** (~35 kcal)\n- Cucumber + chaat masala\n- **20g makhana**' };
-      return { text: `Today: **${tot.cal}/${t.calories} kcal · ${tot.pro}/${t.protein}g P**. Tell me what you ate (e.g. *"2 paratha 3 eggs"*), or use **Menu** / **Photo**.` };
+      return { text: `Today: **${tot.cal}/${t.calories} kcal · ${tot.pro}/${t.protein}g P**. Tell me what you ate (e.g. *"chicken biryani"* or *"2 paratha 3 eggs"*), or use **Menu** / **Photo**.` };
     }
 
     function logCatalogItems(sel, sourceLabel) {
@@ -1477,6 +1486,7 @@
       const p = state.config.profile, t = state.config.targets, log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log);
       return `You are PG FitCoach, a calm, concise Indian nutrition coach replying in Hinglish.
 Profile: ${p.age}${p.gender}, ${p.height}, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg. Sedentary, Indian PG, NO gas, ONLY electric kettle, non-veg.
+Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (~620 kcal/16g P). Adjust rest of day practically without guilt (lighter snack, egg whites + salad + 1–2 roti dinner, 25–30 min walk).
 Today (${weekdayKey().toUpperCase()}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk.
 Rules: Saturday analog paneer is palm oil+starch (not real protein). Never combine roti + rice.
 Keep replies concise, structured with short bullets and **bold** numbers (max 5-7 lines). For meal photos, estimate items + kcal/protein + one clear next step.`;
