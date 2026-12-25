@@ -26,8 +26,14 @@ class WebAppBridge(
 
     @JavascriptInterface
     fun getAppInfo(): String {
-        val isDark = (activity.resources.configuration.uiMode and
+        val systemDark = (activity.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val themeMode = prefs.getString("theme_mode", "dark") ?: "dark"
+        val isDark = when (themeMode) {
+            "light" -> false
+            "dark" -> true
+            else -> systemDark
+        }
         val otaUrl = prefs.getString("ota_url", BuildConfig.DEFAULT_OTA_URL) ?: ""
         return JSONObject().apply {
             put("isNativeAndroid", true)
@@ -35,8 +41,18 @@ class WebAppBridge(
             put("versionCode", BuildConfig.VERSION_CODE)
             put("packageName", BuildConfig.APPLICATION_ID)
             put("otaUrl", otaUrl)
+            put("themeMode", themeMode)
             put("isDark", isDark)
         }.toString()
+    }
+
+    @JavascriptInterface
+    fun setThemeMode(mode: String) {
+        val safe = if (mode in listOf("system", "dark", "light")) mode else "dark"
+        prefs.edit().putString("theme_mode", safe).apply()
+        activity.runOnUiThread {
+            activity.applySavedTheme()
+        }
     }
 
     @JavascriptInterface

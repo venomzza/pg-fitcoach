@@ -3,25 +3,16 @@
 Personal PG fat-loss diet tracker & multimodal AI coach built for **24M, 5'11", 90 kg → 76 kg**, kettle-only, non-veg, Indian PG menu.
 
 ## Direct Download (Phone)
-* **Download APK (`v1.1.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.1.0.apk
+* **Download APK (`v1.2.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.2.0.apk
 * **GitHub Releases Page:** https://github.com/venomzza/pg-fitcoach/releases
 * **Live OTA Manifest URL (pre-baked in app):**
   ```
   https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json
   ```
 
-## What's New in `v1.1.0`
-* **Redesigned UI:** Hero Calorie Ring, sleek mini progress bars (protein, water, walk), custom SVG icons, dark/light theme bar sync, and smooth bottom sheets.
-* **Multimodal Coach:**
-  * **Photo:** Capture from Camera or pick from Gallery (auto-analyzed when Gemini AI key is configured, or instant tag-picker offline).
-  * **Menu Picker:** Searchable PG + Kettle + Cheats sheet with quantity steppers (`+`/`-`) and 1-tap `Log & Tell Coach`.
-  * **Voice Note:** Native Android `SpeechRecognizer` (`en-IN` / `hi-IN`) that auto-parses Hinglish speech (e.g. `"2 paratha 3 ande 500ml paani"`) and logs directly with Undo.
-  * **AI Coach Setup Sheet:** Paste your personal free Google AI Studio Gemini key (`gemini-helium`) stored strictly locally on your phone (never pushed to GitHub).
-* **OTA Check Cache-Buster:** Ensures `Check for Update` fetches fresh `update.json` immediately.
-
-## Publishing Future OTA Updates
-1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Build with the **same signing keystore**: `gradle --no-daemon assembleDebug`.
-3. Copy APK into `releases/` and update `update.json` with new `sha256` & `releaseNotes`.
-4. Commit, push to `main`, and tag a GitHub Release.
-5. In the app on your phone: tap **Update** → **Check for App Update** → **Download & Install**!
+## What's New in `v1.2.0`
+* **Android 15 Edge-to-Edge Safe-Area Fix:** Proper `WindowInsetsCompat` padding for status bar, camera cutout, gesture bar, and soft keyboard (`IME`).
+* **New Obsidian & Athletic Coral Theme:** Deep graphite dark mode + warm editorial light mode, switchable (`Dark` / `Light` / `System`) inside **Profile**.
+* **Proper Profile & Settings Tab:** Standard app layout holding Edit Profile & Targets, Theme Picker, AI Coach API Settings, **App Updates (OTA `Check`)**, Weekly Report Sync, and JSON Backup/Import.
+* **Redesigned Full-Height Coach Chat:** Dedicated flex chat layout with crisp **Markdown rendering** (`**bold**`, bullets, headings, code), animated 3-dot typing indicator, keyboard-aware bottom nav auto-hide, Photo (Camera/Gallery), Menu Picker, and Native Voice Note Hinglish auto-logger.
+* **Plan Tab:** Combines **Week Menu** and **Grocery List** with a clean segmented toggle.

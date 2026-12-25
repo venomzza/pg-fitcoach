@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.1.0.apk",
-  "sha256": "acba54bbfa609c405159ebef0905056198d979fb01911ce31dd63b16425fbc4c",
-  "releaseNotes": "Major v1.1.0 upgrade:\n• Brand new UI with Calorie Ring hero card, custom SVG icons & smooth bottom sheets\n• Multimodal Coach: send Meal Photos (Camera/Gallery), pick from PG/Kettle Menu Sheet, or speak Voice Notes (Hindi/Hinglish auto-logger with Undo)\n• Optional personal Gemini AI setup (gemini-helium) stored only locally on your phone for real meal photo analysis\n• OTA cache-buster fix for instant update checks"
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.2.0.apk",
+  "sha256": "b26baa23f9761852534d6f133abc02cf90c90a2589a2ed10f653ab1a2ad2faf5",
+  "releaseNotes": "v1.2.0 Major Polish:\n• Fixed Android 15 edge-to-edge safe-area insets (no more status bar / gesture bar overlap!)\n• New Obsidian & Athletic Coral theme (switch Dark / Light / System in Profile)\n• Proper Profile & Settings tab housing App Updates (OTA), Edit Targets, AI Coach settings & Backup/Sync\n• Fully redesigned full-height Coach AI chat with rich Markdown formatting (no raw **stars**!), animated typing dots & keyboard auto-fit"
 }

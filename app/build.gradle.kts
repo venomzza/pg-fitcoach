@@ -11,8 +11,8 @@ android {
         applicationId = "com.pgfitcoach.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         // Default OTA manifest URL (baked in so Check for Update works out of the box)
         buildConfigField("String", "DEFAULT_OTA_URL", "\"https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json\"")

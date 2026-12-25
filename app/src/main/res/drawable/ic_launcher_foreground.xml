@@ -4,11 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Clean stylized leaf + checkmark representing fit nutrition -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M54,28C40,28 31,39 31,54c0,14 10,26 23,26c13,0 23,-12 23,-26C77,39 68,28 54,28zM54,72c-8.5,0 -15,-7.5 -15,-18c0,-10.5 6.5,-18 15,-18c8.5,0 15,7.5 15,18C69,64.5 62.5,72 54,72z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,28C40,28 31,39 31,54c0,14 10,26 23,26c13,0 23,-12 23,-26C77,39 68,28 54,28zM54,73c-9,0 -16,-8 -16,-19c0,-11 7,-19 16,-19c9,0 16,8 16,19C70,65 63,73 54,73z" />
-    <path
-        android:fillColor="#A7F3D0"
         android:pathData="M49.5,63.2L41.8,55.5l3.5,-3.5l4.2,4.2l11.2,-11.2l3.5,3.5z" />
 </vector>

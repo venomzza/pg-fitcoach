@@ -3,11 +3,13 @@ package com.pgfitcoach.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
@@ -22,10 +24,14 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -33,6 +39,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private lateinit var otaUpdater: OtaUpdater
     private var speechRecognizer: SpeechRecognizer? = null
@@ -54,8 +61,31 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         otaUpdater = OtaUpdater(this)
+        rootContainer = FrameLayout(this)
         webView = WebView(this)
-        setContentView(webView)
+        rootContainer.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(rootContainer)
+
+        // Properly respect status bar, camera cutout, gesture nav bar & keyboard on Android 15 edge-to-edge
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottom = maxOf(bars.bottom, ime.bottom)
+            view.setPadding(bars.left, bars.top, bars.right, bottom)
+            val kbOpen = ime.bottom > bars.bottom
+            webView.evaluateJavascript("window.__onKeyboardChange && window.__onKeyboardChange($kbOpen);", null)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        applySavedTheme()
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -354,9 +384,31 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun syncThemeToWeb() {
-        val isDark = (resources.configuration.uiMode and
+    fun applySavedTheme() {
+        val prefs = getSharedPreferences("pg_fitcoach_prefs", Context.MODE_PRIVATE)
+        val systemDark = (resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        webView.evaluateJavascript("window.__applyTheme && window.__applyTheme($isDark);", null)
+        val mode = prefs.getString("theme_mode", "dark") ?: "dark"
+        val isDark = when (mode) {
+            "light" -> false
+            "dark" -> true
+            else -> systemDark
+        }
+        val bg = Color.parseColor(if (isDark) "#0C0D10" else "#F7F7F5")
+        val navBg = Color.parseColor(if (isDark) "#121419" else "#FFFFFF")
+        if (::rootContainer.isInitialized) rootContainer.setBackgroundColor(bg)
+        window.statusBarColor = bg
+        window.navigationBarColor = navBg
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !isDark
+        controller.isAppearanceLightNavigationBars = !isDark
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(bg)
+            webView.evaluateJavascript("window.__applyTheme && window.__applyTheme($isDark, '$mode');", null)
+        }
+    }
+
+    private fun syncThemeToWeb() {
+        applySavedTheme()
     }
 }

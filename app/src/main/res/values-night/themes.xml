@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PGFitCoach" parent="android:Theme.DeviceDefault.NoActionBar">
-        <item name="android:statusBarColor">#0B110F</item>
-        <item name="android:navigationBarColor">#121A17</item>
+        <item name="android:statusBarColor">#0C0D10</item>
+        <item name="android:navigationBarColor">#121419</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">#0B110F</item>
+        <item name="android:windowBackground">#0C0D10</item>
     </style>
 </resources>
