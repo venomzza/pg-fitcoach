@@ -4,10 +4,35 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Minimalist luxury nutrition bowl silhouette (crisp ivory) -->
     <path
-        android:fillColor="#FF6B35"
-        android:pathData="M54,28C40,28 31,39 31,54c0,14 10,26 23,26c13,0 23,-12 23,-26C77,39 68,28 54,28zM54,72c-8.5,0 -15,-7.5 -15,-18c0,-10.5 6.5,-18 15,-18c8.5,0 15,7.5 15,18C69,64.5 62.5,72 54,72z" />
+        android:fillColor="#F4F4F5"
+        android:pathData="M31,55h46c0,12.5 -9.6,21.5 -23,21.5S31,67.5 31,55z" />
+    <!-- Subtle bowl rim accent -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M49.5,63.2L41.8,55.5l3.5,-3.5l4.2,4.2l11.2,-11.2l3.5,3.5z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F4F4F5"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M29,51.5h50" />
+    <!-- Subtle bowl base stand -->
+    <path
+        android:fillColor="#D4D4D8"
+        android:pathData="M43,78.5h22c0,2.2 -1.6,3.5 -3.6,3.5H46.6c-2,0 -3.6,-1.3 -3.6,-3.5z" />
+    <!-- Fresh sage-emerald leaf rising cleanly above the bowl (diet / clean nutrition) -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M53.5,46.5c0,-11.5 8,-19.5 18.5,-19.5c0.8,10.5 -5.8,19.5 -18.5,19.5z" />
+    <!-- Leaf center vein -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#064E3B"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M55,44.8c4,-5 9.2,-10 14.5,-14.2" />
+    <!-- Minimal secondary balanced dot (clean meal grain / macro) -->
+    <path
+        android:fillColor="#34D399"
+        android:fillAlpha="0.65"
+        android:pathData="M41.5,39.5c3.5,-2.5 8.5,-1.5 10.2,3.5c-4.8,2.2 -9,0.5 -10.2,-3.5z" />
 </vector>

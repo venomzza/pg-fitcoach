@@ -394,8 +394,8 @@ class MainActivity : Activity() {
             "dark" -> true
             else -> systemDark
         }
-        val bg = Color.parseColor(if (isDark) "#0C0D10" else "#F7F7F5")
-        val navBg = Color.parseColor(if (isDark) "#121419" else "#FFFFFF")
+        val bg = Color.parseColor(if (isDark) "#09090B" else "#F6F6F4")
+        val navBg = Color.parseColor(if (isDark) "#0D0D10" else "#FFFFFF")
         if (::rootContainer.isInitialized) rootContainer.setBackgroundColor(bg)
         window.statusBarColor = bg
         window.navigationBarColor = navBg
