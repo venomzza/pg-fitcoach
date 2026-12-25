@@ -1,7 +1,7 @@
 {
   "versionCode": 1,
   "versionName": "1.0.0",
-  "apkUrl": "https://github.com/venomzza/pg-fitcoach/releases/download/v1.0.0/PGFitCoach-v1.0.0.apk",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.0.0.apk",
   "sha256": "962b4382c0dc01a2042121d0258aef7ecb28c4ce1f7c138de2443966d2b8872f",
   "releaseNotes": "Initial PG FitCoach Android release: Today tracker, Mon-Sun PG menu, kettle lunch swaps, grocery checklist, weight trend chart, offline smart Coach AI, and native self-updating APK OTA."
 }

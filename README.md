@@ -3,8 +3,8 @@
 Personal PG fat-loss diet tracker & coach built for **24M, 5'11", 90 kg → 76 kg**, kettle-only, non-veg, Indian PG menu.
 
 ## Direct Download (Phone)
-* **Latest APK:** https://github.com/venomzza/pg-fitcoach/releases/latest/download/PGFitCoach-v1.0.0.apk
-* **All Releases:** https://github.com/venomzza/pg-fitcoach/releases
+* **Download APK (`v1.0.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.0.0.apk
+* **GitHub Releases Page:** https://github.com/venomzza/pg-fitcoach/releases
 * **Live OTA Manifest URL (pre-baked in app):**
   ```
   https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json
@@ -22,10 +22,11 @@ Personal PG fat-loss diet tracker & coach built for **24M, 5'11", 90 kg → 76 k
    ```bash
    gradle --no-daemon assembleDebug
    ```
-3. Compute SHA-256:
+3. Copy the new APK to `releases/PGFitCoach-v1.0.1.apk` and compute SHA-256:
    ```bash
-   sha256sum app/build/outputs/apk/debug/PGFitCoach-v1.0.1.apk
+   cp app/build/outputs/apk/debug/PGFitCoach-v1.0.1.apk releases/
+   sha256sum releases/PGFitCoach-v1.0.1.apk
    ```
-4. Create a new GitHub Release (`v1.0.1`) and upload `PGFitCoach-v1.0.1.apk`.
-5. Update `update.json` on `main` with the new `versionCode`, `versionName`, `apkUrl`, `sha256`, and `releaseNotes` and push.
+4. Update `update.json` with the new `versionCode`, `versionName`, `apkUrl`, `sha256`, and `releaseNotes`.
+5. Commit, push to `main`, and tag a new release (`v1.0.1`).
 6. On the phone, open PG FitCoach → **Check for Update** → **Download & Install**!
