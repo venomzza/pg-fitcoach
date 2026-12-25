@@ -6,319 +6,470 @@
   <title>PG FitCoach</title>
   <style>
     :root {
-      --bg: #F4F6F5;
-      --card: #FFFFFF;
-      --card-muted: #EEF2F0;
-      --border: #DCE3DF;
-      --text: #111815;
-      --muted: #5A6B64;
-      --primary: #0F766E;
-      --primary-text: #FFFFFF;
-      --success: #15803D;
-      --warning: #B45309;
-      --error: #B91C1C;
-      --accent: #0284C7;
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --bg: #F6F8F7;
+      --surface: #FFFFFF;
+      --surface-2: #EEF3F1;
+      --surface-3: #E3EBE7;
+      --border: #DCE5E1;
+      --text: #0F1B17;
+      --muted: #5C7068;
+      --primary: #0D9488;
+      --primary-strong: #0F766E;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --primary-fg: #FFFFFF;
+      --success: #16A34A;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warning: #D97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --water: #0284C7;
+      --water-soft: rgba(2, 132, 199, 0.12);
+      --shadow: 0 2px 10px rgba(15, 27, 23, 0.05);
+      --nav-bg: rgba(255, 255, 255, 0.96);
     }
     html.dark {
-      --bg: #0E1412;
-      --card: #161F1C;
-      --card-muted: #1E2A26;
-      --border: #273530;
-      --text: #ECF2EF;
-      --muted: #93A69E;
-      --primary: #14B8A6;
-      --primary-text: #062522;
-      --success: #22C55E;
-      --warning: #F59E0B;
-      --error: #F87171;
-      --accent: #38BDF8;
+      --bg: #0B110F;
+      --surface: #121A17;
+      --surface-2: #1A2521;
+      --surface-3: #22312B;
+      --border: #253630;
+      --text: #EDF4F1;
+      --muted: #8FA59C;
+      --primary: #2DD4BF;
+      --primary-strong: #14B8A6;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --primary-fg: #052622;
+      --success: #4ADE80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warning: #FBBF24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --water: #38BDF8;
+      --water-soft: rgba(56, 189, 248, 0.14);
       --shadow: none;
+      --nav-bg: rgba(18, 26, 23, 0.96);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 14px; line-height: 1.45;
+      overflow-x: hidden;
     }
-    button, input, select, textarea { font-family: inherit; font-size: 13px; color: var(--text); }
-    .container { max-width: 720px; margin: 0 auto; padding: 12px 12px 84px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
-    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .between { justify-content: space-between; }
-    .muted { color: var(--muted); }
-    .xs { font-size: 12px; }
-    .sm { font-size: 13px; }
-    .bold { font-weight: 700; }
-    .semi { font-weight: 600; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
     .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .grow { flex: 1; min-width: 0; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .xs { font-size: 12px; }
+    .xxs { font-size: 11px; }
+    .sm { font-size: 13px; }
+    .muted { color: var(--muted); }
+    .bold { font-weight: 700; }
+    .semi { font-weight: 600; }
 
-    /* Header */
-    .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-    h2 { margin: 0; font-size: 14px; font-weight: 700; }
-    .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--card-muted); border: 1px solid var(--border); color: var(--text); }
-    .badge-pro { color: var(--success); background: transparent; border: 1px solid var(--border); }
-    .badge-cal { color: var(--text); background: transparent; border: 1px solid var(--border); }
+    /* Layout Shell */
+    .app { max-width: 680px; margin: 0 auto; padding: 10px 12px 92px; display: flex; flex-direction: column; gap: 12px; }
+    .app.coach-mode { padding-bottom: 148px; }
 
-    /* Buttons */
+    /* Top App Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 4px 2px 2px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--primary);
+      color: var(--primary-fg); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      height: 38px; padding: 0 11px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; box-shadow: var(--shadow);
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.round { width: 38px; padding: 0; border-radius: 12px; }
+    .icon-btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .ver-pill {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary); margin-left: 5px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; box-shadow: var(--shadow);
+    }
+    .card-tight { padding: 12px; border-radius: 16px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+    .section-title { font-size: 13px; font-weight: 800; letter-spacing: 0.01em; color: var(--text); }
+
+    /* Hero Ring Card */
+    .hero-grid { display: flex; align-items: center; gap: 16px; }
+    .ring-box { position: relative; width: 126px; height: 126px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .ring-num { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+    .ring-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .ring-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .stats-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .mini-stat { display: flex; flex-direction: column; gap: 4px; }
+    .track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.22,1,.36,1); }
+
+    /* Quick Action Strip */
+    .quick-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border);
+    }
+    .qa-btn {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px;
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .qa-btn:active { transform: scale(0.96); }
+    .qa-btn svg { width: 18px; height: 18px; }
+    .qa-btn.accent { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+    /* Day Strip */
+    .day-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-chip {
+      flex-shrink: 0; min-width: 46px; padding: 7px 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .day-chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    /* Alert Banner */
+    .alert {
+      border-radius: 14px; padding: 10px 12px; background: var(--warning-soft);
+      border: 1px solid var(--warning); font-size: 12px; display: flex; gap: 9px; align-items: flex-start;
+    }
+    .alert-ico { color: var(--warning); flex-shrink: 0; margin-top: 1px; }
+
+    /* Meal Card */
+    .meal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; align-items: flex-start; gap: 11px; box-shadow: var(--shadow);
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .meal-card.done { border-color: var(--success); }
+    .check-circle {
+      width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--border);
+      background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px; cursor: pointer; padding: 0; transition: all 0.18s;
+    }
+    .check-circle.checked { background: var(--success); border-color: var(--success); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text);
+    }
+    .pill.pro { background: var(--success-soft); color: var(--success); }
+    .pill.cal { background: var(--surface-2); color: var(--text); }
+    .pill.water { background: var(--water-soft); color: var(--water); }
+    .pill.warn { background: var(--warning-soft); color: var(--warning); }
+    .pill.primary { background: var(--primary-soft); color: var(--primary); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* Buttons & Inputs */
     .btn {
-      border: 1px solid var(--border); background: var(--card-muted); color: var(--text);
-      padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .btn-success { background: var(--success); color: #FFFFFF; border-color: var(--success); }
     .btn-ghost { background: transparent; color: var(--muted); }
-    .btn-warn { background: transparent; color: var(--warning); border-color: var(--border); }
-    .btn-sm { padding: 6px 10px; border-radius: 9px; font-size: 12px; }
-    .pill-chip {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
-    }
-
-    /* Inputs */
+    .btn-sm { padding: 6px 10px; border-radius: 10px; font-size: 12px; }
     .input, .select, .textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; font-size: 13px; color: var(--text); outline: none;
+      border-radius: 12px; padding: 9px 11px; font-size: 13px; color: var(--text); outline: none;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
 
-    /* Bottom Navigation Bar (Native App Feel!) */
+    /* Bottom Navigation */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: var(--card); border-top: 1px solid var(--border);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+      padding: 6px 6px max(9px, env(safe-area-inset-bottom));
     }
-    .nav-btn {
+    .nav-item {
       border: none; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 4px 2px; font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 2px; font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 12px;
     }
-    .nav-btn .ico { font-size: 16px; line-height: 1.1; }
-    .nav-btn.active { color: var(--primary); }
+    .nav-item svg { width: 21px; height: 21px; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active .nav-ico-wrap { background: var(--primary-soft); border-radius: 12px; padding: 3px 12px; }
+    .nav-ico-wrap { padding: 3px 12px; display: flex; align-items: center; justify-content: center; transition: background 0.18s; }
 
-    /* Day Strip */
-    .strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .strip::-webkit-scrollbar { display: none; }
-    .day-pill {
-      flex-shrink: 0; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    /* Coach Tab */
+    .coach-banner {
+      border-radius: 16px; padding: 12px; border: 1px solid var(--primary);
+      background: var(--primary-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .day-pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
-    .kpi-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .track { height: 7px; border-radius: 999px; background: var(--card-muted); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-
-    /* Alert */
-    .alert {
-      border: 1px solid var(--warning); background: var(--card);
-      border-radius: 12px; padding: 10px 12px; font-size: 12px; display: flex; gap: 8px; align-items: flex-start;
+    .coach-banner.live { border-color: var(--success); background: var(--success-soft); }
+    .dot-live { width: 8px; height: 8px; border-radius: 999px; background: var(--success); flex-shrink: 0; }
+    .chat-stream { display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+    .bubble-wrap { display: flex; flex-direction: column; gap: 4px; max-width: 89%; }
+    .bubble-wrap.user { align-self: flex-end; align-items: flex-end; }
+    .bubble-wrap.bot { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 10px 13px; border-radius: 16px; font-size: 13px; line-height: 1.48;
+      white-space: pre-line; word-break: break-word;
     }
-    .alert-tag { color: var(--warning); font-weight: 800; flex-shrink: 0; }
+    .bubble.user { background: var(--primary); color: var(--primary-fg); border-bottom-right-radius: 4px; }
+    .bubble.bot { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; box-shadow: var(--shadow); }
+    .bubble-img { width: 190px; max-width: 100%; border-radius: 12px; display: block; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.2); }
+    .logged-box {
+      margin-top: 8px; padding: 9px 10px; border-radius: 12px;
+      background: var(--success-soft); border: 1px solid rgba(22, 163, 74, 0.3);
+      font-size: 12px; display: flex; flex-direction: column; gap: 5px; width: 100%;
+    }
+    .photo-tags-box {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .tag-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tag-btn:active { transform: scale(0.95); }
 
-    /* Meal Card */
-    .meal-row { display: flex; align-items: flex-start; gap: 10px; }
-    .chk { width: 19px; height: 19px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; cursor: pointer; }
-    .done-text { text-decoration: line-through; color: var(--muted); }
-    .stack { display: flex; flex-direction: column; gap: 9px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    /* Fixed Coach Composer above Bottom Nav */
+    .composer-wrap {
+      position: fixed; bottom: 64px; left: 0; right: 0; z-index: 34;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 8px 10px 10px;
+    }
+    .composer-inner { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+    .voice-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 12px; background: var(--danger-soft); border: 1px solid var(--danger);
+      font-size: 12px;
+    }
+    .pulse-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--danger); animation: pulse 1s infinite; flex-shrink: 0; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+    .pending-photo {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      background: var(--surface-2); border-radius: 12px; font-size: 12px;
+    }
+    .pending-photo img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+    .composer-bar { display: flex; align-items: center; gap: 6px; }
+    .cmp-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; cursor: pointer; padding: 0;
+    }
+    .cmp-btn.active { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+    .cmp-btn.send { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .cmp-btn svg { width: 19px; height: 19px; }
 
+    /* Bottom Sheet / Modals */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.52);
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    @media (min-width: 600px) { .backdrop { align-items: center; padding: 16px; } }
+    .sheet {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; width: 100%; max-width: 540px; max-height: 86vh;
+      overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (min-width: 600px) { .sheet { border-radius: 20px; } }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: -6px auto 2px; }
+    .divider { height: 1px; background: var(--border); border: none; margin: 0; }
+    .picker-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 11px; border-radius: 13px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .qty-btn.plus { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    /* List Row */
     .item-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 12px;
+      padding: 9px 11px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 12.5px;
     }
-    .del-btn { border: none; background: transparent; color: var(--error); font-weight: 700; cursor: pointer; padding: 2px 6px; font-size: 13px; }
-    .link-btn { border: none; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; font-size: 12px; padding: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 520px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .kpi-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 520px) { .kpi-4 { grid-template-columns: repeat(4, 1fr); } }
 
-    /* Chat */
-    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
-    .msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 12.5px; white-space: pre-line; line-height: 1.45; }
-    .msg-user { align-self: flex-end; background: var(--primary); color: var(--primary-text); border-bottom-right-radius: 4px; }
-    .msg-bot { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
-    .msg-time { font-size: 10px; opacity: 0.7; text-align: right; margin-top: 4px; font-family: ui-monospace, monospace; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.55);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .divider { height: 1px; background: var(--border); border: none; margin: 2px 0; }
-
-    /* Toast */
     .toast {
-      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 70;
-      background: var(--text); color: var(--card); padding: 8px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); white-space: nowrap;
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: var(--text); color: var(--surface); padding: 9px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); white-space: nowrap;
     }
-    .form-grid-extra { display: grid; grid-template-columns: 1.8fr 0.9fr 0.9fr auto; gap: 6px; }
-    @media (max-width: 420px) {
-      .form-grid-extra { grid-template-columns: 1fr 1fr; }
-      .form-grid-extra .span-2 { grid-column: span 2; }
-    }
-    .form-grid-wt { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 8px; align-items: end; }
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12px; }
-    details summary { font-size: 12px; font-weight: 600; cursor: pointer; }
-    details { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .sub-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .svg-wrap { width: 100%; overflow-x: auto; }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .cat-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="app-root" class="app">
     <!-- Top Header -->
-    <header class="card header">
-      <div class="grow">
-        <div class="title-line">
-          <h1>PG FitCoach</h1>
-          <span id="hdr-ver" class="badge mono">v1.0.0</span>
-          <span id="hdr-mode" class="badge">Android App</span>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9"/><path d="m9 12 2 2 4-4"/>
+          </svg>
         </div>
-        <div id="hdr-sub" class="xs muted" style="margin-top:3px;">
-          24M &bull; 5'11" &bull; 90.0 kg &rarr; 76 kg &bull; Kettle-Only
+        <div style="min-width:0;">
+          <div class="row" style="gap:0;">
+            <span class="brand-title">PG FitCoach</span>
+            <span id="hdr-ver" class="ver-pill mono">v1.1.0</span>
+          </div>
+          <div id="hdr-sub" class="brand-sub truncate">24M &bull; 5'11" &bull; 90.0 kg &rarr; 76 kg</div>
         </div>
       </div>
-      <button id="btn-open-ota" type="button" class="btn btn-primary">&#8635; Check for Update</button>
+      <div class="row" style="gap:6px;">
+        <button id="btn-open-ota" type="button" class="icon-btn" aria-label="Check for update">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+          <span>Update</span>
+        </button>
+      </div>
     </header>
 
-    <!-- TODAY TAB -->
-    <section id="tab-today" class="tab-panel stack">
+    <!-- ============ TODAY TAB ============ -->
+    <section id="tab-today" class="tab-panel col">
       <div class="row between">
-        <div id="today-day-pills" class="strip"></div>
-        <span id="today-date-label" class="xs muted mono"></span>
+        <div id="today-day-pills" class="day-strip grow"></div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="row between xs muted"><span>Calories</span><span id="kpi-cal-pct" class="mono">0%</span></div>
-          <div id="kpi-cal-val" class="kpi-val mono">0 / 1,800</div>
-          <div class="track"><div id="kpi-cal-bar" class="fill" style="width:0%; background:var(--primary);"></div></div>
+      <!-- Hero Ring Card -->
+      <div class="card">
+        <div class="hero-grid">
+          <div class="ring-box">
+            <svg viewBox="0 0 120 120" width="126" height="126">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
+              <circle id="ring-progress" cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" stroke-width="11"
+                stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.35s ease, stroke 0.25s;"/>
+            </svg>
+            <div class="ring-center">
+              <div id="ring-left" class="ring-num mono">1,800</div>
+              <div class="ring-lbl">kcal left</div>
+              <div id="ring-eaten" class="ring-sub mono">0 / 1,800</div>
+            </div>
+          </div>
+
+          <div class="stats-col">
+            <div class="mini-stat">
+              <div class="row between xs"><span class="semi">Protein</span><span id="stat-pro" class="mono muted">0 / 110g</span></div>
+              <div class="track"><div id="bar-pro" class="fill" style="width:0%; background:var(--success);"></div></div>
+            </div>
+            <div class="mini-stat">
+              <div class="row between xs"><span class="semi">Water</span><span id="stat-wat" class="mono muted">0.0 / 3.0L</span></div>
+              <div class="track"><div id="bar-wat" class="fill" style="width:0%; background:var(--water);"></div></div>
+            </div>
+            <div class="mini-stat">
+              <div class="row between xs"><span class="semi">Walk</span><span id="stat-wlk" class="mono muted">0 / 30m</span></div>
+              <div class="track"><div id="bar-wlk" class="fill" style="width:0%; background:var(--warning);"></div></div>
+            </div>
+          </div>
         </div>
-        <div class="kpi">
-          <div class="row between xs muted"><span>Protein</span><span id="kpi-pro-pct" class="mono">0%</span></div>
-          <div id="kpi-pro-val" class="kpi-val mono">0 / 110g</div>
-          <div class="track"><div id="kpi-pro-bar" class="fill" style="width:0%; background:var(--success);"></div></div>
-        </div>
-        <div class="kpi">
-          <div class="row between xs muted"><span>Water</span><span id="kpi-wat-pct" class="mono">0%</span></div>
-          <div id="kpi-wat-val" class="kpi-val mono">0.0 / 3.0L</div>
-          <div class="track"><div id="kpi-wat-bar" class="fill" style="width:0%; background:var(--accent);"></div></div>
-        </div>
-        <div class="kpi">
-          <div class="row between xs muted"><span>Walk</span><span id="kpi-wlk-pct" class="mono">0%</span></div>
-          <div id="kpi-wlk-val" class="kpi-val mono">0 / 30 min</div>
-          <div class="track"><div id="kpi-wlk-bar" class="fill" style="width:0%; background:var(--warning);"></div></div>
+
+        <div class="quick-strip">
+          <button type="button" id="qa-water" class="qa-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--water)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span>+250ml</span>
+          </button>
+          <button type="button" id="qa-walk" class="qa-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-4 2 2 3-7-4-2-3 4"/></svg>
+            <span>+15m Walk</span>
+          </button>
+          <button type="button" id="qa-menu" class="qa-btn accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            <span>Log Menu</span>
+          </button>
+          <button type="button" id="qa-voice" class="qa-btn accent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/></svg>
+            <span>Voice Log</span>
+          </button>
         </div>
       </div>
 
       <div id="today-alert" class="alert hidden">
-        <span class="alert-tag">TIP</span>
+        <span class="alert-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </span>
         <span id="today-alert-text"></span>
       </div>
 
-      <div id="today-meals" class="stack"></div>
+      <div class="section-head">
+        <span id="today-meals-heading" class="section-title">Today's Meals</span>
+        <span id="today-date-lbl" class="xxs muted mono"></span>
+      </div>
 
-      <!-- Daily Habits -->
-      <div class="card stack">
-        <h2>Daily Habits</h2>
-        <div class="grid-2">
-          <div class="stack" style="gap:6px;">
-            <div class="row between xs muted"><span>Paani (Goal: 3.0 L)</span><span id="wat-lbl" class="mono" style="color:var(--text);">0.0 L</span></div>
-            <div class="row">
-              <button type="button" data-water="0.25" class="btn btn-sm water-btn">+250ml</button>
-              <button type="button" data-water="0.5" class="btn btn-sm water-btn">+500ml</button>
-              <button type="button" data-water="-0.25" class="btn btn-sm btn-ghost water-btn">-250ml</button>
-            </div>
-          </div>
-          <div class="stack" style="gap:6px;">
-            <div class="row between xs muted"><span>Walk (Goal: 30 min)</span><span id="wlk-lbl" class="mono" style="color:var(--text);">0 min</span></div>
-            <div class="row">
-              <button type="button" data-walk="10" class="btn btn-sm walk-btn">+10 min</button>
-              <button type="button" data-walk="15" class="btn btn-sm walk-btn">+15 min</button>
-              <button type="button" data-walk="reset" class="btn btn-sm btn-ghost walk-btn">Reset</button>
-            </div>
-          </div>
+      <div id="today-meals" class="col"></div>
+
+      <!-- Logged Extras -->
+      <div class="card card-tight col">
+        <div class="row between">
+          <span class="section-title">Extra / Voice / Photo Logs</span>
+          <button type="button" id="btn-today-open-picker" class="btn btn-sm btn-primary">+ Add Food</button>
         </div>
-        <hr class="divider" />
-        <label class="row between xs" style="cursor:pointer;">
-          <span class="row" style="flex-wrap:nowrap;">
-            <input id="chk-nosugar" type="checkbox" class="chk" style="margin:0;" />
-            <span>Black coffee / green tea / bina cheeni chai (no biscuits)</span>
+        <div id="today-extras" class="col" style="gap:6px;"></div>
+        <label class="row between xs" style="padding-top:8px; border-top:1px solid var(--border); cursor:pointer;">
+          <span class="row" style="gap:8px;">
+            <input id="chk-nosugar" type="checkbox" style="width:16px; height:16px; accent-color:var(--primary);" />
+            <span>Aaj sirf black coffee / green tea (no sugar)</span>
           </span>
-          <span class="muted">~150 kcal saved</span>
+          <span class="pill pro">~150 saved</span>
         </label>
       </div>
-
-      <!-- Quick Extra / Cheat Logger -->
-      <div class="card stack">
-        <div class="row between">
-          <h2>Quick Extra / Cheat Add</h2>
-          <span class="xs muted">1-tap add</span>
-        </div>
-        <div class="row">
-          <button type="button" data-extra="Boiled Egg White|17|3.6" class="btn btn-sm extra-chip">+1 Egg White</button>
-          <button type="button" data-extra="Whole Boiled Egg|72|6.3" class="btn btn-sm extra-chip">+1 Whole Egg</button>
-          <button type="button" data-extra="1 Scoop Whey|120|24" class="btn btn-sm extra-chip">+1 Whey</button>
-          <button type="button" data-extra="100g Real Paneer|265|18" class="btn btn-sm extra-chip">+100g Paneer</button>
-          <button type="button" data-extra="PG Chai (Sugar)|100|2" class="btn btn-sm btn-ghost extra-chip">+PG Chai</button>
-          <button type="button" data-extra="1 Samosa|250|4" class="btn btn-sm btn-warn extra-chip">+1 Samosa</button>
-          <button type="button" data-extra="1 Extra Roti|100|3" class="btn btn-sm btn-ghost extra-chip">+1 Roti</button>
-        </div>
-        <form id="custom-extra-form" class="form-grid-extra">
-          <input id="ex-name" class="input span-2" type="text" placeholder="Custom item (e.g. Banana)" required />
-          <input id="ex-cal" class="input" type="number" min="0" placeholder="kcal" required />
-          <input id="ex-pro" class="input" type="number" min="0" step="0.5" placeholder="g P" required />
-          <button type="submit" class="btn btn-primary span-2">Add</button>
-        </form>
-        <div id="today-extras" class="stack" style="gap:6px;"></div>
-      </div>
     </section>
 
-    <!-- WEEK MENU TAB -->
-    <section id="tab-week" class="tab-panel stack hidden">
+    <!-- ============ WEEK MENU TAB ============ -->
+    <section id="tab-week" class="tab-panel col hidden">
       <div class="card row between">
         <div>
-          <h2>Mon–Sun PG Menu + Kettle Hacks</h2>
-          <div class="xs muted">Kisi bhi meal ko Edit kar sakta hai agar PG menu badle.</div>
+          <div class="section-title" style="font-size:15px;">Weekly PG Menu</div>
+          <div class="xs muted">Kisi bhi din ka PG menu badle toh Edit kar lo.</div>
         </div>
-        <span id="week-cfg-ver" class="xs muted mono"></span>
+        <span id="week-cfg-ver" class="pill mono"></span>
       </div>
-      <div id="week-grid" class="stack"></div>
+      <div id="week-grid" class="col"></div>
     </section>
 
-    <!-- GROCERY TAB -->
-    <section id="tab-grocery" class="tab-panel stack hidden">
+    <!-- ============ GROCERY TAB ============ -->
+    <section id="tab-grocery" class="tab-panel col hidden">
       <div class="card row between">
         <div>
-          <h2>PG No-Gas / Kettle Grocery</h2>
-          <div class="xs muted">Fridge ke bina chalne wali items upar hain.</div>
+          <div class="section-title" style="font-size:15px;">Kettle &amp; No-Fridge List</div>
+          <div class="xs muted">Blinkit/Zepto se sidha mangwa lo.</div>
         </div>
         <div class="row">
-          <span id="groc-prog" class="badge mono">0/0</span>
+          <span id="groc-prog" class="pill primary mono">0/0</span>
           <button id="btn-reset-groc" type="button" class="btn btn-sm btn-ghost">Reset</button>
         </div>
       </div>
-      <form id="add-groc-form" class="card row">
-        <input id="groc-input" class="input grow" style="min-width:140px;" type="text" placeholder="Add item (e.g. Chia seeds)" required />
+      <form id="add-groc-form" class="card card-tight row wrap">
+        <input id="groc-input" class="input grow" style="min-width:140px;" type="text" placeholder="Add item (e.g. Peanut butter)" required />
         <select id="groc-cat" class="select" style="width:auto;">
           <option value="fresh">Fresh (3–4 din)</option>
           <option value="monthly">Monthly Dry</option>
@@ -326,139 +477,269 @@
         </select>
         <button type="submit" class="btn btn-primary">Add</button>
       </form>
-      <div id="groc-groups" class="stack"></div>
+      <div id="groc-groups" class="col"></div>
     </section>
 
-    <!-- WEIGHT TAB -->
-    <section id="tab-weight" class="tab-panel stack hidden">
-      <div class="kpi-grid">
-        <div class="kpi"><div class="xs muted">Current</div><div id="wt-cur" class="kpi-val mono">90.0 kg</div></div>
-        <div class="kpi"><div class="xs muted">Change</div><div id="wt-diff" class="kpi-val mono">0.0 kg</div></div>
-        <div class="kpi"><div class="xs muted">Milestone (82)</div><div id="wt-mile" class="kpi-val mono">8.0 kg left</div></div>
-        <div class="kpi"><div class="xs muted">Goal (76)</div><div id="wt-goal" class="kpi-val mono">14.0 kg left</div></div>
+    <!-- ============ WEIGHT TAB ============ -->
+    <section id="tab-weight" class="tab-panel col hidden">
+      <div class="kpi-4">
+        <div class="card card-tight"><div class="xxs muted semi">Current</div><div id="wt-cur" class="mono bold" style="font-size:18px; margin-top:2px;">90.0 kg</div></div>
+        <div class="card card-tight"><div class="xxs muted semi">Change</div><div id="wt-diff" class="mono bold" style="font-size:18px; margin-top:2px;">0.0 kg</div></div>
+        <div class="card card-tight"><div class="xxs muted semi">Milestone</div><div id="wt-mile" class="mono bold" style="font-size:18px; margin-top:2px;">8.0 left</div></div>
+        <div class="card card-tight"><div class="xxs muted semi">Goal 76 kg</div><div id="wt-goal" class="mono bold" style="font-size:18px; margin-top:2px;">14.0 left</div></div>
       </div>
 
-      <form id="wt-form" class="card stack">
-        <div class="form-grid-wt">
-          <div>
-            <label class="xs muted" for="wt-date">Date</label>
+      <form id="wt-form" class="card col">
+        <div class="row" style="align-items:flex-end;">
+          <div class="grow">
+            <label class="xxs muted semi" for="wt-date">Date</label>
             <input id="wt-date" type="date" class="input" required />
           </div>
-          <div>
-            <label class="xs muted" for="wt-val">Weight (kg)</label>
+          <div class="grow">
+            <label class="xxs muted semi" for="wt-val">Weight (kg)</label>
             <input id="wt-val" type="number" step="0.1" min="40" max="200" placeholder="89.4" class="input" required />
           </div>
-          <button type="submit" class="btn btn-primary" style="height:35px;">Log</button>
+          <button type="submit" class="btn btn-primary" style="height:37px;">Log</button>
         </div>
-        <input id="wt-note" type="text" placeholder="Note optional (e.g. Morning empty stomach)" class="input" />
+        <input id="wt-note" type="text" placeholder="Optional note (e.g. Subah khali pet)" class="input" />
       </form>
 
-      <div class="card stack">
+      <div class="card col">
         <div class="row between">
-          <h2>Weight Trend (90 &rarr; 76 kg)</h2>
-          <span class="xs muted">~0.5 kg/week target</span>
+          <span class="section-title">Progress Chart (90 &rarr; 76 kg)</span>
+          <span class="xxs muted">~0.5 kg/week</span>
         </div>
-        <div id="wt-chart" class="svg-wrap"></div>
+        <div id="wt-chart" style="width:100%; overflow-x:auto;"></div>
       </div>
 
-      <div class="card stack">
-        <h2>Weight History</h2>
-        <div id="wt-hist" class="stack" style="gap:6px;"></div>
+      <div class="card col">
+        <span class="section-title">Weight History</span>
+        <div id="wt-hist" class="col" style="gap:6px;"></div>
       </div>
     </section>
 
-    <!-- COACH AI TAB -->
-    <section id="tab-coach" class="tab-panel stack hidden">
-      <div class="card stack">
-        <div class="row between">
-          <div class="grow">
-            <h2>PG Diet Coach AI</h2>
-            <div id="coach-desc" class="xs muted">Offline Smart Coach (aaj ka live data dekh ke reply deta hai)</div>
+    <!-- ============ COACH AI TAB ============ -->
+    <section id="tab-coach" class="tab-panel col hidden">
+      <!-- Setup Banner -->
+      <div id="coach-status-banner" class="coach-banner">
+        <div class="grow" style="min-width:0;">
+          <div class="row" style="gap:6px;">
+            <span id="coach-status-dot" class="dot-live hidden"></span>
+            <span id="coach-banner-title" class="sm bold">Setup AI Coach (Photo + Voice + Chat)</span>
           </div>
-          <button id="btn-toggle-api" type="button" class="btn btn-sm">API Settings</button>
-        </div>
-        <div id="coach-api-panel" class="hidden stack" style="border-top:1px solid var(--border); padding-top:10px;">
-          <div class="xs muted">Backend deployed hone pe apna HTTPS server endpoint URL yahan save karo (Gemini API key backend pe safe rehti hai, app mein nahi).</div>
-          <div class="row">
-            <input id="coach-ep-input" class="input grow" type="url" placeholder="https://your-app.run.app/api/coach" />
-            <button id="btn-save-ep" type="button" class="btn btn-primary btn-sm">Save</button>
-            <button id="btn-clear-ep" type="button" class="btn btn-sm btn-ghost">Offline</button>
+          <div id="coach-banner-sub" class="xxs muted" style="margin-top:2px;">
+            Free Gemini key laga do real meal photo recognition ke liye — offline Menu &amp; Voice already active hain!
           </div>
         </div>
-        <div class="row">
-          <button type="button" data-q="Aaj kitna protein aur calories bache hain?" class="pill-chip coach-q">Aaj ka status?</button>
-          <button type="button" data-q="Aaj 2 samosa kha liye ab dinner mein kya karun?" class="pill-chip coach-q">Samosa cheat</button>
-          <button type="button" data-q="Saturday analog paneer aur chole bhature kaise handle karun?" class="pill-chip coach-q">Analog paneer?</button>
-          <button type="button" data-q="Raat ko bhookh lag rahi hai kettle se kya banaun?" class="pill-chip coach-q">Late craving</button>
-          <button type="button" data-q="Black coffee kyu lene ko bola tha?" class="pill-chip coach-q">Black coffee?</button>
-        </div>
+        <button id="btn-open-coach-setup" type="button" class="btn btn-primary btn-sm">Setup</button>
       </div>
 
-      <div class="card stack">
-        <div id="coach-msgs" class="chat-box"></div>
-        <hr class="divider" />
-        <form id="coach-form" class="row" style="flex-wrap:nowrap;">
-          <input id="coach-inp" class="input grow" type="text" placeholder="Pooch: 'aaj rajma ke saath kitni roti?'" required />
-          <button type="submit" class="btn btn-primary">Send</button>
-        </form>
+      <!-- Quick Prompt Chips -->
+      <div class="day-strip">
+        <button type="button" data-q="Aaj ka status batao?" class="day-chip coach-q" style="font-weight:600;">Aaj ka status?</button>
+        <button type="button" data-q="Aaj 2 samosa kha liye ab dinner mein kya karun?" class="day-chip coach-q" style="font-weight:600;">Samosa cheat</button>
+        <button type="button" data-q="Saturday analog paneer aur chole bhature kaise handle karun?" class="day-chip coach-q" style="font-weight:600;">Analog paneer?</button>
+        <button type="button" data-q="Raat ko bhookh lag rahi hai kettle se kya banaun?" class="day-chip coach-q" style="font-weight:600;">Late craving</button>
+        <button type="button" data-q="Black coffee kyu lene ko bola tha?" class="day-chip coach-q" style="font-weight:600;">Black coffee?</button>
       </div>
+
+      <!-- Messages -->
+      <div id="coach-msgs" class="chat-stream"></div>
     </section>
   </div>
 
-  <!-- Bottom Native Navigation -->
-  <nav class="bottom-nav" aria-label="Bottom Navigation">
-    <button type="button" data-tab="today" class="nav-btn active"><span class="ico">&#9745;</span><span>Today</span></button>
-    <button type="button" data-tab="week" class="nav-btn"><span class="ico">&#128197;</span><span>Menu</span></button>
-    <button type="button" data-tab="grocery" class="nav-btn"><span class="ico">&#128722;</span><span>Grocery</span></button>
-    <button type="button" data-tab="weight" class="nav-btn"><span class="ico">&#128200;</span><span>Weight</span></button>
-    <button type="button" data-tab="coach" class="nav-btn"><span class="ico">&#128172;</span><span>Coach</span></button>
+  <!-- Fixed Multimodal Coach Composer -->
+  <div id="coach-composer" class="composer-wrap hidden">
+    <div class="composer-inner">
+      <!-- Voice Listening State -->
+      <div id="voice-banner" class="voice-banner hidden">
+        <div class="row grow" style="min-width:0;">
+          <span class="pulse-dot"></span>
+          <span id="voice-live-text" class="truncate semi">Sun raha hoon... bolo kya khaya!</span>
+        </div>
+        <div class="row" style="gap:4px;">
+          <button id="btn-voice-lang" type="button" class="btn btn-sm" style="padding:4px 8px;">EN-IN</button>
+          <button id="btn-voice-stop" type="button" class="btn btn-sm" style="background:var(--danger); color:#fff; border-color:var(--danger); padding:4px 9px;">Stop</button>
+        </div>
+      </div>
+
+      <!-- Pending Attached Photo Preview -->
+      <div id="pending-photo-bar" class="pending-photo hidden">
+        <img id="pending-photo-img" alt="Meal photo" />
+        <div class="grow xs">
+          <div class="bold">Meal photo attached</div>
+          <div class="muted">Caption likho ya sidha Send dabao</div>
+        </div>
+        <button id="btn-remove-photo" type="button" class="btn btn-sm btn-ghost">Remove</button>
+      </div>
+
+      <form id="coach-form" class="composer-bar">
+        <button id="btn-photo" type="button" class="cmp-btn" title="Send photo" aria-label="Send meal photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </button>
+        <button id="btn-menu-picker" type="button" class="cmp-btn" title="Pick from menu" aria-label="Pick from menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        </button>
+        <input id="coach-inp" class="input grow" style="height:38px; padding:0 11px;" type="text" placeholder="Type, photo bhejo, ya mic dabao..." />
+        <button id="btn-mic" type="button" class="cmp-btn" title="Voice note" aria-label="Voice note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><path d="M12 19v3"/></svg>
+        </button>
+        <button type="submit" class="cmp-btn send" title="Send" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Navigation">
+    <button type="button" data-tab="today" class="nav-item active">
+      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></span>
+      <span>Today</span>
+    </button>
+    <button type="button" data-tab="week" class="nav-item">
+      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span>Menu</span>
+    </button>
+    <button type="button" data-tab="coach" class="nav-item">
+      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+      <span>Coach</span>
+    </button>
+    <button type="button" data-tab="grocery" class="nav-item">
+      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
+      <span>Grocery</span>
+    </button>
+    <button type="button" data-tab="weight" class="nav-item">
+      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></span>
+      <span>Weight</span>
+    </button>
   </nav>
 
-  <!-- OTA App Update & Sync Modal -->
-  <div id="ota-modal" class="modal-backdrop hidden">
-    <div class="modal">
+  <!-- ============ SHEET: PHOTO SOURCE ============ -->
+  <div id="photo-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row between">
+        <span class="bold" style="font-size:16px;">Meal Photo Bhejo</span>
+        <button type="button" data-close="photo-sheet" class="btn btn-sm btn-ghost">Close</button>
+      </div>
+      <div class="xs muted">Khane ki plate ki photo kheecho ya gallery se choose karo. Coach estimate karke note kar lega!</div>
+      <div class="col">
+        <button id="btn-src-camera" type="button" class="btn btn-primary" style="padding:13px; justify-content:flex-start;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Camera se Photo Kheecho</span>
+        </button>
+        <button id="btn-src-gallery" type="button" class="btn" style="padding:13px; justify-content:flex-start;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          <span>Gallery se Choose Karo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHEET: MENU PICKER ============ -->
+  <div id="picker-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
       <div class="row between">
         <div>
-          <h2 style="font-size:16px;">App Update (OTA) &amp; Sync</h2>
-          <div class="xs muted">Real APK updates &amp; diet config sync</div>
+          <div class="bold" style="font-size:16px;">Menu se Choose Karo</div>
+          <div class="xxs muted">Items select karo — sidha log hoga + Coach advice dega</div>
         </div>
-        <button id="btn-close-ota" type="button" class="btn btn-sm btn-ghost">Close</button>
+        <button type="button" data-close="picker-sheet" class="btn btn-sm btn-ghost">Close</button>
+      </div>
+      <input id="picker-search" class="input" type="text" placeholder="Search: paratha, egg, soya, rajma, samosa..." />
+      <div class="cat-strip" id="picker-cats">
+        <button type="button" data-pcat="all" class="day-chip active">All</button>
+        <button type="button" data-pcat="pg" class="day-chip">PG Menu</button>
+        <button type="button" data-pcat="kettle" class="day-chip">Kettle / Protein</button>
+        <button type="button" data-pcat="extra" class="day-chip">Drinks / Cheats</button>
+      </div>
+      <div id="picker-list" class="col" style="gap:7px; max-height:44vh; overflow-y:auto;"></div>
+      <hr class="divider" />
+      <div class="row between">
+        <div class="xs">
+          <div class="bold" id="picker-total">0 items selected</div>
+          <div class="muted mono" id="picker-macros">0 kcal &bull; 0g protein</div>
+        </div>
+        <button id="btn-picker-submit" type="button" class="btn btn-primary">Log &amp; Tell Coach</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHEET: COACH AI SETUP ============ -->
+  <div id="setup-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row between">
+        <div>
+          <div class="bold" style="font-size:16px;">AI Coach Setup</div>
+          <div class="xxs muted">Apni personal Gemini API key phone mein save karo (model: gemini-helium)</div>
+        </div>
+        <button type="button" data-close="setup-sheet" class="btn btn-sm btn-ghost">Close</button>
       </div>
 
-      <div class="meta-grid">
-        <div><div class="muted">App Version</div><div id="ota-app-ver" class="bold mono">v1.0.0</div></div>
-        <div><div class="muted">Build Code</div><div id="ota-app-code" class="bold mono">1</div></div>
-        <div><div class="muted">Diet Config</div><div id="ota-cfg-ver" class="bold mono">2026-12-25.1</div></div>
-        <div><div class="muted">Last Checked</div><div id="ota-last" class="mono">Never</div></div>
+      <div class="card card-tight" style="background:var(--bg); box-shadow:none;">
+        <div class="xs bold">1. Free Gemini Key Kaise Milegi (30 sec):</div>
+        <ol class="xs muted" style="margin:6px 0 0; padding-left:18px; line-height:1.55;">
+          <li><b>aistudio.google.com</b> open karke apne Google account se login karo.</li>
+          <li><b>Get API key &rarr; Create API key</b> tap karke copy karo.</li>
+          <li>Neeche paste karo &mdash; yeh key <b>sirf tere phone mein</b> save hoti hai, GitHub pe kabhi nahi jaati!</li>
+        </ol>
       </div>
 
-      <!-- Native APK OTA -->
-      <div class="stack" style="gap:7px;">
-        <div class="xs bold muted" style="text-transform:uppercase;">1. App Update (APK OTA)</div>
-        <div class="xs muted">Jab hum koi bug fix ya feature add karenge, naya APK GitHub Releases/server pe host karke 1-tap install ho jayega. Tera saara saved data safe rahega!</div>
-        <input id="ota-url-input" class="input" type="url" placeholder="https://.../update.json (GitHub Releases URL)" />
+      <div class="col" style="gap:6px;">
+        <label class="xs bold" for="setup-gemini-key">Gemini API Key (Photo + Voice + Smart Hinglish AI)</label>
+        <input id="setup-gemini-key" class="input mono" type="password" placeholder="AIza... (blank chhodo agar unchanged)" />
+        <div id="setup-key-status" class="xxs muted"></div>
+      </div>
+
+      <div class="col" style="gap:6px;">
+        <label class="xs bold" for="setup-backend-url">Optional: Custom Backend URL</label>
+        <input id="setup-backend-url" class="input" type="url" placeholder="https://your-server/api/coach (optional)" />
+      </div>
+
+      <div class="row between wrap">
+        <button id="btn-setup-clear" type="button" class="btn btn-sm btn-ghost" style="color:var(--danger);">Remove Key (Offline)</button>
+        <button id="btn-setup-save" type="button" class="btn btn-primary">Save &amp; Activate Coach</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHEET: OTA UPDATE & SYNC ============ -->
+  <div id="ota-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="row between">
+        <div>
+          <div class="bold" style="font-size:16px;">App Update (OTA) &amp; Sync</div>
+          <div class="xxs muted">Check for new APK builds &amp; backup your progress</div>
+        </div>
+        <button type="button" data-close="ota-sheet" class="btn btn-sm btn-ghost">Close</button>
+      </div>
+
+      <div class="kpi-4" style="grid-template-columns:1fr 1fr;">
+        <div class="item-row"><span class="muted">App</span><span id="ota-app-ver" class="mono bold">v1.1.0</span></div>
+        <div class="item-row"><span class="muted">Build</span><span id="ota-app-code" class="mono bold">2</span></div>
+        <div class="item-row"><span class="muted">Diet Plan</span><span id="ota-cfg-ver" class="mono bold">2026-12-25.1</span></div>
+        <div class="item-row"><span class="muted">Checked</span><span id="ota-last" class="mono xxs">Never</span></div>
+      </div>
+
+      <div class="col" style="gap:7px;">
+        <label class="xs bold" for="ota-url-input">OTA Manifest URL (GitHub)</label>
+        <input id="ota-url-input" class="input mono xs" type="url" placeholder="https://raw.githubusercontent.com/.../update.json" />
         <div class="row">
-          <button id="btn-native-ota-check" type="button" class="btn btn-primary">Check for App Update</button>
-          <button id="btn-save-ota-url" type="button" class="btn btn-sm">Save URL</button>
+          <button id="btn-ota-check" type="button" class="btn btn-primary grow">Check for App Update</button>
+          <button id="btn-ota-save" type="button" class="btn">Save URL</button>
         </div>
         <div id="ota-status" class="xs muted">Ready to check.</div>
       </div>
 
-      <details>
-        <summary>Optional: Apply Diet Menu JSON Update (no APK rebuild)</summary>
-        <div class="stack" style="margin-top:8px;">
-          <textarea id="ota-json-inp" class="textarea mono" rows="3" placeholder='{"configVersion":"2026-12-26.1","targets":{"calories":1750,"protein":115}}'></textarea>
-          <button id="btn-apply-cfg-json" type="button" class="btn btn-success btn-sm">Apply Diet JSON</button>
-        </div>
-      </details>
-
       <hr class="divider" />
 
-      <!-- Sync Back to Coach Chat -->
-      <div class="stack" style="gap:7px;">
-        <div class="xs bold muted" style="text-transform:uppercase;">2. Sync Data Back to Coach Chat</div>
-        <div class="xs muted">Weekly report share/copy karke chat mein paste kar do — main progress analyze karke next update ready kar dunga.</div>
-        <div class="row">
+      <div class="col" style="gap:7px;">
+        <div class="xs bold">Sync Report &amp; Backup</div>
+        <div class="row wrap">
           <button id="btn-copy-rep" type="button" class="btn btn-sm">Copy Report</button>
           <button id="btn-share-rep" type="button" class="btn btn-sm">Share Report</button>
           <button id="btn-export-bak" type="button" class="btn btn-sm">Backup .json</button>
@@ -472,21 +753,22 @@
     </div>
   </div>
 
-  <!-- Edit Meal Modal -->
-  <div id="edit-modal" class="modal-backdrop hidden">
-    <div class="modal">
+  <!-- ============ SHEET: EDIT MEAL ============ -->
+  <div id="edit-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
       <div class="row between">
-        <h2 id="em-title">Edit Meal</h2>
-        <button id="btn-close-em" type="button" class="btn btn-sm btn-ghost">Close</button>
+        <span id="em-title" class="bold" style="font-size:15px;">Edit Meal</span>
+        <button type="button" data-close="edit-sheet" class="btn btn-sm btn-ghost">Close</button>
       </div>
-      <form id="em-form" class="stack">
+      <form id="em-form" class="col">
         <input id="em-day" type="hidden" />
         <input id="em-slot" type="hidden" />
-        <div><label class="xs muted">PG Provided / Base Meal</label><input id="em-pg" class="input" required /></div>
-        <div><label class="xs muted">Kettle / Diet Hack</label><textarea id="em-hack" class="textarea" rows="2" required></textarea></div>
-        <div class="grid-2">
-          <div><label class="xs muted">Calories (kcal)</label><input id="em-cal" type="number" min="0" class="input" required /></div>
-          <div><label class="xs muted">Protein (g)</label><input id="em-pro" type="number" min="0" step="0.5" class="input" required /></div>
+        <div><label class="xxs muted semi">PG Provided / Base</label><input id="em-pg" class="input" required /></div>
+        <div><label class="xxs muted semi">Kettle / Diet Hack</label><textarea id="em-hack" class="textarea" rows="2" required></textarea></div>
+        <div class="row">
+          <div class="grow"><label class="xxs muted semi">Calories</label><input id="em-cal" type="number" min="0" class="input" required /></div>
+          <div class="grow"><label class="xxs muted semi">Protein (g)</label><input id="em-pro" type="number" min="0" step="0.5" class="input" required /></div>
         </div>
         <button type="submit" class="btn btn-primary">Save Meal</button>
       </form>
@@ -497,34 +779,19 @@
 
   <script>
     const STORAGE_KEY = 'pg_fitcoach_android_v1';
+    const RING_CIRC = 314.16;
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.0.0', versionCode: 1, otaUrl: '', isDark: window.matchMedia('(prefers-color-scheme: dark)').matches };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.0.0', versionCode: 1, otaUrl: '', isDark: false }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.1.0', versionCode: 2, otaUrl: '', isDark: window.matchMedia('(prefers-color-scheme: dark)').matches };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.1.0', versionCode: 2, otaUrl: '', isDark: false }; }
     }
-
-    window.__applyTheme = function(isDark) {
-      document.documentElement.classList.toggle('dark', !!isDark);
-      if (typeof renderWeight === 'function') renderWeight();
-    };
-
-    window.__onNativeOtaStatus = function(msg) {
-      const el = document.getElementById('ota-status');
-      if (el) el.textContent = msg;
-      state.ota.lastChecked = new Date().toLocaleString();
-      saveState();
-      renderHeader();
-    };
-
-    window.__onAndroidBack = function() {
-      const ota = document.getElementById('ota-modal');
-      const em = document.getElementById('edit-modal');
-      if (ota && !ota.classList.contains('hidden')) { ota.classList.add('hidden'); return true; }
-      if (em && !em.classList.contains('hidden')) { em.classList.add('hidden'); return true; }
-      if (currentTab !== 'today') { switchTab('today'); return true; }
-      return false;
-    };
+    function getCoachCfg() {
+      if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
+        return { hasGeminiKey: !!state.coach.localKey, keyMasked: state.coach.localKey ? '••••' : '', backendUrl: state.coach.endpoint || '', model: 'gemini-helium' };
+      }
+      try { return JSON.parse(window.AndroidBridge.getCoachConfig()); } catch (e) { return { hasGeminiKey: false, keyMasked: '', backendUrl: '' }; }
+    }
 
     const DAYS = [
       { key: 'mon', label: 'Mon', full: 'Monday' },
@@ -536,115 +803,139 @@
       { key: 'sun', label: 'Sun', full: 'Sunday' }
     ];
 
+    const FOOD_CATALOG = [
+      // Kettle & Non-Veg High Protein
+      { id: 'egg_whole', name: 'Boiled Egg (Whole)', cat: 'kettle', unit: '1 pc', cal: 72, pro: 6.3, keys: ['whole egg', 'boiled egg', 'egg', 'anda', 'ande'] },
+      { id: 'egg_white', name: 'Boiled Egg White', cat: 'kettle', unit: '1 pc', cal: 17, pro: 3.6, keys: ['egg white', 'white egg', 'safed anda'] },
+      { id: 'soya', name: 'Mini Soya Chunks (dry 50g)', cat: 'kettle', unit: '1 bowl', cal: 172, pro: 26, keys: ['soya chunk', 'soya'] },
+      { id: 'real_paneer', name: 'Real Paneer (Amul 100g)', cat: 'kettle', unit: '100g', cal: 265, pro: 18, keys: ['real paneer', 'paneer'] },
+      { id: 'dahi', name: 'Dahi / Curd (150g)', cat: 'kettle', unit: '1 katori', cal: 90, pro: 5, keys: ['dahi', 'curd'] },
+      { id: 'chaas', name: 'Plain Chaas / Buttermilk', cat: 'kettle', unit: '1 glass', cal: 45, pro: 3, keys: ['chaas', 'buttermilk', 'lassi'] },
+      { id: 'chicken_tikka', name: 'Tandoori / Grilled Chicken (100g)', cat: 'kettle', unit: '100g', cal: 165, pro: 27, keys: ['tandoori chicken', 'grilled chicken', 'chicken tikka', 'chicken'] },
+      { id: 'whey', name: 'Whey Protein (1 scoop)', cat: 'kettle', unit: '1 scoop', cal: 120, pro: 24, keys: ['whey', 'protein shake'] },
+      { id: 'oats', name: 'Oats (40g dry, hot water)', cat: 'kettle', unit: '1 bowl', cal: 150, pro: 5, keys: ['oats', 'oatmeal'] },
+      { id: 'sprouts', name: 'Moong Sprouts (1 bowl)', cat: 'kettle', unit: '1 bowl', cal: 110, pro: 8, keys: ['sprouts', 'moong'] },
+      { id: 'chana_roasted', name: 'Roasted Chana (30g)', cat: 'kettle', unit: '1 mutthi', cal: 110, pro: 6, keys: ['roasted chana', 'bhuna chana'] },
+      { id: 'makhana', name: 'Roasted Makhana (20g)', cat: 'kettle', unit: '1 bowl', cal: 70, pro: 2, keys: ['makhana'] },
+      { id: 'salad', name: 'Salad Plate (Kheera/Tamatar)', cat: 'kettle', unit: '1 plate', cal: 40, pro: 1.5, keys: ['salad', 'kheera', 'cucumber'] },
+      { id: 'apple', name: 'Apple / Guava (1 fruit)', cat: 'kettle', unit: '1 pc', cal: 75, pro: 1, keys: ['apple', 'seb', 'guava', 'amrood', 'fruit'] },
+      { id: 'banana', name: 'Banana / Kela', cat: 'kettle', unit: '1 pc', cal: 105, pro: 1.3, keys: ['banana', 'kela'] },
+      // PG Menu Items
+      { id: 'roti', name: 'PG Roti / Chapati', cat: 'pg', unit: '1 roti', cal: 100, pro: 3, keys: ['roti', 'chapati', 'phulka'] },
+      { id: 'rice', name: 'Steamed Rice (1 chhoti katori)', cat: 'pg', unit: '1 katori', cal: 180, pro: 3.5, keys: ['chawal', 'rice'] },
+      { id: 'paratha', name: 'Plain / Aloo Paratha (PG)', cat: 'pg', unit: '1 pc', cal: 260, pro: 5, keys: ['aloo paratha', 'paratha', 'parantha'] },
+      { id: 'puri', name: 'PG Puri (oily)', cat: 'pg', unit: '1 pc', cal: 120, pro: 2, keys: ['puri', 'poori'] },
+      { id: 'bhature', name: 'Bhature (1 pc)', cat: 'pg', unit: '1 pc', cal: 310, pro: 6, keys: ['bhature', 'bhatura'] },
+      { id: 'chole', name: 'Chole Sabji (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 210, pro: 8, keys: ['chole', 'chana sabji', 'chane'] },
+      { id: 'rajma', name: 'Rajma (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 190, pro: 9, keys: ['rajma'] },
+      { id: 'kadhi', name: 'Kadhi (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 170, pro: 5, keys: ['kadhi'] },
+      { id: 'aloo_sabji', name: 'Aloo / Bhujiya Sabji (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 170, pro: 2.5, keys: ['aloo ki sabji', 'aloo bhujiya', 'bhujiya', 'aloo gobhi', 'aloo'] },
+      { id: 'gobhi', name: 'Gobhi Sabji (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 130, pro: 3, keys: ['gobhi', 'gobi'] },
+      { id: 'analog_paneer', name: 'Analog Paneer (PG Sat — limit!)', cat: 'pg', unit: '1 serving', cal: 290, pro: 5, warn: 'Analog paneer = palm oil + starch, real protein nahi! Eggs/dahi add karo.', keys: ['analog paneer', 'fake paneer', 'nakli paneer'] },
+      { id: 'poha', name: 'Poha (1 medium bowl)', cat: 'pg', unit: '1 bowl', cal: 230, pro: 4, keys: ['poha'] },
+      { id: 'sandwich', name: 'PG Sandwich (2 slices)', cat: 'pg', unit: '1 plate', cal: 240, pro: 6, keys: ['sandwich'] },
+      { id: 'fried_rice', name: 'Fried Rice (1 bowl)', cat: 'pg', unit: '1 bowl', cal: 310, pro: 6, keys: ['fried rice'] },
+      // Drinks & Cheats
+      { id: 'black_coffee', name: 'Black Coffee / Green Tea', cat: 'extra', unit: '1 cup', cal: 4, pro: 0, keys: ['black coffee', 'green tea'] },
+      { id: 'pg_chai', name: 'PG Chai (with sugar)', cat: 'extra', unit: '1 cup', cal: 100, pro: 2, keys: ['chai', 'tea'] },
+      { id: 'samosa', name: 'Samosa', cat: 'extra', unit: '1 pc', cal: 250, pro: 4, warn: 'High oil + refined carbs — dinner mein 1 roti kam aur 20m extra walk!', keys: ['samosa'] },
+      { id: 'biscuit', name: 'Cream / Tea Biscuits (2 pcs)', cat: 'extra', unit: '2 pcs', cal: 95, pro: 1, keys: ['biscuit', 'biscuits'] },
+      { id: 'maggi', name: 'Maggi (1 pack)', cat: 'extra', unit: '1 bowl', cal: 310, pro: 7, warn: 'Maida + sodium heavy — eggs zaroor add karo aur dinner light rakho.', keys: ['maggi', 'noodles'] },
+      { id: 'momos', name: 'Momos (1 plate / 6 pcs)', cat: 'extra', unit: '1 plate', cal: 280, pro: 10, keys: ['momo', 'momos'] },
+      { id: 'cold_drink', name: 'Cold Drink (250ml)', cat: 'extra', unit: '1 glass', cal: 105, pro: 0, keys: ['coke', 'pepsi', 'cold drink'] }
+    ];
+
     const LUNCH_SWAPS = [
-      { id: 'soya', label: 'Soya + Dahi + Eggs (Best)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks (garam paani soak + nichod ke) + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
-      { id: 'paneer', label: 'Real Paneer + Sprouts', pg: 'No-Cook Kettle Lunch', hack: '100g real packed paneer + 1 bowl sprouts/boiled chana + 100g dahi + salad + nimbu', cal: 495, pro: 32 },
+      { id: 'soya', label: 'Soya + Dahi + Eggs (Best)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks (garam paani soak) + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
+      { id: 'paneer', label: 'Real Paneer + Sprouts', pg: 'No-Cook Kettle Lunch', hack: '100g real packed paneer + 1 bowl sprouts + 100g dahi + salad + nimbu', cal: 495, pro: 32 },
       { id: 'chicken', label: 'Tandoori Chicken (Treat)', pg: 'Outside Clean Order', hack: '130–150g plain tandoori/grilled chicken tikka + salad + mint chutney (bina naan/butter)', cal: 340, pro: 38 },
       { id: 'eggs', label: 'Egg Chaat + Oats', pg: 'Kettle Quick Lunch', hack: '4 boiled eggs (2 whole, 2 whites) + kheera/tamatar/pyaz chaat + 35g hot-water oats', cal: 400, pro: 30 }
     ];
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-25.1',
+        configVersion: '2026-12-25.2',
         profile: { age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 110, waterL: 3.0, walkMin: 30 },
         weekPlan: {
-          mon: {
-            alert: 'Monday clean start! Afternoon lunch skip mat karna, aur PG chai mein cheeni/biscuit avoid karo.',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Sandwich (PG)', hack: '2 slice sandwich (mayo/butter kam) + 3 boiled eggs (2 whole, 1 white)', cal: 430, pro: 22 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks (garam paani soak) + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea (no sugar) + 30g roasted chana + 1 apple/guava', cal: 180, pro: 7 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Kadhi & Rice (PG)', hack: '1 bowl kadhi + 1 chhoti katori rice + full salad + 2 boiled egg whites', cal: 490, pro: 19 }
-            }
-          },
-          tue: {
-            alert: 'Paratha heavy hota hai — sirf 1 paratha lena, 2 nahi!',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Paratha & Aloo Sabji (PG)', hack: 'Sirf 1 paratha + thodi aloo sabji + 3 boiled eggs (2 whole, 1 white)', cal: 490, pro: 21 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '100g real packed paneer + 1 bowl sprouts + 100g dahi + salad + nimbu', cal: 495, pro: 32 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea (no sugar) + 20g makhana + 1 guava/apple', cal: 165, pro: 5 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Sabji & Roti (PG)', hack: '2 patli roti + kam aloo sabji + 100g dahi + salad + 2 boiled egg whites', cal: 480, pro: 21 }
-            }
-          },
-          wed: {
-            alert: 'Puri oil-heavy hoti hai — max 2 puri lo, aur dinner light rakho + 20 min walk pakka!',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Puri & Aloo Sabji (PG)', hack: 'Max 2 puri + kam aloo sabji + 2 boiled eggs (ya puri skip karke oats + eggs)', cal: 470, pro: 17 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea (no sugar) + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Rajma & Roti/Rice (PG Best!)', hack: '1.5 bowl rajma (daane zyada) + 2 roti OR 1 chhoti katori rice + salad + 2 egg whites', cal: 510, pro: 27 }
-            }
-          },
-          thu: {
-            alert: 'Lunch mein soya ya plain tandoori chicken zaroor rakhna protein pura karne ke liye.',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Paratha & Aloo / Roti & Chane (PG)', hack: '1 paratha (ya 2 roti + chane) + 3 boiled eggs (2 whole, 1 white)', cal: 485, pro: 22 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'Outside / Kettle Lunch', hack: '130–150g plain tandoori chicken tikka + salad + mint chutney (ya soya bowl)', cal: 340, pro: 38 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Sabji & Roti (PG)', hack: '2 patli roti + kam aloo + 100g dahi + salad + 2 boiled egg whites', cal: 480, pro: 21 }
-            }
-          },
-          fri: {
-            alert: 'Aloo paratha ya bhujiya din: 1 paratha max, bina extra butter/ghee.',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Aloo Paratha / Bhujiya & Roti (PG)', hack: '1 aloo paratha (ya 2 roti + kam bhujiya) + 100g dahi + 3 boiled eggs (2 whole, 1 white)', cal: 515, pro: 24 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 20g makhana + 1 apple/papaya', cal: 165, pro: 5 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Gobhi & Roti (PG)', hack: '2 patli roti + gobhi zyada, aloo kam + 100g dahi + salad + 2 boiled egg whites', cal: 470, pro: 21 }
-            }
-          },
-          sat: {
-            alert: 'WARNING: Saturday dinner ka analog paneer palm oil + starch hai (real protein nahi). Max 2–3 tukde ya skip karo, apne boiled eggs/dahi lo!',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Chole Bhature (PG)', hack: 'Sirf 1 bhature + 1 katori chole (oil chhan ke) + pyaz/nimbu + 1 glass chaas', cal: 520, pro: 15 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'Chole Chawal (PG)', hack: '1 bowl chole (chana zyada, gravy kam) + 1 chhoti katori chawal + full salad', cal: 440, pro: 16 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Green tea / black coffee + 1 guava/apple (light rakhna)', cal: 75, pro: 1 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Analog Paneer + Roti/Rice (PG)', hack: 'Analog paneer max 2–3 piece ya skip. 2 roti (rice skip) + 3 boiled eggs (1 whole, 2 white) + dahi + salad', cal: 480, pro: 29 }
-            }
-          },
-          sun: {
-            alert: 'Fried rice mein oil zyada hota hai — repeat mat karna aur tandoori chicken/eggs saath lo!',
-            meals: {
-              breakfast: { title: 'Breakfast (~9 AM)', pg: 'Poha (PG)', hack: '1 medium bowl poha + 3 boiled eggs (2 whole, 1 white)', cal: 430, pro: 22 },
-              lunch: { title: 'Lunch (~1:30 PM)', pg: 'Fried Rice (PG)', hack: '1 medium bowl fried rice (no refill) + 1 katori dahi + 100g tandoori chicken ya 2 eggs', cal: 530, pro: 31 },
-              snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 30g roasted chana', cal: 115, pro: 6 },
-              dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Gobhi + Roti/Rice (PG)', hack: '2 roti (rice skip) + gobhi zyada, aloo kam + salad + 100g dahi + 2 egg whites', cal: 470, pro: 21 }
-            }
-          }
+          mon: { alert: 'Clean start! Dopahar soya bowl skip mat karna, aur cheeni chai/biscuit avoid karo.', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Sandwich (PG)', hack: '2 slice sandwich (mayo/butter kam) + 3 boiled eggs (2 whole, 1 white)', cal: 430, pro: 22 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks (garam paani soak) + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea (no sugar) + 30g roasted chana + 1 apple/guava', cal: 180, pro: 7 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Kadhi & Rice (PG)', hack: '1 bowl kadhi + 1 chhoti katori rice + full salad + 2 boiled egg whites', cal: 490, pro: 19 }
+          }},
+          tue: { alert: 'Paratha heavy hota hai — sirf 1 paratha lena, 2 nahi!', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Paratha & Aloo Sabji (PG)', hack: 'Sirf 1 paratha + thodi aloo sabji + 3 boiled eggs (2 whole, 1 white)', cal: 490, pro: 21 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '100g real packed paneer + 1 bowl sprouts + 100g dahi + salad + nimbu', cal: 495, pro: 32 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 20g makhana + 1 guava/apple', cal: 165, pro: 5 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Sabji & Roti (PG)', hack: '2 patli roti + kam aloo sabji + 100g dahi + salad + 2 boiled egg whites', cal: 480, pro: 21 }
+          }},
+          wed: { alert: 'Puri oil-heavy hoti hai — max 2 puri lo, aur dinner ke baad 20 min walk pakka!', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Puri & Aloo Sabji (PG)', hack: 'Max 2 puri + kam aloo sabji + 2 boiled eggs (ya puri skip karke oats + eggs)', cal: 470, pro: 17 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Rajma & Roti/Rice (Best!)', hack: '1.5 bowl rajma (daane zyada) + 2 roti OR 1 chhoti katori rice + salad + 2 egg whites', cal: 510, pro: 27 }
+          }},
+          thu: { alert: 'Lunch mein soya ya plain tandoori chicken zaroor rakhna protein pura karne ke liye.', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Paratha / Roti & Chane (PG)', hack: '1 paratha (ya 2 roti + chane) + 3 boiled eggs (2 whole, 1 white)', cal: 485, pro: 22 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'Clean Chicken / Kettle', hack: '130–150g plain tandoori chicken tikka + salad + mint chutney (ya soya bowl)', cal: 340, pro: 38 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Sabji & Roti (PG)', hack: '2 patli roti + kam aloo + 100g dahi + salad + 2 boiled egg whites', cal: 480, pro: 21 }
+          }},
+          fri: { alert: 'Aloo paratha ya bhujiya din: 1 paratha max, bina extra butter/ghee.', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Aloo Paratha / Bhujiya (PG)', hack: '1 aloo paratha (ya 2 roti + kam bhujiya) + 100g dahi + 3 boiled eggs', cal: 515, pro: 24 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'No-Cook Kettle Lunch', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs (1 whole, 1 white)', cal: 410, pro: 41 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 20g makhana + 1 apple/papaya', cal: 165, pro: 5 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Gobhi & Roti (PG)', hack: '2 patli roti + gobhi zyada, aloo kam + 100g dahi + salad + 2 egg whites', cal: 470, pro: 21 }
+          }},
+          sat: { alert: 'Saturday analog paneer palm oil + starch hai (real protein nahi). Max 2–3 tukde ya skip, apne eggs/dahi lo!', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Chole Bhature (PG)', hack: 'Sirf 1 bhature + 1 katori chole (oil chhan ke) + pyaz/nimbu + 1 glass chaas', cal: 520, pro: 15 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'Chole Chawal (PG)', hack: '1 bowl chole (chana zyada) + 1 chhoti katori chawal + full salad', cal: 440, pro: 16 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Green tea / black coffee + 1 guava/apple (light rakhna)', cal: 75, pro: 1 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Analog Paneer + Roti (PG)', hack: 'Analog paneer skip/max 2 pc. 2 roti (rice skip) + 3 boiled eggs + dahi + salad', cal: 480, pro: 29 }
+          }},
+          sun: { alert: 'Fried rice mein oil zyada hota hai — repeat mat karna aur tandoori chicken/eggs saath lo!', meals: {
+            breakfast: { title: 'Breakfast (~9 AM)', pg: 'Poha (PG)', hack: '1 medium bowl poha + 3 boiled eggs (2 whole, 1 white)', cal: 430, pro: 22 },
+            lunch: { title: 'Lunch (~1:30 PM)', pg: 'Fried Rice (PG)', hack: '1 medium bowl fried rice (no refill) + 1 katori dahi + 100g tandoori chicken / 2 eggs', cal: 530, pro: 31 },
+            snack: { title: 'Evening (~4:30 PM)', pg: 'Room Snack', hack: 'Black coffee / green tea + 30g roasted chana', cal: 115, pro: 6 },
+            dinner: { title: 'Dinner (~8 PM)', pg: 'Aloo Gobhi + Roti (PG)', hack: '2 roti (rice skip) + gobhi zyada, aloo kam + salad + 100g dahi + 2 egg whites', cal: 470, pro: 21 }
+          }}
         },
         grocery: [
-          { id: 'g1', cat: 'fresh', name: 'Eggs (10–12 pcs har 3–4 din, ya 30 tray)', price: '₹180–220/tray', checked: false },
-          { id: 'g2', cat: 'fresh', name: 'Dahi / Plain Chaas (₹10–20 pouch daily)', price: '₹15/day', checked: false },
-          { id: 'g3', cat: 'fresh', name: 'Salad: Kheera, Tamatar, Pyaz, Nimbu', price: '₹80/week', checked: false },
-          { id: 'g4', cat: 'fresh', name: 'Fruits: Seb / Amrood / Papaya', price: '₹120/week', checked: false },
-          { id: 'g5', cat: 'monthly', name: 'Mini Soya Chunks (200g pack)', price: '₹45', checked: false },
+          { id: 'g1', cat: 'fresh', name: 'Eggs (10–12 pcs har 3–4 din)', price: '₹180–220/tray', checked: false },
+          { id: 'g2', cat: 'fresh', name: 'Dahi / Plain Chaas (daily pouch)', price: '₹15/day', checked: false },
+          { id: 'g3', cat: 'fresh', name: 'Salad: Kheera, Tamatar, Pyaz, Nimbu', price: '₹80/wk', checked: false },
+          { id: 'g4', cat: 'fresh', name: 'Fruits: Seb / Amrood / Papaya', price: '₹120/wk', checked: false },
+          { id: 'g5', cat: 'monthly', name: 'Mini Soya Chunks (200g)', price: '₹45', checked: false },
           { id: 'g6', cat: 'monthly', name: 'Roasted Chana (500g)', price: '₹70', checked: false },
-          { id: 'g7', cat: 'monthly', name: 'Makhana (100g pack)', price: '₹110', checked: false },
+          { id: 'g7', cat: 'monthly', name: 'Makhana (100g)', price: '₹110', checked: false },
           { id: 'g8', cat: 'monthly', name: 'Instant / Rolled Oats (500g)', price: '₹110', checked: false },
-          { id: 'g9', cat: 'monthly', name: 'Sabut Moong (sprouts ke liye, 500g)', price: '₹65', checked: false },
-          { id: 'g10', cat: 'monthly', name: 'Chaat masala, Kala namak, Jeera powder', price: '₹80', checked: false },
+          { id: 'g9', cat: 'monthly', name: 'Sabut Moong (sprouts, 500g)', price: '₹65', checked: false },
+          { id: 'g10', cat: 'monthly', name: 'Chaat masala, Kala namak, Jeera', price: '₹80', checked: false },
           { id: 'g11', cat: 'monthly', name: 'Black Coffee / Green Tea sachets', price: '₹100', checked: false },
-          { id: 'g12', cat: 'optional', name: 'Real Packed Paneer (Amul/Mother Dairy 200g)', price: '₹95', checked: false },
-          { id: 'g13', cat: 'optional', name: 'Whey Protein (1 scoop/day optional)', price: '₹1,800+', checked: false },
+          { id: 'g12', cat: 'optional', name: 'Real Packed Paneer (Amul 200g)', price: '₹95', checked: false },
+          { id: 'g13', cat: 'optional', name: 'Whey Protein (1 scoop/day)', price: '₹1,800+', checked: false },
           { id: 'g14', cat: 'optional', name: 'Electric Multi-Cooker Kettle Pot', price: '₹700–1,200', checked: false }
         ]
       };
     }
 
-    function todayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function weekdayKey(d = new Date()) { return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getDay()]; }
-    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function weekdayKey(d = new Date()) { return ['sun','mon','tue','wed','thu','fri','sat'][d.getDay()]; }
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function nowTime() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          if (p && p.config && p.logs) return p;
+          if (p && p.config && p.logs) {
+            if (!p.coach) p.coach = { endpoint: '', messages: [] };
+            if (!p.ota) p.ota = { url: '', lastChecked: null };
+            if (!Array.isArray(p.weights) || !p.weights.length) p.weights = [{ date: todayISO(), weight: 90, note: 'Day 1' }];
+            return p;
+          }
         }
       } catch (e) {}
       return {
@@ -654,10 +945,11 @@
         ota: { url: '', lastChecked: null },
         coach: {
           endpoint: '',
+          voiceLang: 'en-IN',
           messages: [{
             role: 'assistant',
-            text: 'Hey bhai! Tera PG FitCoach Android app ready hai. 24M, 5\'11", 90 kg fat-loss plan (1,800 kcal | 110g protein | kettle-only) load ho chuka hai. Kuch bhi pooch le!',
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            text: 'Hey bhai! Main tera upgraded PG FitCoach hoon.\n\nAb tu mujhe 3 tareekon se bata sakta hai:\n• Camera icon se khane ki photo bhej\n• Menu icon se PG/kettle items tick kar\n• Mic dabake seedha Hinglish mein bol (e.g. "2 paratha aur 3 ande khaye")\n\nMain automatically note down karke bataunga aage kya karna hai!',
+            time: nowTime()
           }]
         }
       };
@@ -666,6 +958,11 @@
     let state = loadState();
     let activeDayKey = weekdayKey();
     let currentTab = 'today';
+    let pendingPhoto = null; // { dataUrl, base64, mime }
+    let pickerQty = {}; // id -> qty
+    let pickerCat = 'all';
+    let voiceActive = false;
+    let pendingAiCalls = {};
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function getLog(dateISO = todayISO()) {
@@ -689,10 +986,10 @@
     function totalsFor(dayKey, log) {
       const dp = state.config.weekPlan[dayKey];
       let cal = 0, pro = 0;
-      ['breakfast', 'lunch', 'snack', 'dinner'].forEach(sl => {
+      ['breakfast','lunch','snack','dinner'].forEach(sl => {
         if (log.mealsDone[sl]) {
           let m = dp.meals[sl];
-          if (sl === 'lunch' && !['sat', 'sun'].includes(dayKey) && log.lunchSwap) {
+          if (sl === 'lunch' && !['sat','sun'].includes(dayKey) && log.lunchSwap) {
             const sw = LUNCH_SWAPS.find(x => x.id === log.lunchSwap);
             if (sw) m = sw;
           }
@@ -703,17 +1000,77 @@
       return { cal: Math.round(cal), pro: Math.round(pro * 10) / 10 };
     }
 
+    // ---- Native Callbacks ----
+    window.__applyTheme = function(isDark) {
+      document.documentElement.classList.toggle('dark', !!isDark);
+      renderWeight();
+    };
+    window.__onNativeOtaStatus = function(msg) {
+      const el = document.getElementById('ota-status');
+      if (el) el.textContent = msg;
+      state.ota.lastChecked = new Date().toLocaleString();
+      saveState(); renderHeader();
+    };
+    window.__onPhotoSelected = function(dataUrl, base64, mime) {
+      pendingPhoto = { dataUrl, base64, mime: mime || 'image/jpeg' };
+      document.getElementById('pending-photo-img').src = dataUrl;
+      document.getElementById('pending-photo-bar').classList.remove('hidden');
+      switchTab('coach');
+      toast('Photo ready! Send dabao.');
+    };
+    window.__onVoiceState = function(st, msg) {
+      const banner = document.getElementById('voice-banner');
+      const live = document.getElementById('voice-live-text');
+      const mic = document.getElementById('btn-mic');
+      if (st === 'listening' || st === 'processing') {
+        voiceActive = true;
+        banner.classList.remove('hidden');
+        mic.classList.add('active');
+        live.textContent = msg || 'Sun raha hoon...';
+      } else {
+        voiceActive = false;
+        banner.classList.add('hidden');
+        mic.classList.remove('active');
+        if (st === 'error' && msg) toast(msg);
+      }
+    };
+    window.__onVoicePartial = function(text) {
+      document.getElementById('voice-live-text').textContent = `"${text}"`;
+    };
+    window.__onVoiceResult = function(text) {
+      if (!text || !text.trim()) return;
+      switchTab('coach');
+      sendCoachMessage(text.trim(), { viaVoice: true });
+    };
+    window.__onCoachAiResult = function(reqId, resultJson) {
+      const cb = pendingAiCalls[reqId];
+      if (cb) {
+        delete pendingAiCalls[reqId];
+        try { cb(JSON.parse(resultJson)); } catch (e) { cb({ ok: false, error: 'Invalid response' }); }
+      }
+    };
+    window.__onAndroidBack = function() {
+      const sheets = ['photo-sheet','picker-sheet','setup-sheet','ota-sheet','edit-sheet'];
+      for (const id of sheets) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
+      }
+      if (voiceActive) { stopVoice(); return true; }
+      if (currentTab !== 'today') { switchTab('today'); return true; }
+      return false;
+    };
+
+    // ---- Rendering ----
     function renderHeader() {
       const info = getNativeInfo();
       const p = state.config.profile;
       document.getElementById('hdr-ver').textContent = `v${info.versionName}`;
-      document.getElementById('hdr-mode').textContent = info.isNativeAndroid ? 'Android APK' : 'Web Preview';
-      document.getElementById('hdr-sub').textContent = `${p.age}${p.gender} • ${p.height} • ${latestWeight().toFixed(1)} kg → ${p.goalWeight} kg • Kettle-Only`;
+      document.getElementById('hdr-sub').textContent = `${p.age}${p.gender} • ${p.height} • ${latestWeight().toFixed(1)} kg → ${p.goalWeight} kg`;
       document.getElementById('ota-app-ver').textContent = `v${info.versionName}`;
       document.getElementById('ota-app-code').textContent = String(info.versionCode);
       document.getElementById('ota-cfg-ver').textContent = state.config.configVersion;
       document.getElementById('ota-last').textContent = state.ota.lastChecked || 'Never';
-      document.getElementById('week-cfg-ver').textContent = `Config: ${state.config.configVersion}`;
+      document.getElementById('week-cfg-ver').textContent = `v${state.config.configVersion}`;
     }
 
     function renderToday() {
@@ -722,99 +1079,98 @@
       const t = state.config.targets;
 
       const pills = document.getElementById('today-day-pills');
-      pills.innerHTML = DAYS.map(d => `<button type="button" data-day="${d.key}" class="day-pill ${d.key === activeDayKey ? 'active' : ''}">${d.label}</button>`).join('');
-      pills.querySelectorAll('.day-pill').forEach(b => b.addEventListener('click', () => { activeDayKey = b.dataset.day; renderToday(); }));
+      pills.innerHTML = DAYS.map(d => `<button type="button" data-day="${d.key}" class="day-chip ${d.key===activeDayKey?'active':''}">${d.label}</button>`).join('');
+      pills.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { activeDayKey = b.dataset.day; renderToday(); }));
 
-      document.getElementById('today-date-label').textContent = activeDayKey === weekdayKey() ? todayISO() : DAYS.find(d => d.key === activeDayKey).full;
+      const isToday = activeDayKey === weekdayKey();
+      document.getElementById('today-meals-heading').textContent = isToday ? "Today's Meals" : `${DAYS.find(d=>d.key===activeDayKey).full} Plan`;
+      document.getElementById('today-date-lbl').textContent = todayISO();
 
-      const alertBox = document.getElementById('today-alert');
-      if (dp.alert) { alertBox.classList.remove('hidden'); document.getElementById('today-alert-text').textContent = dp.alert; }
-      else alertBox.classList.add('hidden');
-
+      // Hero Ring
       const tot = totalsFor(activeDayKey, log);
-      const cp = Math.min(100, Math.round((tot.cal / t.calories) * 100));
-      const pp = Math.min(100, Math.round((tot.pro / t.protein) * 100));
-      const wp = Math.min(100, Math.round((log.waterL / t.waterL) * 100));
-      const kp = Math.min(100, Math.round((log.walkMin / t.walkMin) * 100));
+      const calLeft = t.calories - tot.cal;
+      const calRatio = Math.min(1, tot.cal / (t.calories || 1));
+      const ring = document.getElementById('ring-progress');
+      ring.style.strokeDashoffset = String(RING_CIRC * (1 - calRatio));
+      ring.style.stroke = calLeft < 0 ? 'var(--danger)' : 'var(--primary)';
+      document.getElementById('ring-left').textContent = calLeft >= 0 ? calLeft.toLocaleString() : `+${Math.abs(calLeft)}`;
+      document.getElementById('ring-eaten').textContent = `${tot.cal.toLocaleString()} / ${t.calories.toLocaleString()}`;
 
-      document.getElementById('kpi-cal-pct').textContent = `${cp}%`;
-      document.getElementById('kpi-cal-val').textContent = `${tot.cal.toLocaleString()} / ${t.calories.toLocaleString()}`;
-      const cb = document.getElementById('kpi-cal-bar'); cb.style.width = `${cp}%`; cb.style.background = tot.cal > t.calories ? 'var(--error)' : 'var(--primary)';
+      const proPct = Math.min(100, Math.round((tot.pro / t.protein) * 100));
+      const watPct = Math.min(100, Math.round((log.waterL / t.waterL) * 100));
+      const wlkPct = Math.min(100, Math.round((log.walkMin / t.walkMin) * 100));
+      document.getElementById('stat-pro').textContent = `${tot.pro} / ${t.protein}g`;
+      document.getElementById('bar-pro').style.width = `${proPct}%`;
+      document.getElementById('stat-wat').textContent = `${log.waterL.toFixed(2).replace(/\.00$/,'.0')} / ${t.waterL.toFixed(1)}L`;
+      document.getElementById('bar-wat').style.width = `${watPct}%`;
+      document.getElementById('stat-wlk').textContent = `${log.walkMin} / ${t.walkMin}m`;
+      document.getElementById('bar-wlk').style.width = `${wlkPct}%`;
 
-      document.getElementById('kpi-pro-pct').textContent = `${pp}%`;
-      document.getElementById('kpi-pro-val').textContent = `${tot.pro} / ${t.protein}g`;
-      document.getElementById('kpi-pro-bar').style.width = `${pp}%`;
+      const al = document.getElementById('today-alert');
+      if (dp.alert) { al.classList.remove('hidden'); document.getElementById('today-alert-text').textContent = dp.alert; }
+      else al.classList.add('hidden');
 
-      document.getElementById('kpi-wat-pct').textContent = `${wp}%`;
-      document.getElementById('kpi-wat-val').textContent = `${log.waterL.toFixed(2).replace(/\.00$/, '.0')} / ${t.waterL.toFixed(1)}L`;
-      document.getElementById('kpi-wat-bar').style.width = `${wp}%`;
-
-      document.getElementById('kpi-wlk-pct').textContent = `${kp}%`;
-      document.getElementById('kpi-wlk-val').textContent = `${log.walkMin} / ${t.walkMin} min`;
-      document.getElementById('kpi-wlk-bar').style.width = `${kp}%`;
-
-      document.getElementById('wat-lbl').textContent = `${log.waterL.toFixed(2).replace(/\.00$/, '.0')} L`;
-      document.getElementById('wlk-lbl').textContent = `${log.walkMin} min`;
       document.getElementById('chk-nosugar').checked = !!log.noSugarDrink;
 
+      // Meals
       const list = document.getElementById('today-meals');
-      list.innerHTML = ['breakfast', 'lunch', 'snack', 'dinner'].map(sl => {
+      list.innerHTML = ['breakfast','lunch','snack','dinner'].map(sl => {
         let m = dp.meals[sl];
         const done = !!log.mealsDone[sl];
-        const showSwap = sl === 'lunch' && !['sat', 'sun'].includes(activeDayKey);
-        if (showSwap && log.lunchSwap) {
-          const sw = LUNCH_SWAPS.find(s => s.id === log.lunchSwap);
+        const canSwap = sl === 'lunch' && !['sat','sun'].includes(activeDayKey);
+        if (canSwap && log.lunchSwap) {
+          const sw = LUNCH_SWAPS.find(x => x.id === log.lunchSwap);
           if (sw) m = { ...m, pg: sw.pg, hack: sw.hack, cal: sw.cal, pro: sw.pro };
         }
         return `
-          <div class="card">
-            <div class="meal-row">
-              <input type="checkbox" class="chk meal-chk" data-slot="${sl}" ${done ? 'checked' : ''} />
-              <div class="grow stack" style="gap:5px;">
-                <div class="row between">
-                  <div class="row" style="gap:6px;">
-                    <span class="sm bold ${done ? 'done-text' : ''}">${esc(m.title)}</span>
-                    <span class="badge">${esc(m.pg)}</span>
-                  </div>
-                  <div class="row mono" style="gap:5px;">
-                    <span class="badge badge-cal">${m.cal} kcal</span>
-                    <span class="badge badge-pro">${m.pro}g P</span>
-                  </div>
+          <div class="meal-card ${done ? 'done' : ''}">
+            <button type="button" class="check-circle meal-chk ${done ? 'checked' : ''}" data-slot="${sl}" aria-label="Mark ${sl} eaten">
+              ${done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+            </button>
+            <div class="grow col" style="gap:5px;">
+              <div class="row between wrap" style="gap:4px;">
+                <span class="sm bold ${done ? 'done-text' : ''}">${esc(m.title)}</span>
+                <div class="row mono" style="gap:5px;">
+                  <span class="pill cal">${m.cal} kcal</span>
+                  <span class="pill pro">${m.pro}g P</span>
                 </div>
-                <div class="xs muted">${esc(m.hack)}</div>
-                ${showSwap ? `
-                  <div class="row" style="margin-top:2px;">
-                    <span class="xs muted">Swap:</span>
-                    <select id="swap-sel" class="select" style="width:auto; padding:4px 8px; font-size:12px;">
-                      <option value="" ${!log.lunchSwap ? 'selected' : ''}>Default Plan</option>
-                      ${LUNCH_SWAPS.map(s => `<option value="${s.id}" ${log.lunchSwap === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
-                    </select>
-                  </div>
-                ` : ''}
               </div>
+              <div class="row"><span class="pill primary" style="font-size:10.5px;">${esc(m.pg)}</span></div>
+              <div class="xs muted">${esc(m.hack)}</div>
+              ${canSwap ? `
+                <div class="row" style="margin-top:2px;">
+                  <select id="swap-sel" class="select" style="width:auto; padding:5px 8px; font-size:12px;">
+                    <option value="" ${!log.lunchSwap?'selected':''}>Swap Lunch Option…</option>
+                    ${LUNCH_SWAPS.map(s => `<option value="${s.id}" ${log.lunchSwap===s.id?'selected':''}>${s.label} (${s.pro}g P)</option>`).join('')}
+                  </select>
+                </div>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-
-      list.querySelectorAll('.meal-chk').forEach(c => c.addEventListener('change', () => {
-        log.mealsDone[c.dataset.slot] = c.checked; saveState(); renderToday();
+      list.querySelectorAll('.meal-chk').forEach(b => b.addEventListener('click', () => {
+        const sl = b.dataset.slot;
+        log.mealsDone[sl] = !log.mealsDone[sl];
+        saveState(); renderToday();
       }));
-      const swSel = document.getElementById('swap-sel');
-      if (swSel) swSel.addEventListener('change', () => { log.lunchSwap = swSel.value || null; saveState(); renderToday(); toast('Lunch swapped!'); });
+      const sw = document.getElementById('swap-sel');
+      if (sw) sw.addEventListener('change', () => { log.lunchSwap = sw.value || null; saveState(); renderToday(); toast('Lunch updated!'); });
 
+      // Extras
       const exBox = document.getElementById('today-extras');
       exBox.innerHTML = (log.extras || []).length
         ? log.extras.map((e, i) => `
           <div class="item-row">
-            <span class="truncate semi">${esc(e.name)}</span>
-            <div class="row mono" style="flex-shrink:0;">
-              <span>${e.cal} kcal</span>
-              <span style="color:var(--success);">${e.pro}g P</span>
-              <button type="button" class="del-btn" data-di="${i}">✕</button>
+            <div class="grow truncate">
+              <span class="semi">${esc(e.name)}</span>
+              ${e.source ? `<span class="xxs muted" style="margin-left:5px;">(${esc(e.source)})</span>` : ''}
+            </div>
+            <div class="row mono" style="gap:6px; flex-shrink:0;">
+              <span class="xxs">${e.cal} kcal</span>
+              <span class="xxs" style="color:var(--success); font-weight:700;">${e.pro}g P</span>
+              <button type="button" data-di="${i}" style="border:none; background:transparent; color:var(--danger); font-weight:700; cursor:pointer; padding:2px 5px;">✕</button>
             </div>
           </div>`).join('')
-        : '<div class="xs muted">Aaj koi extra item log nahi kiya.</div>';
+        : '<div class="xs muted">Abhi tak koi extra / voice / menu log nahi hai. Upar "+ Add Food" ya Coach tab use karo!</div>';
       exBox.querySelectorAll('[data-di]').forEach(b => b.addEventListener('click', () => {
         log.extras.splice(Number(b.dataset.di), 1); saveState(); renderToday();
       }));
@@ -824,48 +1180,49 @@
       const g = document.getElementById('week-grid');
       g.innerHTML = DAYS.map(d => {
         const dp = state.config.weekPlan[d.key];
-        const tc = ['breakfast', 'lunch', 'snack', 'dinner'].reduce((s, k) => s + Number(dp.meals[k].cal || 0), 0);
-        const tp = ['breakfast', 'lunch', 'snack', 'dinner'].reduce((s, k) => s + Number(dp.meals[k].pro || 0), 0);
+        const tc = ['breakfast','lunch','snack','dinner'].reduce((s,k) => s + Number(dp.meals[k].cal || 0), 0);
+        const tp = ['breakfast','lunch','snack','dinner'].reduce((s,k) => s + Number(dp.meals[k].pro || 0), 0);
         return `
-          <div class="card stack">
-            <div class="row between" style="border-bottom:1px solid var(--border); padding-bottom:8px;">
-              <div class="row"><h2 style="font-size:15px;">${d.full}</h2><span class="xs muted mono">~${tc} kcal • ~${tp}g P</span></div>
+          <div class="card col">
+            <div class="row between" style="padding-bottom:8px; border-bottom:1px solid var(--border);">
+              <div>
+                <div class="bold" style="font-size:15px;">${d.full}</div>
+                <div class="xxs muted mono">~${tc} kcal &bull; ~${tp}g protein</div>
+              </div>
               <button type="button" data-jd="${d.key}" class="btn btn-sm">Open</button>
             </div>
             <div class="grid-2">
-              ${['breakfast', 'lunch', 'snack', 'dinner'].map(sl => {
+              ${['breakfast','lunch','snack','dinner'].map(sl => {
                 const m = dp.meals[sl];
-                return `<div class="sub-box">
-                  <div class="row between"><span class="xs bold" style="text-transform:capitalize;">${sl}</span><button type="button" data-ed="${d.key}" data-es="${sl}" class="link-btn">Edit</button></div>
-                  <div class="xs semi">${esc(m.pg)}</div>
-                  <div class="xs muted">${esc(m.hack)}</div>
-                  <div class="xs muted mono">${m.cal} kcal • ${m.pro}g P</div>
+                return `<div class="item-row" style="flex-direction:column; align-items:stretch; gap:3px;">
+                  <div class="row between"><span class="xxs bold" style="text-transform:uppercase; color:var(--primary);">${sl}</span><button type="button" data-ed="${d.key}" data-es="${sl}" style="border:none; background:transparent; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer;">Edit</button></div>
+                  <div class="xs bold">${esc(m.pg)}</div>
+                  <div class="xxs muted">${esc(m.hack)}</div>
+                  <div class="xxs mono muted">${m.cal} kcal &bull; ${m.pro}g P</div>
                 </div>`;
               }).join('')}
             </div>
           </div>`;
       }).join('');
       g.querySelectorAll('[data-jd]').forEach(b => b.addEventListener('click', () => { activeDayKey = b.dataset.jd; switchTab('today'); }));
-      g.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => openEdit(b.dataset.ed, b.dataset.es)));
-    }
-
-    function openEdit(dk, sl) {
-      const m = state.config.weekPlan[dk].meals[sl];
-      document.getElementById('em-title').textContent = `Edit ${DAYS.find(d => d.key === dk).full} ${sl}`;
-      document.getElementById('em-day').value = dk;
-      document.getElementById('em-slot').value = sl;
-      document.getElementById('em-pg').value = m.pg;
-      document.getElementById('em-hack').value = m.hack;
-      document.getElementById('em-cal').value = m.cal;
-      document.getElementById('em-pro').value = m.pro;
-      document.getElementById('edit-modal').classList.remove('hidden');
+      g.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => {
+        const dk = b.dataset.ed, sl = b.dataset.es, m = state.config.weekPlan[dk].meals[sl];
+        document.getElementById('em-title').textContent = `Edit ${DAYS.find(x=>x.key===dk).full} ${sl}`;
+        document.getElementById('em-day').value = dk;
+        document.getElementById('em-slot').value = sl;
+        document.getElementById('em-pg').value = m.pg;
+        document.getElementById('em-hack').value = m.hack;
+        document.getElementById('em-cal').value = m.cal;
+        document.getElementById('em-pro').value = m.pro;
+        openSheet('edit-sheet');
+      }));
     }
 
     function renderGrocery() {
       const items = state.config.grocery || [];
-      document.getElementById('groc-prog').textContent = `${items.filter(i => i.checked).length}/${items.length}`;
+      document.getElementById('groc-prog').textContent = `${items.filter(i=>i.checked).length}/${items.length}`;
       const cats = [
-        { k: 'fresh', t: 'Har 3–4 Din / Fresh (No Fridge Needed)' },
+        { k: 'fresh', t: 'Fresh / Har 3–4 Din' },
         { k: 'monthly', t: 'Monthly Dry Stock' },
         { k: 'optional', t: 'Optional Upgrades' }
       ];
@@ -873,14 +1230,14 @@
       w.innerHTML = cats.map(c => {
         const l = items.filter(i => i.cat === c.k);
         if (!l.length) return '';
-        return `<div class="card stack" style="gap:7px;">
-          <div class="xs bold muted" style="text-transform:uppercase;">${c.t}</div>
+        return `<div class="card col" style="gap:7px;">
+          <div class="xxs bold muted" style="text-transform:uppercase;">${c.t}</div>
           ${l.map(i => `<label class="item-row" style="cursor:pointer;">
-            <span class="row grow" style="flex-wrap:nowrap;">
-              <input type="checkbox" class="chk g-chk" style="margin:0;" data-id="${i.id}" ${i.checked ? 'checked' : ''} />
-              <span class="truncate ${i.checked ? 'done-text' : ''}">${esc(i.name)}</span>
+            <span class="row grow" style="min-width:0;">
+              <input type="checkbox" class="g-chk" data-id="${i.id}" ${i.checked?'checked':''} style="width:17px; height:17px; accent-color:var(--primary); flex-shrink:0;" />
+              <span class="truncate ${i.checked?'done-text':''}">${esc(i.name)}</span>
             </span>
-            <span class="muted mono" style="flex-shrink:0;">${esc(i.price || '')}</span>
+            <span class="xxs muted mono" style="flex-shrink:0;">${esc(i.price||'')}</span>
           </label>`).join('')}
         </div>`;
       }).join('');
@@ -891,50 +1248,54 @@
     }
 
     function renderWeight() {
-      const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+      const sorted = [...state.weights].sort((a,b) => a.date.localeCompare(b.date));
       const sw = state.config.profile.startWeight;
       const cw = sorted.length ? Number(sorted[sorted.length - 1].weight) : sw;
       const diff = cw - sw;
       document.getElementById('wt-cur').textContent = `${cw.toFixed(1)} kg`;
       const dEl = document.getElementById('wt-diff');
-      dEl.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg`;
-      dEl.style.color = diff <= 0 ? 'var(--success)' : 'var(--error)';
+      dEl.textContent = `${diff>0?'+':''}${diff.toFixed(1)} kg`;
+      dEl.style.color = diff <= 0 ? 'var(--success)' : 'var(--danger)';
       const ml = Math.max(0, cw - state.config.profile.milestoneWeight);
       const gl = Math.max(0, cw - state.config.profile.goalWeight);
-      document.getElementById('wt-mile').textContent = ml > 0 ? `${ml.toFixed(1)} kg left` : 'Done!';
-      document.getElementById('wt-goal').textContent = gl > 0 ? `${gl.toFixed(1)} kg left` : 'Done!';
+      document.getElementById('wt-mile').textContent = ml > 0 ? `${ml.toFixed(1)} left` : 'Done!';
+      document.getElementById('wt-goal').textContent = gl > 0 ? `${gl.toFixed(1)} left` : 'Done!';
       document.getElementById('wt-date').value = todayISO();
 
-      const W = 520, H = 185, pL = 38, pR = 14, pT = 16, pB = 28;
+      const W = 500, H = 190, pL = 36, pR = 14, pT = 18, pB = 28;
       const minY = Math.min(state.config.profile.goalWeight - 2, ...sorted.map(x => x.weight)) - 1;
       const maxY = Math.max(sw + 1, ...sorted.map(x => x.weight)) + 1;
       const pW = W - pL - pR, pH = H - pT - pB;
       const yP = v => pT + ((maxY - v) / (maxY - minY || 1)) * pH;
-      const xP = i => sorted.length === 1 ? pL + pW / 2 : pL + (i / (sorted.length - 1)) * pW;
-      const pts = sorted.map((s, i) => `${xP(i).toFixed(1)},${yP(s.weight).toFixed(1)}`).join(' ');
-      const gY = yP(state.config.profile.goalWeight);
-      const mY = yP(state.config.profile.milestoneWeight);
+      const xP = i => sorted.length === 1 ? pL + pW/2 : pL + (i / (sorted.length - 1)) * pW;
+      const linePts = sorted.map((s,i) => `${xP(i).toFixed(1)},${yP(s.weight).toFixed(1)}`).join(' ');
+      const areaPts = sorted.length > 1 ? `${xP(0).toFixed(1)},${(H-pB)} ${linePts} ${xP(sorted.length-1).toFixed(1)},${(H-pB)}` : '';
 
       document.getElementById('wt-chart').innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:300px; height:auto;">
-          <line x1="${pL}" y1="${mY}" x2="${W - pR}" y2="${mY}" stroke="var(--warning)" stroke-dasharray="4 4" stroke-opacity="0.65"/>
-          <text x="${W - pR}" y="${mY - 4}" text-anchor="end" fill="var(--warning)" font-size="11">Milestone ${state.config.profile.milestoneWeight} kg</text>
-          <line x1="${pL}" y1="${gY}" x2="${W - pR}" y2="${gY}" stroke="var(--success)" stroke-dasharray="4 4" stroke-opacity="0.75"/>
-          <text x="${W - pR}" y="${gY - 4}" text-anchor="end" fill="var(--success)" font-size="11">Goal ${state.config.profile.goalWeight} kg</text>
-          <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H - pB}" stroke="var(--border)"/>
-          <line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="var(--border)"/>
-          ${[Math.round(maxY), Math.round((maxY + minY) / 2), Math.round(minY)].map(v => `<text x="${pL - 6}" y="${yP(v) + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${v}</text>`).join('')}
-          ${sorted.length > 1 ? `<polyline fill="none" stroke="var(--primary)" stroke-width="2.5" points="${pts}"/>` : ''}
-          ${sorted.map((s, i) => `<circle cx="${xP(i)}" cy="${yP(s.weight)}" r="4.5" fill="var(--primary)" stroke="var(--card)" stroke-width="1.5"/>${(i === 0 || i === sorted.length - 1) ? `<text x="${xP(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : 'end'}" fill="var(--muted)" font-size="11">${s.date.slice(5)}</text>` : ''}`).join('')}
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:290px; height:auto;">
+          <defs>
+            <linearGradient id="wtGrad" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="${pL}" y1="${yP(82)}" x2="${W-pR}" y2="${yP(82)}" stroke="var(--warning)" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+          <text x="${W-pR}" y="${yP(82)-4}" text-anchor="end" fill="var(--warning)" font-size="11">82 kg Milestone</text>
+          <line x1="${pL}" y1="${yP(76)}" x2="${W-pR}" y2="${yP(76)}" stroke="var(--success)" stroke-dasharray="4 4" stroke-opacity="0.75"/>
+          <text x="${W-pR}" y="${yP(76)-4}" text-anchor="end" fill="var(--success)" font-size="11">76 kg Goal</text>
+          ${[Math.round(maxY), Math.round((maxY+minY)/2), Math.round(minY)].map(v => `<text x="${pL-6}" y="${yP(v)+4}" text-anchor="end" fill="var(--muted)" font-size="11">${v}</text>`).join('')}
+          ${areaPts ? `<polygon points="${areaPts}" fill="url(#wtGrad)"/>` : ''}
+          ${sorted.length > 1 ? `<polyline fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePts}"/>` : ''}
+          ${sorted.map((s,i) => `<circle cx="${xP(i)}" cy="${yP(s.weight)}" r="5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"/>${(i===0||i===sorted.length-1)?`<text x="${xP(i)}" y="${H-8}" text-anchor="${i===0?'start':'end'}" fill="var(--muted)" font-size="11">${s.date.slice(5)}</text>`:''}`).join('')}
         </svg>`;
 
       const h = document.getElementById('wt-hist');
       h.innerHTML = [...sorted].reverse().map(w => `
         <div class="item-row">
-          <div class="grow truncate"><span class="mono semi">${w.date}</span> ${w.note ? `<span class="muted">${esc(w.note)}</span>` : ''}</div>
+          <div class="grow truncate"><span class="mono semi">${w.date}</span> ${w.note?`<span class="muted xxs">• ${esc(w.note)}</span>`:''}</div>
           <div class="row mono" style="flex-shrink:0;">
             <span class="bold">${Number(w.weight).toFixed(1)} kg</span>
-            ${sorted.length > 1 ? `<button type="button" class="del-btn" data-dw="${w.date}">✕</button>` : ''}
+            ${sorted.length>1?`<button type="button" data-dw="${w.date}" style="border:none; background:transparent; color:var(--danger); font-weight:700; cursor:pointer;">✕</button>`:''}
           </div>
         </div>`).join('');
       h.querySelectorAll('[data-dw]').forEach(b => b.addEventListener('click', () => {
@@ -942,247 +1303,524 @@
       }));
     }
 
-    function renderCoach() {
-      const box = document.getElementById('coach-msgs');
-      document.getElementById('coach-desc').textContent = state.coach.endpoint
-        ? `Live API connected: ${state.coach.endpoint}`
-        : 'Offline Smart Coach (aaj ka live data dekh ke reply deta hai)';
-      document.getElementById('coach-ep-input').value = state.coach.endpoint || '';
-      box.innerHTML = state.coach.messages.map(m => `
-        <div class="msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}">
-          <div>${esc(m.text)}</div>
-          <div class="msg-time">${m.time || ''}</div>
-        </div>`).join('');
-      box.scrollTop = box.scrollHeight;
+    function renderCoachBanner() {
+      const cfg = getCoachCfg();
+      const banner = document.getElementById('coach-status-banner');
+      const dot = document.getElementById('coach-status-dot');
+      const title = document.getElementById('coach-banner-title');
+      const sub = document.getElementById('coach-banner-sub');
+      const btn = document.getElementById('btn-open-coach-setup');
+      if (cfg.backendUrl) {
+        banner.classList.add('live'); dot.classList.remove('hidden');
+        title.textContent = 'Coach Live (Backend Connected)';
+        sub.textContent = 'Photo + Voice + Menu live synced with your server.';
+        btn.textContent = 'Settings';
+      } else if (cfg.hasGeminiKey) {
+        banner.classList.add('live'); dot.classList.remove('hidden');
+        title.textContent = 'Gemini AI Coach Active (gemini-helium)';
+        sub.textContent = `Key ${cfg.keyMasked} saved locally on phone — photo analysis live!`;
+        btn.textContent = 'Settings';
+      } else {
+        banner.classList.remove('live'); dot.classList.add('hidden');
+        title.textContent = 'AI Coach Setup Karo (Optional)';
+        sub.textContent = 'Menu & Voice already kaam karte hain! Free Gemini key se real Photo AI on ho jayega.';
+        btn.textContent = 'Setup';
+      }
     }
 
-    function offlineReply(q) {
-      const l = q.toLowerCase();
+    function renderCoach() {
+      renderCoachBanner();
+      const box = document.getElementById('coach-msgs');
+      box.innerHTML = state.coach.messages.map((m, mi) => `
+        <div class="bubble-wrap ${m.role === 'user' ? 'user' : 'bot'}">
+          <div class="bubble ${m.role === 'user' ? 'user' : 'bot'}">
+            ${m.photo ? `<img class="bubble-img" src="${m.photo}" alt="Meal photo" />` : ''}
+            ${m.tag ? `<div class="xxs bold" style="opacity:0.8; margin-bottom:3px;">${esc(m.tag)}</div>` : ''}
+            <div>${esc(m.text)}</div>
+            ${m.logged && m.logged.length ? `
+              <div class="logged-box">
+                <div class="row between">
+                  <span class="bold" style="color:var(--success);">✓ Noted &amp; Logged in Today</span>
+                  ${m.undone ? `<span class="xxs muted">Undone</span>` : `<button type="button" class="btn btn-sm btn-ghost" data-undo="${mi}" style="padding:2px 7px; font-size:11px; color:var(--danger);">Undo</button>`}
+                </div>
+                ${m.logged.map(it => `<div class="xs mono">• ${esc(it.label)}</div>`).join('')}
+              </div>` : ''}
+            ${m.photoTags ? `
+              <div class="photo-tags-box">
+                ${m.photoTags.map(fid => {
+                  const f = FOOD_CATALOG.find(x => x.id === fid);
+                  return f ? `<button type="button" class="tag-btn" data-ptag="${fid}">+ ${esc(f.name.split('(')[0].trim())}</button>` : '';
+                }).join('')}
+                <button type="button" class="tag-btn" id="btn-inline-picker" style="background:var(--primary-soft); color:var(--primary);">More Menu…</button>
+              </div>` : ''}
+          </div>
+          <span class="xxs muted mono" style="padding:0 4px;">${m.time || ''}</span>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', () => {
+        const msg = state.coach.messages[Number(b.dataset.undo)];
+        if (!msg || msg.undone) return;
+        const log = getLog(todayISO());
+        if (msg.undoMeta) {
+          if (msg.undoMeta.extraIds) log.extras = (log.extras || []).filter(e => !msg.undoMeta.extraIds.includes(e.uid));
+          if (msg.undoMeta.waterAdded) log.waterL = Math.max(0, Math.round((log.waterL - msg.undoMeta.waterAdded) * 100) / 100);
+          if (msg.undoMeta.walkAdded) log.walkMin = Math.max(0, log.walkMin - msg.undoMeta.walkAdded);
+        }
+        msg.undone = true;
+        saveState(); renderToday(); renderCoach();
+        toast('Log undone!');
+      }));
+      box.querySelectorAll('[data-ptag]').forEach(b => b.addEventListener('click', () => {
+        const f = FOOD_CATALOG.find(x => x.id === b.dataset.ptag);
+        if (f) logCatalogItems([{ item: f, qty: 1 }], 'Photo tag');
+      }));
+      box.querySelectorAll('#btn-inline-picker').forEach(b => b.addEventListener('click', openMenuPicker));
+      if (currentTab === 'coach') {
+        setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 40);
+      }
+    }
+
+    // ---- Smart Hinglish NLP Food + Habit Parser (Works 100% Offline!) ----
+    const WORD_NUMS = { ek: 1, one: 1, a: 1, do: 2, two: 2, teen: 3, three: 3, char: 4, chaar: 4, four: 4, paanch: 5, panch: 5, five: 5, che: 6, six: 6, aadha: 0.5, half: 0.5 };
+
+    function parseVoiceOrText(raw) {
+      const text = raw.toLowerCase();
+      const log = getLog(todayISO());
+      const logged = [];
+      const warnings = [];
+      const undoMeta = { extraIds: [], waterAdded: 0, walkAdded: 0 };
+
+      // Water detection (e.g. "500ml paani", "1 litre water", "2 glass paani")
+      const wm = text.match(/(\d+(?:\.\d+)?)\s*(ml|l|litre|liter|glass)\s*(?:paani|pani|water)?/) || text.match(/(?:paani|pani|water)\s*(\d+(?:\.\d+)?)\s*(ml|l|litre|liter|glass)/);
+      if (wm) {
+        const val = parseFloat(wm[1]), unit = wm[2];
+        const liters = unit === 'ml' ? val / 1000 : unit === 'glass' ? val * 0.25 : val;
+        if (liters > 0 && liters <= 5) {
+          const rounded = Math.round(liters * 100) / 100;
+          log.waterL = Math.round((log.waterL + rounded) * 100) / 100;
+          undoMeta.waterAdded = rounded;
+          logged.push({ label: `Water +${rounded} L` });
+        }
+      }
+
+      // Walk detection (e.g. "20 min walk", "walk 30 min")
+      const km = text.match(/(\d+)\s*(?:min|minute|minutes|m)\s*(?:walk|chal|chala|walking)/) || text.match(/(?:walk|walking|chala)\s*(\d+)\s*(?:min|minute|m)?/);
+      if (km) {
+        const mins = parseInt(km[1], 10);
+        if (mins > 0 && mins <= 240) {
+          log.walkMin += mins;
+          undoMeta.walkAdded = mins;
+          logged.push({ label: `Walk +${mins} min` });
+        }
+      }
+
+      // Food detection (sort longest keyword first to match "aloo paratha" before "paratha", "egg white" before "egg")
+      const candidates = [];
+      FOOD_CATALOG.forEach(item => {
+        item.keys.forEach(k => candidates.push({ k, item }));
+      });
+      candidates.sort((a, b) => b.k.length - a.k.length);
+
+      let working = text;
+      candidates.forEach(({ k, item }) => {
+        const re = new RegExp(`(?:(\\d+(?:\\.\\d+)?|ek|one|do|two|teen|three|char|chaar|four|paanch|panch|five|che|six|aadha|half)\\s+)?\\b${k.replace(/\s+/g,'\\s+')}\\b`, 'i');
+        const m = working.match(re);
+        if (m) {
+          let qty = 1;
+          if (m[1]) qty = WORD_NUMS[m[1]] !== undefined ? WORD_NUMS[m[1]] : parseFloat(m[1]);
+          if (!qty || qty <= 0 || qty > 15) qty = 1;
+          working = working.replace(m[0], ' ');
+          const cal = Math.round(item.cal * qty);
+          const pro = Math.round(item.pro * qty * 10) / 10;
+          const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          log.extras.push({ uid, name: qty === 1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: 'Voice/Chat' });
+          undoMeta.extraIds.push(uid);
+          logged.push({ label: `${qty}x ${item.name} (${cal} kcal, ${pro}g P)` });
+          if (item.warn) warnings.push(item.warn);
+        }
+      });
+
+      if (logged.length) { saveState(); renderToday(); }
+      return { logged, warnings, undoMeta };
+    }
+
+    function buildOfflineCoachAdvice(text, parsed, hasPhoto) {
       const log = getLog(todayISO());
       const tot = totalsFor(weekdayKey(), log);
       const t = state.config.targets;
-      const cl = Math.max(0, t.calories - tot.cal);
-      const pl = Math.max(0, Math.round((t.protein - tot.pro) * 10) / 10);
-      if (l.includes('status') || l.includes('bacha') || l.includes('bache') || l.includes('today')) {
-        return `Aaj ka live score:\n• Calories: ${tot.cal}/${t.calories} kcal (${cl} bachi)\n• Protein: ${tot.pro}/${t.protein}g (${pl}g bacha)\n• Paani: ${log.waterL.toFixed(1)}/${t.waterL}L | Walk: ${log.walkMin}/${t.walkMin}m\n\n${pl > 30 ? 'Protein low hai — soya chunks chaat ya 2 boiled eggs + dahi add kar le!' : 'Solid ja raha hai bhai! Dinner light rakhna.'}`;
+      const calLeft = t.calories - tot.cal;
+      const proLeft = Math.max(0, Math.round((t.protein - tot.pro) * 10) / 10);
+
+      if (hasPhoto && (!parsed || !parsed.logged.length)) {
+        return {
+          text: `Photo mil gayi! Real auto plate-recognition ke liye upar "Setup" button se apni free Gemini key laga de.\n\nTab tak photo mein jo tha neeche tap karke bata de — main turant log + advice de dunga:`,
+          photoTags: ['paratha', 'roti', 'rice', 'rajma', 'chole', 'analog_paneer', 'egg_whole', 'soya', 'samosa', 'chicken_tikka']
+        };
       }
-      if (l.includes('samosa') || l.includes('cheat') || l.includes('pizza') || l.includes('burger')) {
-        return `Chill bhai, 1 cheat se fat nahi badhta:\n1. Quick Extra mein log kar le.\n2. Dinner mein sirf 1 roti (ya skip).\n3. 2–3 boiled egg whites + dahi + salad zaroor lo.\n4. Dinner ke baad 25 min walk!`;
+
+      if (parsed && parsed.logged.length) {
+        const lines = ['Note kar liya bhai!'];
+        if (parsed.warnings.length) lines.push('⚠️ ' + parsed.warnings[0]);
+        lines.push(`\nAaj ka updated score:\n• Calories: ${tot.cal}/${t.calories} kcal (${calLeft >= 0 ? calLeft + ' bachi' : Math.abs(calLeft) + ' zyada'})\n• Protein: ${tot.pro}/${t.protein}g (${proLeft}g bacha)\n• Water: ${log.waterL.toFixed(1)}L | Walk: ${log.walkMin}m`);
+        if (calLeft < 0) lines.push('\nAction: Aaj thoda over ho gaya — dinner sirf 2–3 egg whites + salad + dahi rakho aur 25 min walk maar!');
+        else if (proLeft > 35) lines.push('\nAction: Protein kam hai abhi — agle meal mein 50g soya chunks chaat ya 2–3 boiled eggs/whey add kar!');
+        else lines.push('\nAction: Mast balance ja raha hai! Water 3L aur 30 min walk complete rakhna.');
+        return { text: lines.join('\n') };
+      }
+
+      const l = text.toLowerCase();
+      if (l.includes('status') || l.includes('bacha') || l.includes('score')) {
+        return { text: `Aaj ka score:\n• Calories: ${tot.cal}/${t.calories} kcal (${calLeft >= 0 ? calLeft + ' bachi' : Math.abs(calLeft) + ' over'})\n• Protein: ${tot.pro}/${t.protein}g (${proLeft}g bacha)\n• Water: ${log.waterL.toFixed(1)}/${t.waterL}L | Walk: ${log.walkMin}/${t.walkMin}m\n\n${proLeft > 30 ? 'Tip: Soya chaat / eggs / paneer se protein pura kar.' : 'Badhiya track pe hai bhai!'}` };
+      }
+      if (l.includes('samosa') || l.includes('cheat')) {
+        return { text: '1 cheat se fat nahi badhta bhai! Dinner mein 1 roti kam karo, 2–3 egg whites + salad lo, aur 25 min walk maar.' };
       }
       if (l.includes('analog') || l.includes('paneer') || l.includes('bhature')) {
-        return `Saturday rule:\n• Chole Bhature: 1 bhature + chole (oil chhan ke) + chaas.\n• Analog Paneer: palm oil + starch hota hai (real protein nahi). Max 2–3 piece ya skip — apne boiled eggs/dahi lo!`;
+        return { text: 'Saturday rule:\n• Chole Bhature: 1 bhature + chole (oil chhan ke) + chaas.\n• Analog Paneer: palm oil + starch hota hai, real protein nahi! Skip ya max 2 piece — eggs/dahi add karo.' };
       }
       if (l.includes('coffee') || l.includes('chai')) {
-        return `Black coffee = zero calories (~2–5 kcal vs PG cheeni chai ~100 kcal), sham ki cravings kam karti hai aur walk mein energy badhati hai. Green tea ya bina cheeni chai bhi chalegi — bas 5 PM ke baad avoid karna.`;
+        return { text: 'Black coffee = ~3 kcal vs PG cheeni chai ~100 kcal! Craving control + walk energy milti hai. Bas 5 PM ke baad avoid karo.' };
       }
-      if (l.includes('bhookh') || l.includes('craving') || l.includes('raat') || l.includes('late')) {
-        return `Late craving kettle hacks:\n1. 1 glass gunguna paani, 10 min wait.\n2. 2 boiled egg whites + kala namak (~35 kcal).\n3. Kheera/tamatar + chaat masala.\n4. 20g roasted makhana ya chana.`;
+      if (l.includes('craving') || l.includes('bhookh') || l.includes('raat')) {
+        return { text: 'Late craving kettle hacks:\n• 1 glass gunguna paani\n• 2 boiled egg whites + kala namak (~35 kcal)\n• Kheera/tamatar + chaat masala\n• 20g makhana' };
       }
-      if (l.includes('rajma') || l.includes('roti') || l.includes('rice') || l.includes('kadhi')) {
-        return `Dinner rule: Roti + Rice saath mein kabhi mat lo! Ya 2 patli roti OR 1 chhoti katori rice. Rajma best dinner hai (1.5 bowl, gravy kam daane zyada).`;
-      }
-      return `Aaj: ${tot.cal}/${t.calories} kcal • ${tot.pro}/${t.protein}g P (${cl} kcal & ${pl}g P bache hain).\nRule: Roti+rice mix mat kar, har meal mein protein rakh, 30 min walk complete kar. Specific sawal pooch (samosa, analog paneer, rajma, coffee, craving)!`;
+      return { text: `Aaj: ${tot.cal}/${t.calories} kcal • ${tot.pro}/${t.protein}g P (${calLeft >= 0 ? calLeft + ' kcal left' : Math.abs(calLeft) + ' over'}).\nTip: Seedha bol do "2 paratha 3 ande khaye" ya Menu icon se tick kar do — main khud note down kar lunga!` };
     }
 
-    async function sendCoach(text) {
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      state.coach.messages.push({ role: 'user', text, time: now });
-      saveState(); renderCoach();
-      let reply = '';
-      if (state.coach.endpoint) {
-        try {
-          const log = getLog(todayISO());
-          const res = await fetch(state.coach.endpoint, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, profile: state.config.profile, targets: state.config.targets, today: { date: todayISO(), totals: totalsFor(weekdayKey(), log), log } })
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const d = await res.json();
-          reply = d.reply || d.text || JSON.stringify(d);
-        } catch (err) {
-          reply = `(API unreachable: ${err.message} — offline reply:)\n\n` + offlineReply(text);
-        }
-      } else {
-        reply = offlineReply(text);
-      }
-      state.coach.messages.push({ role: 'assistant', text: reply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      if (state.coach.messages.length > 40) state.coach.messages = state.coach.messages.slice(-40);
-      saveState(); renderCoach();
+    function logCatalogItems(selected, sourceLabel) {
+      const log = getLog(todayISO());
+      const logged = [];
+      const warnings = [];
+      const undoMeta = { extraIds: [], waterAdded: 0, walkAdded: 0 };
+      const summaryParts = [];
+
+      selected.forEach(({ item, qty }) => {
+        const cal = Math.round(item.cal * qty);
+        const pro = Math.round(item.pro * qty * 10) / 10;
+        const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        log.extras.push({ uid, name: qty === 1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: sourceLabel });
+        undoMeta.extraIds.push(uid);
+        logged.push({ label: `${qty}x ${item.name} (${cal} kcal, ${pro}g P)` });
+        summaryParts.push(`${qty}x ${item.name}`);
+        if (item.warn) warnings.push(item.warn);
+      });
+
+      saveState(); renderToday();
+      const userText = `Maine ${summaryParts.join(', ')} liya`;
+      state.coach.messages.push({ role: 'user', text: userText, tag: sourceLabel, time: nowTime() });
+
+      const advice = buildOfflineCoachAdvice(userText, { logged, warnings }, false);
+      state.coach.messages.push({ role: 'assistant', text: advice.text, logged, undoMeta, time: nowTime() });
+      saveState();
+      switchTab('coach');
+      toast('Logged & Coach updated!');
     }
 
-    function applyConfigJson(obj) {
-      if (!obj || typeof obj !== 'object') throw new Error('Invalid JSON');
-      if (obj.targets) state.config.targets = { ...state.config.targets, ...obj.targets };
-      if (obj.profile) state.config.profile = { ...state.config.profile, ...obj.profile };
-      if (obj.weekPlan) {
-        Object.keys(obj.weekPlan).forEach(k => {
-          if (state.config.weekPlan[k]) {
-            state.config.weekPlan[k] = { ...state.config.weekPlan[k], ...obj.weekPlan[k], meals: { ...state.config.weekPlan[k].meals, ...(obj.weekPlan[k].meals || {}) } };
+    function buildSystemPrompt() {
+      const p = state.config.profile, t = state.config.targets;
+      const log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log);
+      return `You are PG FitCoach, a practical Indian dietician & coach replying in friendly Hinglish (Roman Hindi + English).
+User profile: ${p.age}${p.gender}, ${p.height}, start ${p.startWeight}kg, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg (milestone ${p.milestoneWeight}kg). Sedentary lifestyle, lives in an Indian PG, NO gas, ONLY electric kettle, non-vegetarian.
+Daily targets: ${t.calories} kcal, ${t.protein}g protein, ${t.waterL}L water, ${t.walkMin}m walk.
+Today (${weekdayKey().toUpperCase()}): ${tot.cal} kcal eaten, ${tot.pro}g protein eaten, ${log.waterL}L water, ${log.walkMin}m walk.
+PG rules: Saturday analog paneer is palm oil + starch (NOT real protein!). Never combine roti + rice. Keep responses crisp, encouraging, actionable with exact next-meal/walk steps. If given a meal photo, estimate rough kcal & protein clearly and advise what to adjust next.`;
+    }
+
+    async function sendCoachMessage(rawText, opts = {}) {
+      const photo = opts.photo || pendingPhoto;
+      const text = rawText.trim() || (photo ? 'Is khane ki photo dekh ke calories, protein aur next step batao.' : '');
+      if (!text && !photo) return;
+
+      // Clear pending photo UI
+      if (photo && pendingPhoto) {
+        pendingPhoto = null;
+        document.getElementById('pending-photo-bar').classList.add('hidden');
+      }
+
+      // Push user message
+      state.coach.messages.push({
+        role: 'user',
+        text,
+        photo: photo ? photo.dataUrl : undefined,
+        tag: opts.viaVoice ? '🎙 Voice Note' : (photo ? '📷 Meal Photo' : undefined),
+        time: nowTime()
+      });
+
+      // Parse food/water/walk immediately (only when text wasn't just the blank photo default)
+      const parsed = rawText.trim() ? parseVoiceOrText(rawText) : { logged: [], warnings: [], undoMeta: {} };
+      saveState(); renderCoach();
+
+      const cfg = getCoachCfg();
+      const canLiveAI = hasNative() && (cfg.hasGeminiKey || cfg.backendUrl);
+
+      if (canLiveAI) {
+        const thinkingIdx = state.coach.messages.push({ role: 'assistant', text: photo ? 'Photo analyze kar raha hoon...' : 'Soch raha hoon...', time: nowTime() }) - 1;
+        renderCoach();
+
+        const reqId = 'req_' + Date.now();
+        const payload = {
+          message: text + (parsed.logged.length ? `\n[Auto-logged items: ${parsed.logged.map(x=>x.label).join('; ')}]` : ''),
+          systemInstruction: buildSystemPrompt(),
+          imageBase64: photo ? photo.base64 : '',
+          imageMime: photo ? photo.mime : 'image/jpeg'
+        };
+
+        pendingAiCalls[reqId] = (res) => {
+          if (res.ok && res.reply) {
+            state.coach.messages[thinkingIdx] = {
+              role: 'assistant',
+              text: res.reply,
+              logged: parsed.logged.length ? parsed.logged : undefined,
+              undoMeta: parsed.logged.length ? parsed.undoMeta : undefined,
+              time: nowTime()
+            };
+          } else {
+            const fb = buildOfflineCoachAdvice(text, parsed, !!photo);
+            state.coach.messages[thinkingIdx] = {
+              role: 'assistant',
+              text: `(Live AI error: ${res.error || 'offline'} — smart coach reply:)\n\n${fb.text}`,
+              logged: parsed.logged.length ? parsed.logged : undefined,
+              undoMeta: parsed.logged.length ? parsed.undoMeta : undefined,
+              photoTags: fb.photoTags,
+              time: nowTime()
+            };
           }
+          if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
+          saveState(); renderCoach();
+        };
+        window.AndroidBridge.askCoachAI(reqId, JSON.stringify(payload));
+      } else {
+        const fb = buildOfflineCoachAdvice(text, parsed, !!photo);
+        state.coach.messages.push({
+          role: 'assistant',
+          text: fb.text,
+          logged: parsed.logged.length ? parsed.logged : undefined,
+          undoMeta: parsed.logged.length ? parsed.undoMeta : undefined,
+          photoTags: fb.photoTags,
+          time: nowTime()
         });
+        if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
+        saveState(); renderCoach();
       }
-      if (Array.isArray(obj.grocery)) state.config.grocery = obj.grocery;
-      if (obj.configVersion) state.config.configVersion = String(obj.configVersion);
-      state.ota.lastChecked = new Date().toLocaleString();
-      saveState(); renderAll();
+    }
+
+    // ---- Menu Picker Sheet ----
+    function openMenuPicker() {
+      pickerQty = {};
+      pickerCat = 'all';
+      document.getElementById('picker-search').value = '';
+      renderPickerList();
+      openSheet('picker-sheet');
+    }
+    function renderPickerList() {
+      const q = document.getElementById('picker-search').value.trim().toLowerCase();
+      document.querySelectorAll('#picker-cats [data-pcat]').forEach(b => b.classList.toggle('active', b.dataset.pcat === pickerCat));
+      const items = FOOD_CATALOG.filter(f => (pickerCat === 'all' || f.cat === pickerCat) && (!q || f.name.toLowerCase().includes(q) || f.keys.some(k => k.includes(q))));
+      const list = document.getElementById('picker-list');
+      list.innerHTML = items.map(f => {
+        const qv = pickerQty[f.id] || 0;
+        return `<div class="picker-item">
+          <div class="grow" style="min-width:0;">
+            <div class="xs bold truncate">${esc(f.name)}</div>
+            <div class="xxs muted mono">${f.cal} kcal &bull; ${f.pro}g P &bull; ${f.unit}</div>
+          </div>
+          <div class="qty-ctrl">
+            ${qv > 0 ? `<button type="button" class="qty-btn" data-qm="${f.id}">−</button><span class="mono bold xs" style="min-width:16px; text-align:center;">${qv}</span>` : ''}
+            <button type="button" class="qty-btn plus" data-qp="${f.id}">+</button>
+          </div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('[data-qp]').forEach(b => b.addEventListener('click', () => {
+        pickerQty[b.dataset.qp] = (pickerQty[b.dataset.qp] || 0) + 1;
+        renderPickerList();
+      }));
+      list.querySelectorAll('[data-qm]').forEach(b => b.addEventListener('click', () => {
+        const v = (pickerQty[b.dataset.qm] || 0) - 1;
+        if (v <= 0) delete pickerQty[b.dataset.qm]; else pickerQty[b.dataset.qm] = v;
+        renderPickerList();
+      }));
+      let count = 0, cal = 0, pro = 0;
+      Object.entries(pickerQty).forEach(([id, qv]) => {
+        const f = FOOD_CATALOG.find(x => x.id === id);
+        if (f) { count += qv; cal += f.cal * qv; pro += f.pro * qv; }
+      });
+      document.getElementById('picker-total').textContent = `${count} item${count===1?'':'s'} selected`;
+      document.getElementById('picker-macros').textContent = `${Math.round(cal)} kcal • ${Math.round(pro*10)/10}g protein`;
+    }
+
+    // ---- Voice Controls ----
+    function startVoice() {
+      const lang = state.coach.voiceLang || 'en-IN';
+      document.getElementById('btn-voice-lang').textContent = lang.toUpperCase();
+      if (hasNative()) {
+        window.AndroidBridge.startVoiceInput(lang);
+      } else {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { toast('Voice note Android app mein chalta hai!'); return; }
+        const rec = new SR();
+        rec.lang = lang;
+        rec.onstart = () => window.__onVoiceState('listening', 'Sun raha hoon...');
+        rec.onresult = (e) => { const txt = e.results[0][0].transcript; window.__onVoiceState('idle',''); window.__onVoiceResult(txt); };
+        rec.onerror = () => window.__onVoiceState('error', 'Mic error — dubara try karo.');
+        rec.start();
+      }
+    }
+    function stopVoice() {
+      if (hasNative()) window.AndroidBridge.stopVoiceInput();
+      window.__onVoiceState('idle', '');
+    }
+
+    function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function switchTab(id) {
+      currentTab = id;
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${id}`));
+      document.getElementById('coach-composer').classList.toggle('hidden', id !== 'coach');
+      document.getElementById('app-root').classList.toggle('coach-mode', id === 'coach');
+      if (id === 'weight') renderWeight();
+      if (id === 'coach') { renderCoach(); setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 60); }
+      else window.scrollTo(0, 0);
     }
 
     function buildReport() {
-      const today = todayISO();
-      const log = getLog(today);
-      const tot = totalsFor(weekdayKey(), log);
-      const info = getNativeInfo();
+      const today = todayISO(), log = getLog(today), tot = totalsFor(weekdayKey(), log), info = getNativeInfo();
       const dates = Object.keys(state.logs).sort().slice(-7);
       const lines = [
         `PG FitCoach Sync Report (${today})`,
         `App: v${info.versionName} (code ${info.versionCode}) | Config: ${state.config.configVersion}`,
-        `Profile: ${state.config.profile.age}${state.config.profile.gender}, ${state.config.profile.height}, Start ${state.config.profile.startWeight}kg → Current ${latestWeight().toFixed(1)}kg (Goal ${state.config.profile.goalWeight}kg)`,
+        `Profile: ${state.config.profile.age}${state.config.profile.gender}, ${state.config.profile.height}, ${state.config.profile.startWeight}kg → ${latestWeight().toFixed(1)}kg (Goal ${state.config.profile.goalWeight}kg)`,
         `Today: ${tot.cal}/${state.config.targets.calories} kcal | ${tot.pro}/${state.config.targets.protein}g P | Water ${log.waterL}L | Walk ${log.walkMin}m`,
-        `Last ${dates.length} logged days:`
+        `Recent Days (${dates.length}):`
       ];
       dates.forEach(d => {
         const l = state.logs[d];
         const t = totalsFor(weekdayKey(new Date(d + 'T12:00:00')), l);
         lines.push(`- ${d}: ${t.cal} kcal, ${t.pro}g P, ${l.waterL}L, ${l.walkMin}m`);
       });
-      lines.push('', 'Coach: Mera progress check karo aur koi fix ya update chahiye toh naya plan/APK release batao!');
       return lines.join('\n');
     }
 
-    function switchTab(id) {
-      currentTab = id;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${id}`));
-      if (id === 'weight') renderWeight();
-      if (id === 'coach') renderCoach();
-      window.scrollTo(0, 0);
-    }
+    // ---- Event Wiring ----
+    document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
+    document.querySelectorAll('.backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.add('hidden'); }));
 
-    function renderAll() { renderHeader(); renderToday(); renderWeek(); renderGrocery(); renderWeight(); renderCoach(); }
-
-    // Wire events
-    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    document.querySelectorAll('.water-btn').forEach(b => b.addEventListener('click', () => {
-      const l = getLog(); l.waterL = Math.max(0, Math.round((l.waterL + Number(b.dataset.water)) * 100) / 100); saveState(); renderToday();
-    }));
-    document.querySelectorAll('.walk-btn').forEach(b => b.addEventListener('click', () => {
-      const l = getLog(); l.walkMin = b.dataset.walk === 'reset' ? 0 : Math.min(240, l.walkMin + Number(b.dataset.walk)); saveState(); renderToday();
-    }));
+    // Today Quick Actions
+    document.getElementById('qa-water').addEventListener('click', () => {
+      const l = getLog(); l.waterL = Math.round((l.waterL + 0.25) * 100) / 100; saveState(); renderToday(); toast('+250ml Water logged!');
+    });
+    document.getElementById('qa-walk').addEventListener('click', () => {
+      const l = getLog(); l.walkMin = Math.min(240, l.walkMin + 15); saveState(); renderToday(); toast('+15m Walk logged!');
+    });
+    document.getElementById('qa-menu').addEventListener('click', openMenuPicker);
+    document.getElementById('btn-today-open-picker').addEventListener('click', openMenuPicker);
+    document.getElementById('qa-voice').addEventListener('click', () => { switchTab('coach'); startVoice(); });
     document.getElementById('chk-nosugar').addEventListener('change', e => {
       getLog().noSugarDrink = e.target.checked; saveState(); if (e.target.checked) toast('Mast! ~150 kcal saved');
     });
-    document.querySelectorAll('.extra-chip').forEach(b => b.addEventListener('click', () => {
-      const [n, c, p] = b.dataset.extra.split('|');
-      getLog().extras.push({ name: n, cal: Number(c), pro: Number(p) }); saveState(); renderToday(); toast(`Added ${n}`);
-    }));
-    document.getElementById('custom-extra-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const n = document.getElementById('ex-name').value.trim();
-      if (!n) return;
-      getLog().extras.push({ name: n, cal: Number(document.getElementById('ex-cal').value), pro: Number(document.getElementById('ex-pro').value) });
-      saveState(); e.target.reset(); renderToday(); toast(`Added ${n}`);
+
+    // Coach Composer
+    document.getElementById('btn-photo').addEventListener('click', () => openSheet('photo-sheet'));
+    document.getElementById('btn-src-camera').addEventListener('click', () => {
+      closeSheet('photo-sheet');
+      if (hasNative()) window.AndroidBridge.pickPhoto('camera');
+      else toast('Camera Android app mein available hai!');
     });
-    document.getElementById('add-groc-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const n = document.getElementById('groc-input').value.trim();
-      if (!n) return;
-      state.config.grocery.push({ id: 'g_' + Date.now(), cat: document.getElementById('groc-cat').value, name: n, price: '', checked: false });
-      saveState(); e.target.reset(); renderGrocery(); toast('Added!');
+    document.getElementById('btn-src-gallery').addEventListener('click', () => {
+      closeSheet('photo-sheet');
+      if (hasNative()) window.AndroidBridge.pickPhoto('gallery');
+      else toast('Gallery Android app mein available hai!');
     });
-    document.getElementById('btn-reset-groc').addEventListener('click', () => {
-      state.config.grocery.forEach(i => i.checked = false); saveState(); renderGrocery(); toast('Checklist reset');
+    document.getElementById('btn-remove-photo').addEventListener('click', () => {
+      pendingPhoto = null; document.getElementById('pending-photo-bar').classList.add('hidden');
     });
-    document.getElementById('wt-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const date = document.getElementById('wt-date').value;
-      const weight = Number(document.getElementById('wt-val').value);
-      const note = document.getElementById('wt-note').value.trim();
-      const idx = state.weights.findIndex(w => w.date === date);
-      if (idx >= 0) state.weights[idx] = { date, weight, note }; else state.weights.push({ date, weight, note });
-      saveState(); document.getElementById('wt-val').value = ''; document.getElementById('wt-note').value = '';
-      renderWeight(); renderHeader(); toast(`Logged ${weight.toFixed(1)} kg`);
+    document.getElementById('btn-menu-picker').addEventListener('click', openMenuPicker);
+    document.getElementById('picker-search').addEventListener('input', renderPickerList);
+    document.querySelectorAll('#picker-cats [data-pcat]').forEach(b => b.addEventListener('click', () => { pickerCat = b.dataset.pcat; renderPickerList(); }));
+    document.getElementById('btn-picker-submit').addEventListener('click', () => {
+      const sel = Object.entries(pickerQty).map(([id, qty]) => ({ item: FOOD_CATALOG.find(x => x.id === id), qty })).filter(x => x.item && x.qty > 0);
+      if (!sel.length) { toast('Pehle koi item select karo!'); return; }
+      closeSheet('picker-sheet');
+      logCatalogItems(sel, 'Menu Picker');
     });
-    document.getElementById('btn-close-em').addEventListener('click', () => document.getElementById('edit-modal').classList.add('hidden'));
-    document.getElementById('em-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const dk = document.getElementById('em-day').value, sl = document.getElementById('em-slot').value;
-      state.config.weekPlan[dk].meals[sl] = {
-        ...state.config.weekPlan[dk].meals[sl],
-        pg: document.getElementById('em-pg').value.trim(),
-        hack: document.getElementById('em-hack').value.trim(),
-        cal: Number(document.getElementById('em-cal').value),
-        pro: Number(document.getElementById('em-pro').value)
-      };
-      saveState(); document.getElementById('edit-modal').classList.add('hidden'); renderWeek(); renderToday(); toast('Meal saved!');
+    document.getElementById('btn-mic').addEventListener('click', () => { if (voiceActive) stopVoice(); else startVoice(); });
+    document.getElementById('btn-voice-stop').addEventListener('click', stopVoice);
+    document.getElementById('btn-voice-lang').addEventListener('click', () => {
+      state.coach.voiceLang = state.coach.voiceLang === 'hi-IN' ? 'en-IN' : 'hi-IN';
+      saveState();
+      document.getElementById('btn-voice-lang').textContent = state.coach.voiceLang.toUpperCase();
+      toast(`Voice lang: ${state.coach.voiceLang}`);
     });
-    document.getElementById('btn-toggle-api').addEventListener('click', () => document.getElementById('coach-api-panel').classList.toggle('hidden'));
-    document.getElementById('btn-save-ep').addEventListener('click', () => {
-      state.coach.endpoint = document.getElementById('coach-ep-input').value.trim(); saveState(); renderCoach(); toast('Endpoint saved');
-    });
-    document.getElementById('btn-clear-ep').addEventListener('click', () => {
-      state.coach.endpoint = ''; saveState(); renderCoach(); toast('Offline Coach active');
-    });
-    document.querySelectorAll('.coach-q').forEach(b => b.addEventListener('click', () => sendCoach(b.dataset.q)));
     document.getElementById('coach-form').addEventListener('submit', e => {
-      e.preventDefault(); const i = document.getElementById('coach-inp'); const t = i.value.trim(); if (!t) return; i.value = ''; sendCoach(t);
+      e.preventDefault();
+      const inp = document.getElementById('coach-inp');
+      const txt = inp.value; inp.value = '';
+      sendCoachMessage(txt);
+    });
+    document.querySelectorAll('.coach-q').forEach(b => b.addEventListener('click', () => sendCoachMessage(b.dataset.q)));
+
+    // Coach Setup Sheet
+    document.getElementById('btn-open-coach-setup').addEventListener('click', () => {
+      const cfg = getCoachCfg();
+      document.getElementById('setup-gemini-key').value = '';
+      document.getElementById('setup-backend-url').value = cfg.backendUrl || '';
+      document.getElementById('setup-key-status').textContent = cfg.hasGeminiKey ? `Currently saved: ${cfg.keyMasked}` : 'Abhi koi API key set nahi hai.';
+      openSheet('setup-sheet');
+    });
+    document.getElementById('btn-setup-save').addEventListener('click', () => {
+      const key = document.getElementById('setup-gemini-key').value.trim();
+      const backend = document.getElementById('setup-backend-url').value.trim();
+      if (hasNative()) window.AndroidBridge.saveCoachConfig(key, backend, false);
+      else { if (key) state.coach.localKey = key; state.coach.endpoint = backend; saveState(); }
+      closeSheet('setup-sheet');
+      renderCoachBanner();
+      toast('Coach AI setup saved!');
+    });
+    document.getElementById('btn-setup-clear').addEventListener('click', () => {
+      if (hasNative()) window.AndroidBridge.saveCoachConfig('', '', true);
+      else { state.coach.localKey = ''; state.coach.endpoint = ''; saveState(); }
+      closeSheet('setup-sheet');
+      renderCoachBanner();
+      toast('Switched to Offline Smart Coach');
     });
 
-    // OTA Modal Events
-    const otaModal = document.getElementById('ota-modal');
+    // OTA Sheet
     document.getElementById('btn-open-ota').addEventListener('click', () => {
       const info = getNativeInfo();
       document.getElementById('ota-url-input').value = info.otaUrl || state.ota.url || '';
       renderHeader();
-      otaModal.classList.remove('hidden');
+      openSheet('ota-sheet');
     });
-    document.getElementById('btn-close-ota').addEventListener('click', () => otaModal.classList.add('hidden'));
-    document.getElementById('btn-save-ota-url').addEventListener('click', () => {
+    document.getElementById('btn-ota-save').addEventListener('click', () => {
       const u = document.getElementById('ota-url-input').value.trim();
       state.ota.url = u; saveState();
       if (hasNative()) window.AndroidBridge.setOtaUrl(u);
       toast('OTA URL saved!');
     });
-    document.getElementById('btn-native-ota-check').addEventListener('click', () => {
+    document.getElementById('btn-ota-check').addEventListener('click', () => {
       const u = document.getElementById('ota-url-input').value.trim();
       state.ota.url = u; saveState();
-      if (hasNative()) {
-        window.AndroidBridge.checkForUpdate(u);
-      } else {
-        const info = getNativeInfo();
-        document.getElementById('ota-status').textContent = `Web preview mode (v${info.versionName}). Real APK OTA Android phone pe install karne ke baad active hoga!`;
-        toast('Install APK for native OTA');
-      }
-    });
-    document.getElementById('btn-apply-cfg-json').addEventListener('click', () => {
-      const raw = document.getElementById('ota-json-inp').value.trim();
-      if (!raw) return;
-      try {
-        applyConfigJson(JSON.parse(raw));
-        document.getElementById('ota-json-inp').value = '';
-        document.getElementById('ota-status').textContent = `Diet config updated to ${state.config.configVersion}`;
-        toast('Config updated!');
-      } catch (err) {
-        document.getElementById('ota-status').textContent = `Invalid JSON: ${err.message}`;
-      }
+      if (hasNative()) window.AndroidBridge.checkForUpdate(u);
+      else document.getElementById('ota-status').textContent = 'Real APK OTA Android phone pe active hota hai.';
     });
     document.getElementById('btn-copy-rep').addEventListener('click', async () => {
       const rep = buildReport();
       const pv = document.getElementById('rep-preview'); pv.value = rep; pv.classList.remove('hidden');
       if (hasNative() && window.AndroidBridge.copyText(rep)) { toast('Report copied!'); return; }
-      try { await navigator.clipboard.writeText(rep); toast('Report copied!'); } catch (e) { pv.select(); toast('Select & copy below'); }
+      try { await navigator.clipboard.writeText(rep); toast('Report copied!'); } catch (e) { pv.select(); }
     });
     document.getElementById('btn-share-rep').addEventListener('click', () => {
       const rep = buildReport();
-      if (hasNative()) { window.AndroidBridge.shareText('PG FitCoach Weekly Report', rep); return; }
-      const pv = document.getElementById('rep-preview'); pv.value = rep; pv.classList.remove('hidden'); toast('Copy from preview below');
+      if (hasNative()) window.AndroidBridge.shareText('PG FitCoach Report', rep);
+      else { document.getElementById('rep-preview').value = rep; document.getElementById('rep-preview').classList.remove('hidden'); }
     });
     document.getElementById('btn-export-bak').addEventListener('click', () => {
       const name = `pg-fitcoach-backup-${todayISO()}.json`;
       const data = JSON.stringify(state, null, 2);
-      if (hasNative()) { window.AndroidBridge.exportBackupFile(name, data); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-      a.download = name; a.click();
+      if (hasNative()) window.AndroidBridge.exportBackupFile(name, data);
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download = name; a.click(); }
     });
     document.getElementById('inp-import-bak').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
@@ -1197,7 +1835,38 @@
       r.readAsText(f);
     });
 
-    // Apply initial theme & render
+    // Grocery, Weight, Edit Meal
+    document.getElementById('add-groc-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const n = document.getElementById('groc-input').value.trim(); if (!n) return;
+      state.config.grocery.push({ id: 'g_' + Date.now(), cat: document.getElementById('groc-cat').value, name: n, price: '', checked: false });
+      saveState(); e.target.reset(); renderGrocery(); toast('Item added!');
+    });
+    document.getElementById('btn-reset-groc').addEventListener('click', () => {
+      state.config.grocery.forEach(i => i.checked = false); saveState(); renderGrocery(); toast('Reset!');
+    });
+    document.getElementById('wt-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('wt-date').value, weight = Number(document.getElementById('wt-val').value), note = document.getElementById('wt-note').value.trim();
+      const idx = state.weights.findIndex(w => w.date === date);
+      if (idx >= 0) state.weights[idx] = { date, weight, note }; else state.weights.push({ date, weight, note });
+      saveState(); document.getElementById('wt-val').value = ''; document.getElementById('wt-note').value = '';
+      renderWeight(); renderHeader(); toast(`Logged ${weight.toFixed(1)} kg`);
+    });
+    document.getElementById('em-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const dk = document.getElementById('em-day').value, sl = document.getElementById('em-slot').value;
+      state.config.weekPlan[dk].meals[sl] = {
+        ...state.config.weekPlan[dk].meals[sl],
+        pg: document.getElementById('em-pg').value.trim(),
+        hack: document.getElementById('em-hack').value.trim(),
+        cal: Number(document.getElementById('em-cal').value),
+        pro: Number(document.getElementById('em-pro').value)
+      };
+      saveState(); closeSheet('edit-sheet'); renderWeek(); renderToday(); toast('Meal updated!');
+    });
+
+    function renderAll() { renderHeader(); renderToday(); renderWeek(); renderGrocery(); renderWeight(); renderCoach(); }
     window.__applyTheme(getNativeInfo().isDark);
     renderAll();
   </script>

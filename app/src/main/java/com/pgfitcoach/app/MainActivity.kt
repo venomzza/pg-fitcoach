@@ -1,26 +1,52 @@
 package com.pgfitcoach.app
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.util.Base64
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var otaUpdater: OtaUpdater
+    private var speechRecognizer: SpeechRecognizer? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraFile: File? = null
+    private var pendingVoiceLang: String = "en-IN"
+    private val imgExecutor = Executors.newSingleThreadExecutor()
 
     private companion object {
         const val REQ_FILE_CHOOSER = 1001
+        const val REQ_CAMERA_CAPTURE = 1002
+        const val REQ_GALLERY_PHOTO = 1003
+        const val REQ_PERM_AUDIO = 2001
+        const val REQ_PERM_CAMERA = 2002
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -34,7 +60,6 @@ class MainActivity : Activity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            databaseEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
             allowFileAccess = false
             allowContentAccess = true
@@ -70,11 +95,15 @@ class MainActivity : Activity() {
                 this@MainActivity.filePathCallback?.onReceiveValue(null)
                 this@MainActivity.filePathCallback = filePathCallback
                 return try {
+                    val isImage = fileChooserParams?.acceptTypes?.any { it.contains("image") } == true
                     val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/json"
+                        type = if (isImage) "image/*" else "application/json"
                     }
-                    startActivityForResult(Intent.createChooser(intent, "Select Backup JSON"), REQ_FILE_CHOOSER)
+                    startActivityForResult(
+                        Intent.createChooser(intent, if (isImage) "Select Meal Photo" else "Select Backup JSON"),
+                        REQ_FILE_CHOOSER
+                    )
                     true
                 } catch (_: Exception) {
                     this@MainActivity.filePathCallback = null
@@ -90,10 +119,193 @@ class MainActivity : Activity() {
         }
     }
 
+    // ---- Native Speech-to-Text Voice Notes ----
+
+    fun startNativeVoiceInput(langCode: String) {
+        pendingVoiceLang = langCode
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_PERM_AUDIO)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            notifyVoiceState("error", "Speech recognition available nahi hai is phone pe — keyboard mic use kar sakta hai!")
+            return
+        }
+        try {
+            stopNativeVoiceInput()
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) {
+                        notifyVoiceState("listening", "Sun raha hoon... bolo kya khaya!")
+                    }
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() {
+                        notifyVoiceState("processing", "Note kar raha hoon...")
+                    }
+                    override fun onError(error: Int) {
+                        val msg = when (error) {
+                            SpeechRecognizer.ERROR_NO_MATCH -> "Kuch sunai nahi diya, dubara bolo."
+                            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Aawaz nahi aayi, dubara mic dabao."
+                            SpeechRecognizer.ERROR_NETWORK -> "Internet slow hai voice ke liye."
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Mic permission allow karo."
+                            else -> "Voice error ($error), dubara try karo."
+                        }
+                        notifyVoiceState("error", msg)
+                    }
+                    override fun onResults(results: Bundle?) {
+                        val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val text = matches?.firstOrNull().orEmpty()
+                        notifyVoiceState("idle", "")
+                        if (text.isNotBlank()) {
+                            val q = JSONObject.quote(text)
+                            webView.evaluateJavascript("window.__onVoiceResult && window.__onVoiceResult($q);", null)
+                        }
+                    }
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val text = matches?.firstOrNull().orEmpty()
+                        if (text.isNotBlank()) {
+                            val q = JSONObject.quote(text)
+                            webView.evaluateJavascript("window.__onVoicePartial && window.__onVoicePartial($q);", null)
+                        }
+                    }
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+            }
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, langCode)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Bolo aaj kya khaya (e.g. 2 paratha aur 3 ande)")
+            }
+            speechRecognizer?.startListening(intent)
+        } catch (e: Exception) {
+            notifyVoiceState("error", "Mic start failed: ${e.message}")
+        }
+    }
+
+    fun stopNativeVoiceInput() {
+        try {
+            speechRecognizer?.stopListening()
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {}
+        speechRecognizer = null
+    }
+
+    private fun notifyVoiceState(state: String, msg: String) {
+        val sQ = JSONObject.quote(state)
+        val mQ = JSONObject.quote(msg)
+        runOnUiThread {
+            webView.evaluateJavascript("window.__onVoiceState && window.__onVoiceState($sQ, $mQ);", null)
+        }
+    }
+
+    // ---- Native Camera & Gallery Meal Photos ----
+
+    fun openCameraForCoach() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), REQ_PERM_CAMERA)
+            return
+        }
+        try {
+            val dir = File(cacheDir, "photos").apply { mkdirs() }
+            val file = File(dir, "meal_${System.currentTimeMillis()}.jpg")
+            pendingCameraFile = file
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
+            startActivityForResult(intent, REQ_CAMERA_CAPTURE)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Camera open failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            openGalleryForCoach()
+        }
+    }
+
+    fun openGalleryForCoach() {
+        try {
+            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
+            }
+            startActivityForResult(Intent.createChooser(intent, "Pick Meal Photo"), REQ_GALLERY_PHOTO)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gallery open failed: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun processPhotoUri(uri: Uri) {
+        imgExecutor.execute {
+            try {
+                val input = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Cannot read image")
+                val bytes = input.use { it.readBytes() }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                var sample = 1
+                val maxDim = 960
+                while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+                    sample *= 2
+                }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                    ?: throw IllegalStateException("Invalid image format")
+                val scale = minOf(1f, maxDim.toFloat() / maxOf(bmp.width, bmp.height).coerceAtLeast(1))
+                val finalBmp = if (scale < 0.99f) {
+                    val m = Matrix().apply { postScale(scale, scale) }
+                    Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+                } else {
+                    bmp
+                }
+                val out = ByteArrayOutputStream()
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, 78, out)
+                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                if (finalBmp !== bmp) finalBmp.recycle()
+                bmp.recycle()
+
+                val b64Q = JSONObject.quote(b64)
+                val dataUrlQ = JSONObject.quote("data:image/jpeg;base64,$b64")
+                runOnUiThread {
+                    webView.evaluateJavascript("window.__onPhotoSelected && window.__onPhotoSelected($dataUrlQ, $b64Q, 'image/jpeg');", null)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Photo load failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        when (requestCode) {
+            REQ_PERM_AUDIO -> {
+                if (granted) startNativeVoiceInput(pendingVoiceLang)
+                else notifyVoiceState("error", "Mic permission deny ho gayi. Settings se allow kar do.")
+            }
+            REQ_PERM_CAMERA -> {
+                if (granted) openCameraForCoach()
+                else {
+                    Toast.makeText(this, "Camera denied — gallery se choose kar le.", Toast.LENGTH_SHORT).show()
+                    openGalleryForCoach()
+                }
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         otaUpdater.resumePendingInstall()
         syncThemeToWeb()
+    }
+
+    override fun onDestroy() {
+        stopNativeVoiceInput()
+        super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -109,14 +321,24 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_FILE_CHOOSER) {
-            val result = if (resultCode == RESULT_OK && data?.data != null) {
-                arrayOf(data.data!!)
-            } else {
-                null
+        when (requestCode) {
+            REQ_FILE_CHOOSER -> {
+                val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
+                filePathCallback?.onReceiveValue(result)
+                filePathCallback = null
             }
-            filePathCallback?.onReceiveValue(result)
-            filePathCallback = null
+            REQ_CAMERA_CAPTURE -> {
+                val file = pendingCameraFile
+                pendingCameraFile = null
+                if (resultCode == RESULT_OK && file != null && file.exists()) {
+                    processPhotoUri(Uri.fromFile(file))
+                }
+            }
+            REQ_GALLERY_PHOTO -> {
+                if (resultCode == RESULT_OK && data?.data != null) {
+                    processPhotoUri(data.data!!)
+                }
+            }
         }
     }
 

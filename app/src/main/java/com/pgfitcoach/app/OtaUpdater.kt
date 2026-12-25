@@ -69,7 +69,9 @@ class OtaUpdater(private val activity: Activity) {
         onStatus?.invoke("Checking server for new APK...")
         executor.execute {
             try {
-                val jsonText = fetchText(trimmed)
+                val sep = if (trimmed.contains("?")) "&" else "?"
+                val freshUrl = "${trimmed}${sep}t=${System.currentTimeMillis()}"
+                val jsonText = fetchText(freshUrl)
                 val obj = JSONObject(jsonText)
                 val remoteCode = obj.getInt("versionCode")
                 val remoteName = obj.optString("versionName", "code $remoteCode")

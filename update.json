@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.0.0.apk",
-  "sha256": "962b4382c0dc01a2042121d0258aef7ecb28c4ce1f7c138de2443966d2b8872f",
-  "releaseNotes": "Initial PG FitCoach Android release: Today tracker, Mon-Sun PG menu, kettle lunch swaps, grocery checklist, weight trend chart, offline smart Coach AI, and native self-updating APK OTA."
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.1.0.apk",
+  "sha256": "acba54bbfa609c405159ebef0905056198d979fb01911ce31dd63b16425fbc4c",
+  "releaseNotes": "Major v1.1.0 upgrade:\n• Brand new UI with Calorie Ring hero card, custom SVG icons & smooth bottom sheets\n• Multimodal Coach: send Meal Photos (Camera/Gallery), pick from PG/Kettle Menu Sheet, or speak Voice Notes (Hindi/Hinglish auto-logger with Undo)\n• Optional personal Gemini AI setup (gemini-helium) stored only locally on your phone for real meal photo analysis\n• OTA cache-buster fix for instant update checks"
 }
