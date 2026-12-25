@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 1,
-  "bundleName": "1.4.0",
-  "minAppCode": 6,
+  "bundleVersion": 2,
+  "bundleName": "1.5.0",
+  "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "9ebf38c2ce69c0fcd6b8a0d097728244b024310b8b6483cf82e89cb36ddcc9a4",
-  "releaseNotes": "Live silent bundle baseline active! Future UI, theme, diet menu & Coach updates will install instantly inside the app without APK prompts or Auto Blocker."
+  "sha256": "ed6d3d200f4a715e28c1bee9759808abacfdf0fdd6b7c991cfab09228fa6cf73",
+  "releaseNotes": "v1.5.0 live baseline: Past Days History, Smart Suggestions, Kettle Timers, Streak & 7-Day Averages, Undo Toast, Macro Split (C/F), custom Avatar image, Daily Reminders & Home Screen Widget."
 }

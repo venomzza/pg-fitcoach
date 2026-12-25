@@ -337,10 +337,19 @@ class MainActivity : Activity() {
         }
     }
 
+    fun ensureNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2003)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         otaUpdater.resumePendingInstall()
         syncThemeToWeb()
+        webView.evaluateJavascript("window.__onWidgetSync && window.__onWidgetSync();", null)
     }
 
     override fun onDestroy() {

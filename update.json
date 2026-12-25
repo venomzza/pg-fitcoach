@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.4.0",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.4.0.apk",
-  "sha256": "83866af8ca4851c55f85aa0dbeb56456a3e3df46e54685de518f581ad7961037",
-  "releaseNotes": "FINAL native APK update needed for UI/diet changes!\n• Adds Silent Live Bundle OTA (bundle.json -> index.html)\n• From v1.4.0 onward, all UI, diet, theme & Coach updates install silently in 1 second inside the app — zero APK installer & zero Auto Blocker popups!\n• Includes all v1.3.1 weekday outside lunches (Chicken Biryani, Naan Chole, Puri Sabji) & v1.3.0 luxury minimal design"
+  "versionCode": 7,
+  "versionName": "1.5.0",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.0.apk",
+  "sha256": "0ed9f6d2e9f97875280f8b3d6caade4e0c632fc75a4ca5415f4c42a7d531a2b0",
+  "releaseNotes": "v1.5.0 Mega Update:\n• Past Days History (real last 7 days + calendar date picker)\n• Smart 'Next Move' & Evening Protein-Gap Nudge\n• Kettle Timers (Soft Egg 8m, Hard Egg 11m, Soya 12m, Oats 5m) with haptic buzz\n• Streak Counter & 7-Day Averages card\n• 4-sec Undo Toast on logs & removes + Est. Carbs/Fats Macro Split\n• Clean Avatar image (tap Profile avatar to upload your own photo!)\n• Native Daily Reminders (Water, Lunch, Dinner+Walk) in Profile\n• Matte Obsidian Home Screen Widget with live +250 ml Water button"
 }

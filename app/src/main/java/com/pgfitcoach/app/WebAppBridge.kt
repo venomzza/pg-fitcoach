@@ -266,6 +266,71 @@ class WebAppBridge(
     }
 
     @JavascriptInterface
+    fun syncWidgetStats(calLeft: Int, pro: Float, proTarget: Int, waterL: Float) {
+        prefs.edit()
+            .putInt("w_cal_left", calLeft)
+            .putFloat("w_pro", pro)
+            .putInt("w_pro_tgt", proTarget)
+            .putFloat("w_water", waterL)
+            .apply()
+        PGFitCoachWidget.updateAll(activity)
+    }
+
+    @JavascriptInterface
+    fun consumePendingWidgetWater(): Float {
+        val delta = prefs.getFloat("w_pending_water_delta", 0f)
+        if (delta > 0f) {
+            prefs.edit().putFloat("w_pending_water_delta", 0f).apply()
+        }
+        return delta
+    }
+
+    @JavascriptInterface
+    fun getReminderSettings(): String {
+        return JSONObject().apply {
+            put("water", prefs.getBoolean("rem_water", false))
+            put("lunch", prefs.getBoolean("rem_lunch", false))
+            put("walk", prefs.getBoolean("rem_walk", false))
+        }.toString()
+    }
+
+    @JavascriptInterface
+    fun setReminderSettings(water: Boolean, lunch: Boolean, walk: Boolean) {
+        activity.runOnUiThread {
+            if (water || lunch || walk) {
+                activity.ensureNotificationPermission()
+            }
+            ReminderScheduler.setSettings(activity, water, lunch, walk)
+        }
+    }
+
+    @JavascriptInterface
+    fun sendTestNotification() {
+        activity.runOnUiThread {
+            activity.ensureNotificationPermission()
+            val intent = Intent(activity, ReminderReceiver::class.java).apply {
+                putExtra("id", 399)
+                putExtra("title", "PG FitCoach Reminder Active")
+                putExtra("body", "Daily water, lunch & post-dinner walk nudges are working!")
+            }
+            ReminderReceiver().onReceive(activity, intent)
+        }
+    }
+
+    @JavascriptInterface
+    fun vibrateTimerDone() {
+        try {
+            val vib = activity.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                vib?.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 220, 120, 220, 120, 320), -1))
+            } else {
+                @Suppress("DEPRECATION")
+                vib?.vibrate(400)
+            }
+        } catch (_: Exception) {}
+    }
+
+    @JavascriptInterface
     fun copyText(text: String): Boolean {
         return try {
             val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

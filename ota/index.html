@@ -382,6 +382,40 @@
     .chev { color: var(--muted); flex-shrink: 0; opacity: 0.7; }
     .xs { font-size: 12px; } .xxs { font-size: 11px; } .sm { font-size: 13px; }
     .bold { font-weight: 700; } .semi { font-weight: 600; } .muted { color: var(--muted); }
+    .macro-split-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hairline);
+      font-size: 11px; color: var(--muted);
+    }
+    .macro-split-line b { color: var(--text-2); font-weight: 600; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); margin-left: 8px; vertical-align: middle;
+    }
+    .smart-tip {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px;
+      padding: 12px 14px; font-size: 12.5px; color: var(--text-2); line-height: 1.45;
+    }
+    .smart-tip b { color: var(--text); font-weight: 600; }
+    .timer-display {
+      font-size: 46px; font-weight: 700; letter-spacing: -0.04em; line-height: 1;
+      text-align: center; padding: 8px 0 2px;
+    }
+    .switch-inp {
+      width: 40px; height: 22px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+    }
+    .toast-bar {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 90;
+      background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); white-space: nowrap;
+    }
+    .toast-undo {
+      border: none; background: transparent; color: var(--accent); font-size: 12px;
+      font-weight: 700; cursor: pointer; padding: 0 2px; text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
@@ -395,12 +429,21 @@
         <div class="hdr">
           <div style="min-width:0;">
             <div class="eyebrow" id="hdr-eyebrow">TODAY</div>
-            <h1 class="title" id="hdr-title">Today</h1>
+            <div class="row" style="gap:0; align-items:center;">
+              <h1 class="title" id="hdr-title">Today</h1>
+              <span id="hdr-streak" class="streak-pill hidden">0d streak</span>
+            </div>
           </div>
-          <button type="button" id="btn-hdr-avatar" class="avatar" aria-label="Profile">PG</button>
+          <div class="row" style="gap:8px;">
+            <label class="avatar" title="Pick past date" style="cursor:pointer; position:relative; overflow:hidden;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <input id="history-date-picker" type="date" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+            </label>
+            <button type="button" id="btn-hdr-avatar" class="avatar" aria-label="Profile" style="padding:0; overflow:hidden;"></button>
+          </div>
         </div>
 
-        <!-- Minimal Weekday Strip -->
+        <!-- Last 7 Real Dates Strip (Past Days History!) -->
         <div id="week-strip" class="week-strip"></div>
 
         <!-- Calm Daily Summary -->
@@ -434,6 +477,18 @@
               <div class="macro-val num" id="m-wlk">0 <span>/ 30m</span></div>
               <div class="thin-bar"><div id="b-wlk" class="thin-fill" style="width:0%; background:var(--amber);"></div></div>
             </div>
+          </div>
+          <div class="macro-split-line num">
+            <span>Est. Carbs: <b id="m-carbs">0g</b> / ~180g</span>
+            <span>Est. Fats: <b id="m-fats">0g</b> / ~60g</span>
+          </div>
+        </div>
+
+        <!-- Smart "Ab Kya Khaun?" / Protein-Gap Nudge -->
+        <div id="smart-card" class="smart-tip hidden">
+          <div class="grow">
+            <div class="eyebrow" id="smart-lbl" style="margin-bottom:2px; color:var(--accent);">NEXT MOVE</div>
+            <div id="smart-text"></div>
           </div>
         </div>
 
@@ -498,11 +553,43 @@
             <h1 class="title">Plan</h1>
           </div>
         </div>
-        <div class="seg">
-          <button type="button" class="seg-btn active" data-plan-sub="menu">Week Menu</button>
-          <button type="button" class="seg-btn" data-plan-sub="grocery">Grocery List</button>
+        <div class="seg three">
+          <button type="button" class="seg-btn active" data-plan-sub="menu">Menu</button>
+          <button type="button" class="seg-btn" data-plan-sub="timers">Timers</button>
+          <button type="button" class="seg-btn" data-plan-sub="grocery">Grocery</button>
         </div>
         <div id="plan-menu-wrap" class="col" style="gap:14px;"></div>
+        <div id="plan-timers-wrap" class="col hidden" style="gap:14px;">
+          <div class="card col" style="gap:12px; align-items:center;">
+            <div class="eyebrow" id="timer-label">KETTLE TIMER</div>
+            <div id="timer-display" class="timer-display num">08:00</div>
+            <div class="row" style="gap:10px; padding-top:4px;">
+              <button type="button" id="btn-timer-start" class="btn btn-primary" style="min-width:110px;">Start</button>
+              <button type="button" id="btn-timer-reset" class="btn">Reset</button>
+            </div>
+          </div>
+          <div>
+            <div class="sec-head"><span class="sec-lbl">Presets</span></div>
+            <div class="group">
+              <button type="button" class="g-row-click" data-preset="480|Soft Boiled Eggs">
+                <div><div class="row-title">Soft Boiled Eggs</div><div class="row-sub">Cover kettle after boil &amp; rest</div></div>
+                <span class="row-cal num">8 min</span>
+              </button>
+              <button type="button" class="g-row-click" data-preset="660|Hard Boiled Eggs">
+                <div><div class="row-title">Hard Boiled Eggs</div><div class="row-sub">Fully set yolk — best for PG storage</div></div>
+                <span class="row-cal num">11 min</span>
+              </button>
+              <button type="button" class="g-row-click" data-preset="720|Soya Chunks Soak">
+                <div><div class="row-title">Soya Chunks Soak</div><div class="row-sub">Hot water soak, then squeeze &amp; season</div></div>
+                <span class="row-cal num">12 min</span>
+              </button>
+              <button type="button" class="g-row-click" data-preset="300|Hot-Water Oats">
+                <div><div class="row-title">Instant Oats Soak</div><div class="row-sub">Hot water cover until soft</div></div>
+                <span class="row-cal num">5 min</span>
+              </button>
+            </div>
+          </div>
+        </div>
         <div id="plan-grocery-wrap" class="col hidden" style="gap:14px;">
           <form id="add-groc-form" class="card" style="padding:12px; display:flex; gap:8px; flex-wrap:wrap;">
             <input id="groc-input" class="input grow" style="min-width:140px;" placeholder="Add item..." required />
@@ -535,6 +622,16 @@
           <div class="stat-cell"><div class="stat-k">Mile 82</div><div id="wt-mile" class="stat-v">8.0</div></div>
           <div class="stat-cell"><div class="stat-k">Goal 76</div><div id="wt-goal" class="stat-v">14.0</div></div>
         </div>
+        <!-- 7-Day Consistency & Streak Card -->
+        <div>
+          <div class="sec-head"><span class="sec-lbl">Last 7 Days</span><span class="xxs muted num" id="wk-streak-lbl">0d streak</span></div>
+          <div class="stat-strip num">
+            <div class="stat-cell"><div class="stat-k">Avg kcal</div><div id="wk-avg-cal" class="stat-v">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Avg Pro</div><div id="wk-avg-pro" class="stat-v">0g</div></div>
+            <div class="stat-cell"><div class="stat-k">Walk</div><div id="wk-tot-walk" class="stat-v">0m</div></div>
+            <div class="stat-cell"><div class="stat-k">Days</div><div id="wk-days-cnt" class="stat-v">0/7</div></div>
+          </div>
+        </div>
         <form id="wt-form" class="card col" style="gap:10px;">
           <div class="row" style="align-items:flex-end;">
             <div class="grow"><label class="eyebrow" for="wt-date">Date</label><input id="wt-date" type="date" class="input" required /></div>
@@ -563,7 +660,10 @@
         </div>
 
         <div class="card row" style="gap:14px;">
-          <div class="avatar" style="width:50px; height:50px; font-size:17px;" id="prof-avatar">PG</div>
+          <label style="cursor:pointer; position:relative; flex-shrink:0;" title="Change avatar photo">
+            <div class="avatar" style="width:52px; height:52px; padding:0; overflow:hidden;" id="prof-avatar"></div>
+            <input id="inp-avatar-pick" type="file" accept="image/*" class="hidden" />
+          </label>
           <div class="grow" style="min-width:0;">
             <div style="font-size:16px; font-weight:700;" id="prof-name">PG FitCoach</div>
             <div class="xs muted num" id="prof-meta">24M · 5'11" · 90.0 → 76 kg</div>
@@ -839,15 +939,15 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast-bar hidden"><span id="toast-msg"></span><button id="toast-undo" type="button" class="toast-undo hidden">Undo</button></div>
 
   <script>
     const STORAGE_KEY = 'pg_fitcoach_android_v1';
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.4.0', versionCode: 6, bundleVersion: 1, bundleName: '1.4.0', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.4.0', versionCode: 6, bundleVersion: 0, bundleName: '1.4.0', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.0', versionCode: 7, bundleVersion: 0, bundleName: '1.5.0', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.0', versionCode: 7, bundleVersion: 0, bundleName: '1.5.0', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1042,6 +1142,7 @@
     }
 
     let state = loadState();
+    let selectedDateISO = todayISO();
     let activeDayKey = weekdayKey();
     let currentTab = 'today';
     let planSub = 'menu';
@@ -1051,6 +1152,7 @@
     let pickerCat = 'all';
     let voiceActive = false;
     let pendingAiCalls = {};
+    let timerTotalSec = 480, timerRemSec = 480, timerRunning = false, timerInterval = null, timerTitle = 'Soft Boiled Eggs';
 
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function getLog(dateISO = todayISO()) {
@@ -1062,12 +1164,22 @@
       const s = [...state.weights].sort((a,b) => a.date.localeCompare(b.date));
       return Number(s[s.length - 1].weight);
     }
-    function toast(msg) {
-      if (hasNative()) { window.AndroidBridge.showToast(msg); return; }
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.remove('hidden');
+    function toast(msg, onUndo) {
+      if (!onUndo && hasNative()) { window.AndroidBridge.showToast(msg); return; }
+      const bar = document.getElementById('toast');
+      const mEl = document.getElementById('toast-msg');
+      const uBtn = document.getElementById('toast-undo');
+      mEl.textContent = msg;
+      if (onUndo) {
+        uBtn.classList.remove('hidden');
+        uBtn.onclick = () => { bar.classList.add('hidden'); clearTimeout(toast._t); onUndo(); };
+      } else {
+        uBtn.classList.add('hidden');
+        uBtn.onclick = null;
+      }
+      bar.classList.remove('hidden');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      toast._t = setTimeout(() => bar.classList.add('hidden'), onUndo ? 4200 : 2200);
     }
     function getMealObj(dayKey, sl, log) {
       let m = state.config.weekPlan[dayKey].meals[sl];
@@ -1083,8 +1195,80 @@
         if (log.mealsDone[sl]) { const m = getMealObj(dayKey, sl, log); cal += Number(m.cal)||0; pro += Number(m.pro)||0; }
       });
       (log.extras || []).forEach(e => { cal += Number(e.cal)||0; pro += Number(e.pro)||0; });
-      return { cal: Math.round(cal), pro: Math.round(pro * 10) / 10 };
+      cal = Math.round(cal);
+      pro = Math.round(pro * 10) / 10;
+      const nonProCal = Math.max(0, cal - pro * 4);
+      const carbs = Math.round((nonProCal * 0.58) / 4);
+      const fats = Math.round((nonProCal * 0.42) / 9);
+      return { cal, pro, carbs, fats };
     }
+    function dateISOOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function computeWeeklyStats() {
+      let daysLogged = 0, sumCal = 0, sumPro = 0, sumWalk = 0;
+      for (let i = 0; i < 7; i++) {
+        const iso = dateISOOffset(i);
+        const l = state.logs[iso];
+        if (!l) continue;
+        const dk = weekdayKey(new Date(iso + 'T12:00:00'));
+        const t = totalsFor(dk, l);
+        if (t.cal > 0 || l.waterL > 0 || l.walkMin > 0) {
+          daysLogged++;
+          sumCal += t.cal; sumPro += t.pro; sumWalk += l.walkMin || 0;
+        }
+      }
+      let streak = 0;
+      for (let i = 0; i < 60; i++) {
+        const iso = dateISOOffset(i);
+        const l = state.logs[iso];
+        if (!l) { if (i === 0) continue; else break; }
+        const dk = weekdayKey(new Date(iso + 'T12:00:00'));
+        const t = totalsFor(dk, l);
+        if (t.cal > 0 || l.waterL >= 0.5 || l.walkMin >= 10) streak++;
+        else if (i === 0) continue;
+        else break;
+      }
+      return {
+        streak, daysLogged,
+        avgCal: daysLogged ? Math.round(sumCal / daysLogged) : 0,
+        avgPro: daysLogged ? Math.round(sumPro / daysLogged) : 0,
+        sumWalk
+      };
+    }
+    function buildSmartSuggestion(tot, log) {
+      const t = state.config.targets;
+      const cl = t.calories - tot.cal;
+      const pl = Math.max(0, Math.round(t.protein - tot.pro));
+      const hr = new Date().getHours();
+      if (cl < -100) return { lbl: 'OVER BUDGET', text: `<b>${Math.abs(cl)} kcal over</b> today — keep remaining meals strictly egg whites + salad and walk <b>25–30 min</b>.` };
+      if (hr >= 17 && tot.pro < t.protein * 0.6) return { lbl: 'PROTEIN GAP', text: `Only <b>${tot.pro}g protein</b> so far (${pl}g left). Add <b>3–4 boiled egg whites</b> or <b>50g soya chunks</b> tonight.` };
+      if (hr < 11) return { lbl: 'MORNING PLAN', text: `Limit PG paratha/puri and pair with <b>3 boiled eggs</b>. Remaining: <b>${Math.max(0,cl)} kcal · ${pl}g P</b>.` };
+      if (hr < 15) return { lbl: 'LUNCH PICK', text: `Best kettle option: <b>50g soya + dahi + 2 eggs</b> (41g P). Ordering outside? Pick <b>chicken biryani (2 pcs)</b> + skip 30% rice.` };
+      if (hr < 19) return { lbl: 'EVENING PICK', text: `<b>Black coffee / green tea</b> + 1 fruit${cl > 550 ? ' + 30g roasted chana' : ''}. ${pl > 30 ? 'Plan high-protein dinner!' : 'On track!'}` };
+      if (hr < 22) return { lbl: 'DINNER PICK', text: `<b>${Math.max(0,cl)} kcal & ${pl}g P left</b> — 1–2 roti (no rice) + PG sabji + <b>${pl > 25 ? '3–4 egg whites + dahi' : 'dahi + salad'}</b> + 20m walk.` };
+      return { lbl: 'LATE NIGHT', text: `Warm water first. Still hungry? <b>2 boiled egg whites (~35 kcal)</b> or cucumber with chaat masala.` };
+    }
+    function syncWidget() {
+      if (!hasNative() || !window.AndroidBridge.syncWidgetStats) return;
+      const tLog = getLog(todayISO());
+      const tot = totalsFor(weekdayKey(), tLog);
+      const t = state.config.targets;
+      window.AndroidBridge.syncWidgetStats(t.calories - tot.cal, tot.pro, t.protein, tLog.waterL);
+    }
+    window.__onWidgetSync = function() {
+      if (!hasNative() || !window.AndroidBridge.consumePendingWidgetWater) return;
+      const delta = Number(window.AndroidBridge.consumePendingWidgetWater() || 0);
+      if (delta > 0) {
+        const l = getLog(todayISO());
+        l.waterL = Math.round((l.waterL + delta) * 100) / 100;
+        saveState();
+        renderToday();
+        toast(`+${Math.round(delta * 1000)} ml synced from widget`);
+      }
+    };
 
     // ---- Native Hooks ----
     window.__applyTheme = function(isDark, mode) {
@@ -1130,27 +1314,45 @@
 
     // ---- Render TODAY (Ultra-Clean + Aaj Kya Khaya First!) ----
     function renderToday() {
-      const log = getLog(todayISO());
+      const actualISO = todayISO();
+      const isViewingToday = selectedDateISO === actualISO;
+      activeDayKey = weekdayKey(new Date(selectedDateISO + 'T12:00:00'));
+      const log = getLog(selectedDateISO);
       const dp = state.config.weekPlan[activeDayKey];
       const t = state.config.targets;
       const p = state.config.profile;
       const isDark = document.documentElement.classList.contains('dark');
-      const nowD = new Date();
-      const dateStr = nowD.toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
-      document.getElementById('hdr-eyebrow').textContent = activeDayKey === weekdayKey() ? dateStr : `${DAYS.find(d=>d.key===activeDayKey).full.toUpperCase()} PREVIEW`;
-      document.getElementById('hdr-title').textContent = p.name ? p.name : 'Today';
-      document.getElementById('btn-hdr-avatar').textContent = (p.name || 'PG').trim().split(/\s+/).map(x=>x[0]).join('').toUpperCase().slice(0,2) || 'PG';
+      const viewD = new Date(selectedDateISO + 'T12:00:00');
+      const dateStr = viewD.toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+      document.getElementById('hdr-eyebrow').textContent = isViewingToday ? dateStr : `HISTORY · ${dateStr}`;
+      document.getElementById('hdr-title').textContent = isViewingToday ? (p.name || 'Today') : DAYS.find(d=>d.key===activeDayKey).label;
+      renderAvatarInto(document.getElementById('btn-hdr-avatar'), 36);
+      document.getElementById('history-date-picker').value = selectedDateISO;
 
-      // Weekday bar
-      const actualKey = weekdayKey();
+      const ws = computeWeeklyStats();
+      const sp = document.getElementById('hdr-streak');
+      if (ws.streak > 0) { sp.classList.remove('hidden'); sp.textContent = `${ws.streak}d streak`; }
+      else sp.classList.add('hidden');
+
+      // Last 7 real dates strip (Past Days History!)
       const strip = document.getElementById('week-strip');
-      strip.innerHTML = DAYS.map(d => `
-        <button type="button" data-day="${d.key}" class="wd-btn ${d.key===activeDayKey?'active':''} ${d.key===actualKey?'is-today':''}">
-          <span>${d.s}</span><span class="wd-dot"></span>
-        </button>`).join('');
-      strip.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { activeDayKey = b.dataset.day; expandedMeal = null; renderToday(); }));
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) last7.push(dateISOOffset(i));
+      strip.innerHTML = last7.map(iso => {
+        const dObj = new Date(iso + 'T12:00:00');
+        const dk = weekdayKey(dObj);
+        const info = DAYS.find(x => x.key === dk);
+        const hasLog = !!state.logs[iso] && (totalsFor(dk, state.logs[iso]).cal > 0 || state.logs[iso].waterL > 0);
+        return `
+          <button type="button" data-iso="${iso}" class="wd-btn ${iso===selectedDateISO?'active':''} ${hasLog||iso===actualISO?'is-today':''}">
+            <span>${info.s}</span>
+            <span class="xxs num" style="opacity:0.65;">${dObj.getDate()}</span>
+            <span class="wd-dot"></span>
+          </button>`;
+      }).join('');
+      strip.querySelectorAll('[data-iso]').forEach(b => b.addEventListener('click', () => { selectedDateISO = b.dataset.iso; expandedMeal = null; renderToday(); }));
 
-      // Hero Summary
+      // Hero Summary + Macro Split (P / C / F)
       const tot = totalsFor(activeDayKey, log);
       const left = t.calories - tot.cal;
       const hNum = document.getElementById('hero-left');
@@ -1169,13 +1371,32 @@
       document.getElementById('m-wlk').innerHTML = `${log.walkMin} <span>/ ${t.walkMin}m</span>`;
       document.getElementById('b-wlk').style.width = `${Math.min(100, Math.round((log.walkMin / t.walkMin)*100))}%`;
 
+      const nonProGoal = Math.max(0, t.calories - t.protein * 4);
+      const carbGoal = Math.round((nonProGoal * 0.58) / 4);
+      const fatGoal = Math.round((nonProGoal * 0.42) / 9);
+      document.getElementById('m-carbs').textContent = `${tot.carbs}g`;
+      document.getElementById('m-fats').textContent = `${tot.fats}g`;
+      const splitLine = document.querySelector('.macro-split-line');
+      if (splitLine) splitLine.innerHTML = `<span>Est. Carbs: <b>${tot.carbs}g</b> / ~${carbGoal}g</span><span>Est. Fats: <b>${tot.fats}g</b> / ~${fatGoal}g</span>`;
+
+      // Smart "Ab Kya Khaun?" / Protein-Gap Nudge (only on actual Today!)
+      const sc = document.getElementById('smart-card');
+      if (isViewingToday) {
+        const sug = buildSmartSuggestion(tot, log);
+        sc.classList.remove('hidden');
+        document.getElementById('smart-lbl').textContent = sug.lbl;
+        document.getElementById('smart-text').innerHTML = sug.text;
+      } else {
+        sc.classList.add('hidden');
+      }
+
       // Quiet Tip
       const qt = document.getElementById('quiet-tip');
       if (dp.alert) { qt.classList.remove('hidden'); document.getElementById('quiet-tip-text').textContent = dp.alert; }
       else qt.classList.add('hidden');
       document.getElementById('chk-nosugar').checked = !!log.noSugarDrink;
 
-      // SECTION 1: AAJ KYA KHAYA (Unified clean log of checked meals + extras!)
+      // SECTION 1: AAJ KYA KHAYA (Shows ACTUAL log for selected date!)
       const eatenEntries = [];
       ['breakfast','lunch','snack','dinner'].forEach(sl => {
         if (log.mealsDone[sl]) {
@@ -1187,13 +1408,14 @@
         eatenEntries.push({ kind: 'extra', idx, name: ex.name, meta: ex.source || 'Logged', cal: ex.cal, pro: ex.pro });
       });
 
-      document.getElementById('eaten-sec-lbl').textContent = activeDayKey === actualKey ? 'Aaj Kya Khaya' : 'Logged Today';
-      document.getElementById('eaten-summary').textContent = eatenEntries.length ? `${eatenEntries.length} logged · ${tot.cal} kcal` : 'Nothing yet';
+      document.getElementById('eaten-sec-lbl').textContent = isViewingToday ? 'Aaj Kya Khaya' : `Logged on ${selectedDateISO.slice(5)}`;
+      document.getElementById('eaten-summary').textContent = eatenEntries.length ? `${eatenEntries.length} logged · ${tot.cal} kcal` : 'Nothing logged';
 
       const eatenEl = document.getElementById('eaten-list');
       if (!eatenEntries.length) {
-        eatenEl.innerHTML = `<div class="empty-log"><span>Nothing logged yet today.</span><button type="button" id="btn-empty-log" class="btn btn-sm">+ Log meal</button></div>`;
-        document.getElementById('btn-empty-log').addEventListener('click', openMenuPicker);
+        eatenEl.innerHTML = `<div class="empty-log"><span>${isViewingToday ? 'Nothing logged yet today.' : 'No meals logged on this day.'}</span>${isViewingToday ? '<button type="button" id="btn-empty-log" class="btn btn-sm">+ Log meal</button>' : ''}</div>`;
+        const eb = document.getElementById('btn-empty-log');
+        if (eb) eb.addEventListener('click', openMenuPicker);
       } else {
         eatenEl.innerHTML = eatenEntries.map(en => `
           <div class="g-row">
@@ -1208,14 +1430,22 @@
             <button type="button" class="x-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:en.idx}" aria-label="Remove">×</button>
           </div>`).join('');
         eatenEl.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => {
-          if (b.dataset.ekind === 'meal') log.mealsDone[b.dataset.eval] = false;
-          else log.extras.splice(Number(b.dataset.eval), 1);
-          saveState(); renderToday();
+          if (b.dataset.ekind === 'meal') {
+            const sl = b.dataset.eval;
+            log.mealsDone[sl] = false;
+            saveState(); renderToday();
+            toast('Meal removed', () => { log.mealsDone[sl] = true; saveState(); renderToday(); });
+          } else {
+            const idx = Number(b.dataset.eval);
+            const removed = log.extras.splice(idx, 1)[0];
+            saveState(); renderToday();
+            toast(`Removed ${removed.name}`, () => { log.extras.splice(idx, 0, removed); saveState(); renderToday(); });
+          }
         }));
       }
 
-      // SECTION 2: PLANNED MEALS (Calm Hairline List — tap to expand hack)
-      document.getElementById('plan-sec-lbl').textContent = activeDayKey === actualKey ? 'Planned Meals' : `${DAYS.find(d=>d.key===activeDayKey).full} Plan`;
+      // SECTION 2: PLANNED MEALS
+      document.getElementById('plan-sec-lbl').textContent = isViewingToday ? 'Planned Meals' : `${DAYS.find(d=>d.key===activeDayKey).full} Plan`;
       const planEl = document.getElementById('planned-list');
       planEl.innerHTML = ['breakfast','lunch','snack','dinner'].map(sl => {
         const m = getMealObj(activeDayKey, sl, log);
@@ -1250,19 +1480,33 @@
       }).join('');
 
       planEl.querySelectorAll('[data-tog]').forEach(b => b.addEventListener('click', () => {
-        const sl = b.dataset.tog; log.mealsDone[sl] = !log.mealsDone[sl]; saveState(); renderToday();
+        const sl = b.dataset.tog; const next = !log.mealsDone[sl];
+        log.mealsDone[sl] = next; saveState(); renderToday();
+        if (next) toast('Meal logged', () => { log.mealsDone[sl] = false; saveState(); renderToday(); });
       }));
       planEl.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => {
         const sl = b.dataset.exp; expandedMeal = expandedMeal === sl ? null : sl; renderToday();
       }));
       const sw = document.getElementById('swap-sel');
       if (sw) sw.addEventListener('change', () => { log.lunchSwap = sw.value || null; saveState(); renderToday(); toast('Lunch updated'); });
+
+      syncWidget();
+    }
+
+    function renderTimerUI() {
+      const mm = String(Math.floor(timerRemSec / 60)).padStart(2, '0');
+      const ss = String(timerRemSec % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mm}:${ss}`;
+      document.getElementById('timer-label').textContent = timerTitle.toUpperCase();
+      document.getElementById('btn-timer-start').textContent = timerRunning ? 'Pause' : (timerRemSec === 0 ? 'Restart' : 'Start');
     }
 
     function renderPlan() {
       document.querySelectorAll('[data-plan-sub]').forEach(b => b.classList.toggle('active', b.dataset.planSub === planSub));
       document.getElementById('plan-menu-wrap').classList.toggle('hidden', planSub !== 'menu');
+      document.getElementById('plan-timers-wrap').classList.toggle('hidden', planSub !== 'timers');
       document.getElementById('plan-grocery-wrap').classList.toggle('hidden', planSub !== 'grocery');
+      renderTimerUI();
 
       const mw = document.getElementById('plan-menu-wrap');
       mw.innerHTML = DAYS.map(d => {
@@ -1319,6 +1563,13 @@
     }
 
     function renderWeight() {
+      const ws = computeWeeklyStats();
+      document.getElementById('wk-streak-lbl').textContent = `${ws.streak}d streak`;
+      document.getElementById('wk-avg-cal').textContent = ws.avgCal ? ws.avgCal.toLocaleString() : '—';
+      document.getElementById('wk-avg-pro').textContent = ws.avgPro ? `${ws.avgPro}g` : '—';
+      document.getElementById('wk-tot-walk').textContent = `${ws.sumWalk}m`;
+      document.getElementById('wk-days-cnt').textContent = `${ws.daysLogged}/7`;
+
       const sorted = [...state.weights].sort((a,b)=>a.date.localeCompare(b.date));
       const sw = state.config.profile.startWeight, cw = sorted.length ? Number(sorted[sorted.length-1].weight) : sw, diff = cw - sw;
       const goal = state.config.profile.goalWeight, mile = state.config.profile.milestoneWeight;
@@ -1359,7 +1610,7 @@
 
     function renderProfile() {
       const info = getNativeInfo(), cfg = getCoachCfg(), p = state.config.profile, t = state.config.targets;
-      document.getElementById('prof-avatar').textContent = (p.name || 'PG').trim().split(/\s+/).map(x=>x[0]).join('').toUpperCase().slice(0,2) || 'PG';
+      renderAvatarInto(document.getElementById('prof-avatar'), 52);
       document.getElementById('prof-name').textContent = p.name || 'PG FitCoach';
       document.getElementById('prof-meta').textContent = `${p.age}${p.gender} · ${p.height} · ${latestWeight().toFixed(1)} → ${p.goalWeight} kg`;
       document.getElementById('prof-targets').textContent = `${t.calories.toLocaleString()} kcal · ${t.protein}g protein · ${t.waterL}L · ${t.walkMin}m`;
@@ -1369,6 +1620,14 @@
       document.getElementById('ota-status').textContent = state.ota.lastChecked ? `Checked: ${state.ota.lastChecked}` : 'Instant OTA active — no reinstall needed';
       document.getElementById('prof-ai-status').textContent = cfg.backendUrl ? 'Backend connected' : cfg.hasGeminiKey ? `Gemini Live (${cfg.keyMasked})` : 'Not configured';
       document.querySelectorAll('#theme-seg [data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === (info.themeMode || state.themeMode || 'dark')));
+      if (hasNative() && window.AndroidBridge.getReminderSettings) {
+        try {
+          const rs = JSON.parse(window.AndroidBridge.getReminderSettings());
+          document.getElementById('rem-water').checked = !!rs.water;
+          document.getElementById('rem-lunch').checked = !!rs.lunch;
+          document.getElementById('rem-walk').checked = !!rs.walk;
+        } catch (e) {}
+      }
     }
 
     function renderCoach() {
@@ -1590,8 +1849,60 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
     document.getElementById('btn-jump-plan').addEventListener('click', () => { planSub = 'menu'; switchTab('plan'); });
     document.querySelectorAll('[data-plan-sub]').forEach(b => b.addEventListener('click', () => { planSub = b.dataset.planSub; renderPlan(); }));
 
-    document.getElementById('qa-water').addEventListener('click', () => { const l=getLog(); l.waterL=Math.round((l.waterL+0.25)*100)/100; saveState(); renderToday(); toast('+250 ml water'); });
-    document.getElementById('qa-walk').addEventListener('click', () => { const l=getLog(); l.walkMin=Math.min(240, l.walkMin+15); saveState(); renderToday(); toast('+15 min walk'); });
+    document.getElementById('qa-water').addEventListener('click', () => {
+      const l = getLog(selectedDateISO);
+      l.waterL = Math.round((l.waterL + 0.25) * 100) / 100;
+      saveState(); renderToday();
+      toast('+250 ml water', () => { l.waterL = Math.max(0, Math.round((l.waterL - 0.25) * 100) / 100); saveState(); renderToday(); });
+    });
+    document.getElementById('qa-walk').addEventListener('click', () => {
+      const l = getLog(selectedDateISO);
+      l.walkMin = Math.min(240, l.walkMin + 15);
+      saveState(); renderToday();
+      toast('+15 min walk', () => { l.walkMin = Math.max(0, l.walkMin - 15); saveState(); renderToday(); });
+    });
+    document.getElementById('history-date-picker').addEventListener('change', (e) => {
+      if (e.target.value) { selectedDateISO = e.target.value; expandedMeal = null; renderToday(); }
+    });
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+      const [sec, title] = b.dataset.preset.split('|');
+      clearInterval(timerInterval); timerRunning = false;
+      timerTotalSec = Number(sec); timerRemSec = timerTotalSec; timerTitle = title;
+      renderTimerUI();
+    }));
+    document.getElementById('btn-timer-start').addEventListener('click', () => {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; renderTimerUI(); return; }
+      if (timerRemSec <= 0) timerRemSec = timerTotalSec;
+      timerRunning = true; renderTimerUI();
+      timerInterval = setInterval(() => {
+        timerRemSec = Math.max(0, timerRemSec - 1);
+        renderTimerUI();
+        if (timerRemSec === 0) {
+          clearInterval(timerInterval); timerRunning = false; renderTimerUI();
+          if (hasNative() && window.AndroidBridge.vibrateTimerDone) window.AndroidBridge.vibrateTimerDone();
+          toast(`${timerTitle} done!`);
+        }
+      }, 1000);
+    });
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      clearInterval(timerInterval); timerRunning = false; timerRemSec = timerTotalSec; renderTimerUI();
+    });
+    function saveRemindersFromUI() {
+      const w = document.getElementById('rem-water').checked;
+      const l = document.getElementById('rem-lunch').checked;
+      const k = document.getElementById('rem-walk').checked;
+      if (hasNative() && window.AndroidBridge.setReminderSettings) {
+        window.AndroidBridge.setReminderSettings(w, l, k);
+        toast('Reminders updated');
+      } else {
+        toast('Reminders run on Android app');
+      }
+    }
+    ['rem-water', 'rem-lunch', 'rem-walk'].forEach(id => document.getElementById(id).addEventListener('change', saveRemindersFromUI));
+    document.getElementById('btn-test-notif').addEventListener('click', () => {
+      if (hasNative() && window.AndroidBridge.sendTestNotification) window.AndroidBridge.sendTestNotification();
+      else toast('Notifications run on Android app');
+    });
     document.getElementById('qa-log').addEventListener('click', openMenuPicker);
     document.getElementById('qa-voice').addEventListener('click', () => { switchTab('coach'); startVoice(); });
     document.getElementById('chk-nosugar').addEventListener('change', e => { getLog().noSugarDrink = e.target.checked; saveState(); });
@@ -1700,8 +2011,53 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
       saveState(); closeSheet('edit-sheet'); renderPlan(); renderToday(); toast('Saved');
     });
 
+    function renderAvatarInto(el, size) {
+      if (!el) return;
+      const url = state.config.profile.avatarDataUrl;
+      if (url) {
+        el.innerHTML = `<img src="${url}" alt="Avatar" style="width:100%; height:100%; object-fit:cover; display:block;" />`;
+        return;
+      }
+      el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:block;">
+        <defs>
+          <linearGradient id="avBg_${size}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1E293B"/>
+            <stop offset="100%" stop-color="#0F172A"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" fill="url(#avBg_${size})"/>
+        <circle cx="32" cy="24" r="10.5" fill="#E4E4E7"/>
+        <path d="M13,56c2.5,-11.5 10,-17 19,-17s16.5,5.5 19,17z" fill="#34D399"/>
+        <path d="M17,56c2.2,-8.5 7.6,-12.5 15,-12.5s12.8,4 15,12.5z" fill="#FAFAFA" fill-opacity="0.9"/>
+      </svg>`;
+    }
+
+    document.getElementById('inp-avatar-pick').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const dim = 160;
+          canvas.width = dim; canvas.height = dim;
+          const ctx = canvas.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, dim, dim);
+          state.config.profile.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          saveState(); renderToday(); renderProfile();
+          toast('Avatar updated');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     const init = getNativeInfo();
     window.__applyTheme(init.isDark, init.themeMode || state.themeMode || 'dark');
+    window.__onWidgetSync();
     renderToday(); renderPlan(); renderWeight(); renderProfile(); renderCoach();
   </script>
 </body>

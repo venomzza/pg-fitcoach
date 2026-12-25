@@ -1,24 +1,19 @@
-# PG FitCoach — Android App (with Silent Live Bundle OTA)
+# PG FitCoach — Android App (v1.5.0)
 
 Personal PG fat-loss diet tracker & multimodal AI coach built for **24M, 5'11", 90 kg → 76 kg**, kettle-only, non-veg, Indian PG menu.
 
 ## Direct Download (Phone)
-* **Download APK (`v1.4.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.4.0.apk
+* **Download APK (`v1.5.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.0.apk
 * **GitHub Releases Page:** https://github.com/venomzza/pg-fitcoach/releases
 * **Live Silent Bundle Manifest:** `https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/bundle.json`
-* **Native APK Manifest (rare native updates only):** `https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json`
+* **Native APK Manifest:** `https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json`
 
-## Dual-Layer OTA Updates (Zero Auto Blocker for Everyday Updates!)
-1. **Silent Live Bundle OTA (`bundle.json` → `ota/index.html`):**
-   * Covers UI polish, themes, PG diet menu, Coach logic, calorie/protein fixes, and new modals.
-   * Downloads ~70 KB into private app storage, verifies SHA-256, and reloads instantly **without** launching Android Package Installer or tripping Samsung Auto Blocker / Play Protect!
-   * Preserves `file:///android_asset/index.html` origin so 100% of existing `localStorage` data stays intact.
-2. **Native APK OTA (`update.json` → `.apk`):**
-   * Only needed when Kotlin code, Android permissions, or the app launcher icon change.
-
-## Publishing Everyday Updates (Instant, No APK Rebuild!)
-1. Edit `app/src/main/assets/index.html` and copy to `ota/index.html`.
-2. Compute checksum: `sha256sum ota/index.html`.
-3. Bump `bundleVersion` and `bundleName` + update `sha256` & `releaseNotes` in `bundle.json`.
-4. Commit & push to `main`.
-5. On phone: **Profile → App Updates → `Check`** → updates silently in 1 second!
+## What's New in `v1.5.0`
+* **Past Days History:** Tap any date in the 7-day strip or use the calendar icon on Home to inspect/edit actual past logs.
+* **Smart "Next Move" & Protein-Gap Nudge:** Time-aware meal & snack suggestions tuned to remaining calories & protein.
+* **Kettle Timers (`Plan → Timers`):** Presets for Soft Eggs (`8m`), Hard Eggs (`11m`), Soya Soak (`12m`), and Oats (`5m`) with phone vibration on finish.
+* **Streak & 7-Day Averages:** Live streak badge on Home + `Avg kcal`, `Avg Pro`, `Walk`, and `Days logged` in Weight.
+* **Undo Toast & Macro Split:** 4-sec Undo bar after logs/deletes + estimated `Carbs / Fats` split on Home.
+* **Avatar Image:** Minimalist athletic silhouette avatar (no letter monogram!) — tap Profile avatar to upload your own photo.
+* **Native Daily Reminders (`Profile → Daily Reminders`):** Water (`11/3/6 PM`), Lunch (`1:30 PM`), and Dinner + Walk (`8:15 PM`) with reboot persistence (`BootReceiver`) & test button.
+* **Home Screen Widget:** Matte obsidian `4×1` widget showing `kcal left`, `Protein`, `Water`, and a live `+250 ml` button that syncs back into the app.
