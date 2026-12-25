@@ -846,8 +846,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.3.0', versionCode: 4, otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.3.0', versionCode: 4, otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.4.0', versionCode: 6, bundleVersion: 1, bundleName: '1.4.0', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.4.0', versionCode: 6, bundleVersion: 0, bundleName: '1.4.0', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1363,10 +1363,10 @@
       document.getElementById('prof-name').textContent = p.name || 'PG FitCoach';
       document.getElementById('prof-meta').textContent = `${p.age}${p.gender} · ${p.height} · ${latestWeight().toFixed(1)} → ${p.goalWeight} kg`;
       document.getElementById('prof-targets').textContent = `${t.calories.toLocaleString()} kcal · ${t.protein}g protein · ${t.waterL}L · ${t.walkMin}m`;
-      document.getElementById('ota-ver').textContent = info.versionName;
-      document.getElementById('ota-code').textContent = String(info.versionCode);
+      document.getElementById('ota-ver').textContent = info.bundleName || info.versionName;
+      document.getElementById('ota-code').textContent = info.bundleVersion > 0 ? `OTA #${info.bundleVersion}` : `build ${info.versionCode}`;
       document.getElementById('ota-url-input').value = info.otaUrl || state.ota.url || '';
-      document.getElementById('ota-status').textContent = state.ota.lastChecked ? `Checked: ${state.ota.lastChecked}` : 'Tap Check for updates';
+      document.getElementById('ota-status').textContent = state.ota.lastChecked ? `Checked: ${state.ota.lastChecked}` : 'Instant OTA active — no reinstall needed';
       document.getElementById('prof-ai-status').textContent = cfg.backendUrl ? 'Backend connected' : cfg.hasGeminiKey ? `Gemini Live (${cfg.keyMasked})` : 'Not configured';
       document.querySelectorAll('#theme-seg [data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === (info.themeMode || state.themeMode || 'dark')));
     }

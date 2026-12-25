@@ -1,18 +1,24 @@
-# PG FitCoach — Android App (with Live APK OTA Updates)
+# PG FitCoach — Android App (with Silent Live Bundle OTA)
 
 Personal PG fat-loss diet tracker & multimodal AI coach built for **24M, 5'11", 90 kg → 76 kg**, kettle-only, non-veg, Indian PG menu.
 
 ## Direct Download (Phone)
-* **Download APK (`v1.3.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.3.0.apk
+* **Download APK (`v1.4.0`):** https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.4.0.apk
 * **GitHub Releases Page:** https://github.com/venomzza/pg-fitcoach/releases
-* **Live OTA Manifest URL (pre-baked in app):**
-  ```
-  https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json
-  ```
+* **Live Silent Bundle Manifest:** `https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/bundle.json`
+* **Native APK Manifest (rare native updates only):** `https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/update.json`
 
-## What's New in `v1.3.0`
-* **Luxury Minimal UI:** Inspired by Apple Health / MacroFactor / Oura — matte obsidian (`#09090B`) & gallery light (`#F6F6F4`) with crisp hairline grouped cards and calm emerald-sage progress accents.
-* **Decluttered Home Tab + `Aaj Kya Khaya` Log:** Dedicated unified log right up front showing everything eaten today (planned meals + menu/voice/photo logs), plus compact expandable **Planned Meals** rows.
-* **New Diet & Nutrition App Icon:** Minimalist ivory nutrition bowl + emerald leaf on a matte obsidian plate background.
-* **1-Click OTA Update in Profile:** Tap **Profile → App Updates → Check** to pull future APK updates in-place without losing data.
-* **Multimodal Coach Chat:** Dedicated full-height chat with Markdown rendering, typing dots, Camera/Gallery Photo analysis (`gemini-helium`), Menu Picker, and native Voice Note Hinglish auto-logger.
+## Dual-Layer OTA Updates (Zero Auto Blocker for Everyday Updates!)
+1. **Silent Live Bundle OTA (`bundle.json` → `ota/index.html`):**
+   * Covers UI polish, themes, PG diet menu, Coach logic, calorie/protein fixes, and new modals.
+   * Downloads ~70 KB into private app storage, verifies SHA-256, and reloads instantly **without** launching Android Package Installer or tripping Samsung Auto Blocker / Play Protect!
+   * Preserves `file:///android_asset/index.html` origin so 100% of existing `localStorage` data stays intact.
+2. **Native APK OTA (`update.json` → `.apk`):**
+   * Only needed when Kotlin code, Android permissions, or the app launcher icon change.
+
+## Publishing Everyday Updates (Instant, No APK Rebuild!)
+1. Edit `app/src/main/assets/index.html` and copy to `ota/index.html`.
+2. Compute checksum: `sha256sum ota/index.html`.
+3. Bump `bundleVersion` and `bundleName` + update `sha256` & `releaseNotes` in `bundle.json`.
+4. Commit & push to `main`.
+5. On phone: **Profile → App Updates → `Check`** → updates silently in 1 second!

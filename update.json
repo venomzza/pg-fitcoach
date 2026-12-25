@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.3.1",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.3.1.apk",
-  "sha256": "46121470a73dc6d228ab89b837f6fa950386ff4fa687b8b8ec7e856fc434e342",
-  "releaseNotes": "v1.3.1 Diet Update:\n• Added real weekday outside lunch options to Lunch Swap, Menu Picker, Photo Tags, Voice Parser & Coach AI:\n  - Chicken Biryani (2 pcs chicken) ~650 kcal / 25g P\n  - Naan + Chole Plate ~620 kcal / 16g P\n  - Outside Puri Sabji ~600 kcal / 9g P\n• Automatic dinner & walk adjustment tips on heavy outside lunch days!"
+  "versionCode": 6,
+  "versionName": "1.4.0",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.4.0.apk",
+  "sha256": "83866af8ca4851c55f85aa0dbeb56456a3e3df46e54685de518f581ad7961037",
+  "releaseNotes": "FINAL native APK update needed for UI/diet changes!\n• Adds Silent Live Bundle OTA (bundle.json -> index.html)\n• From v1.4.0 onward, all UI, diet, theme & Coach updates install silently in 1 second inside the app — zero APK installer & zero Auto Blocker popups!\n• Includes all v1.3.1 weekday outside lunches (Chicken Biryani, Naan Chole, Puri Sabji) & v1.3.0 luxury minimal design"
 }

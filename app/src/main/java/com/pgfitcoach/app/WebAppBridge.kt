@@ -39,6 +39,8 @@ class WebAppBridge(
             put("isNativeAndroid", true)
             put("versionName", BuildConfig.VERSION_NAME)
             put("versionCode", BuildConfig.VERSION_CODE)
+            put("bundleVersion", otaUpdater.getBundleVersion())
+            put("bundleName", otaUpdater.getBundleName())
             put("packageName", BuildConfig.APPLICATION_ID)
             put("otaUrl", otaUrl)
             put("themeMode", themeMode)
@@ -68,12 +70,20 @@ class WebAppBridge(
         if (url.isNotEmpty()) {
             prefs.edit().putString("ota_url", url).apply()
         }
-        otaUpdater.checkForUpdate(url) { status ->
-            val escaped = JSONObject.quote(status)
-            activity.runOnUiThread {
-                webView.evaluateJavascript("window.__onNativeOtaStatus && window.__onNativeOtaStatus($escaped);", null)
+        otaUpdater.checkForUpdate(
+            apkManifestUrl = url,
+            onStatus = { status ->
+                val escaped = JSONObject.quote(status)
+                activity.runOnUiThread {
+                    webView.evaluateJavascript("window.__onNativeOtaStatus && window.__onNativeOtaStatus($escaped);", null)
+                }
+            },
+            onBundleApplied = {
+                activity.runOnUiThread {
+                    activity.loadActiveAppBundle()
+                }
             }
-        }
+        )
     }
 
     @JavascriptInterface

@@ -1,0 +1,8 @@
+{
+  "bundleVersion": 1,
+  "bundleName": "1.4.0",
+  "minAppCode": 6,
+  "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
+  "sha256": "9ebf38c2ce69c0fcd6b8a0d097728244b024310b8b6483cf82e89cb36ddcc9a4",
+  "releaseNotes": "Live silent bundle baseline active! Future UI, theme, diet menu & Coach updates will install instantly inside the app without APK prompts or Auto Blocker."
+}

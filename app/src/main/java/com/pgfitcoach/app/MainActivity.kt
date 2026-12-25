@@ -145,6 +145,16 @@ class MainActivity : Activity() {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
         } else {
+            loadActiveAppBundle()
+        }
+    }
+
+    fun loadActiveAppBundle() {
+        val bundleHtml = otaUpdater.getActiveBundleHtml()
+        if (bundleHtml != null) {
+            // Keep exact baseUrl so existing localStorage origin & user logs remain 100% intact
+            webView.loadDataWithBaseURL("file:///android_asset/index.html", bundleHtml, "text/html", "UTF-8", null)
+        } else {
             webView.loadUrl("file:///android_asset/index.html")
         }
     }

@@ -2,6 +2,7 @@ package com.pgfitcoach.app
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -23,93 +24,175 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
- * Native self-updating APK OTA manager.
- *
- * Expects an HTTPS JSON manifest shaped like:
- * {
- *   "versionCode": 2,
- *   "versionName": "1.0.1",
- *   "apkUrl": "https://example.com/releases/PGFitCoach-v1.0.1.apk",
- *   "sha256": "optional-lowercase-hex-checksum",
- *   "releaseNotes": "Bug fixes and improvements"
- * }
+ * Dual-Layer OTA Updater:
+ * 1) Silent Live Bundle OTA (bundle.json -> index.html): Updates UI, diet plans, Coach logic & bugfixes
+ *    in under 1 second WITHOUT downloading an APK or triggering Android Auto Blocker / Installer!
+ * 2) Native APK OTA fallback (update.json -> .apk): Used rarely when native Kotlin permissions or
+ *    launcher icons change.
  */
 class OtaUpdater(private val activity: Activity) {
 
+    private val prefs = activity.getSharedPreferences("pg_fitcoach_prefs", Context.MODE_PRIVATE)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private var pendingApkFile: File? = null
 
-    fun checkForUpdate(manifestUrl: String, onStatus: ((String) -> Unit)? = null) {
-        val trimmed = manifestUrl.trim()
-        if (trimmed.isEmpty()) {
-            val msg = "OTA Manifest URL set nahi hai. App update server/GitHub Releases URL daal kar dubara Check karo."
-            onStatus?.invoke(msg)
-            mainHandler.post {
-                AlertDialog.Builder(activity)
-                    .setTitle("OTA Update URL Required")
-                    .setMessage(
-                        "Current version: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE})\n\n" +
-                            "Real APK OTA update ke liye apne release ka HTTPS update.json URL save karo " +
-                            "(e.g., GitHub Releases ya Google Cloud pe hosted)."
-                    )
-                    .setPositiveButton("OK", null)
-                    .show()
-            }
-            return
-        }
+    private fun bundleFile(): File {
+        val dir = File(activity.filesDir, "web").apply { mkdirs() }
+        return File(dir, "index.html")
+    }
 
-        if (!trimmed.startsWith("https://", ignoreCase = true)) {
-            val msg = "Sirf HTTPS URL allowed hai security ke liye."
-            onStatus?.invoke(msg)
-            mainHandler.post { Toast.makeText(activity, msg, Toast.LENGTH_LONG).show() }
-            return
+    /** Returns the downloaded live OTA HTML if valid & newer than this APK's bundled baseline. */
+    fun getActiveBundleHtml(): String? {
+        val savedForAppCode = prefs.getInt("bundle_for_app_code", -1)
+        // If a newer native APK was installed, clear older bundle so new APK assets take effect
+        if (savedForAppCode != BuildConfig.VERSION_CODE) {
+            return null
         }
+        val f = bundleFile()
+        if (!f.exists() || f.length() < 2000L) return null
+        return try {
+            val html = f.readText(Charsets.UTF_8)
+            if (html.contains("</html>", ignoreCase = true)) html else null
+        } catch (_: Exception) {
+            null
+        }
+    }
 
-        onStatus?.invoke("Checking server for new APK...")
+    fun getBundleVersion(): Int {
+        val savedForAppCode = prefs.getInt("bundle_for_app_code", -1)
+        return if (savedForAppCode == BuildConfig.VERSION_CODE) prefs.getInt("bundle_version", 0) else 0
+    }
+
+    fun getBundleName(): String {
+        val savedForAppCode = prefs.getInt("bundle_for_app_code", -1)
+        return if (savedForAppCode == BuildConfig.VERSION_CODE) {
+            prefs.getString("bundle_name", BuildConfig.VERSION_NAME) ?: BuildConfig.VERSION_NAME
+        } else {
+            BuildConfig.VERSION_NAME
+        }
+    }
+
+    fun checkForUpdate(
+        apkManifestUrl: String,
+        onStatus: ((String) -> Unit)? = null,
+        onBundleApplied: (() -> Unit)? = null
+    ) {
+        val apkUrlClean = apkManifestUrl.trim()
+        val bundleUrlClean = BuildConfig.BUNDLE_OTA_URL.trim()
+
+        onStatus?.invoke("Checking for updates...")
         executor.execute {
+            // 1) Try silent Live Bundle OTA first (instant, zero Auto Blocker!)
+            if (bundleUrlClean.startsWith("https://", ignoreCase = true)) {
+                try {
+                    val freshBundleJson = fetchText(withCacheBuster(bundleUrlClean))
+                    val bObj = JSONObject(freshBundleJson)
+                    val remoteBundleVer = bObj.optInt("bundleVersion", 0)
+                    val remoteBundleName = bObj.optString("bundleName", "v$remoteBundleVer")
+                    val minAppCode = bObj.optInt("minAppCode", 1)
+                    val bundleHtmlUrl = bObj.optString("bundleUrl", "").trim()
+                    val expectedSha = bObj.optString("sha256", "").trim().lowercase()
+                    val notes = bObj.optString("releaseNotes", "Instant UI & diet improvements.")
+
+                    if (remoteBundleVer > getBundleVersion() &&
+                        BuildConfig.VERSION_CODE >= minAppCode &&
+                        bundleHtmlUrl.startsWith("https://", ignoreCase = true)
+                    ) {
+                        mainHandler.post { onStatus?.invoke("Installing instant update $remoteBundleName...") }
+                        val htmlBytes = fetchBytes(withCacheBuster(bundleHtmlUrl))
+                        if (htmlBytes.size < 2000) throw IllegalStateException("Bundle file invalid")
+
+                        if (expectedSha.isNotEmpty()) {
+                            val actual = MessageDigest.getInstance("SHA-256")
+                                .digest(htmlBytes).joinToString("") { "%02x".format(it) }
+                            if (actual != expectedSha) throw SecurityException("Bundle checksum mismatch")
+                        }
+
+                        val htmlStr = String(htmlBytes, Charsets.UTF_8)
+                        if (!htmlStr.contains("</html>", ignoreCase = true)) {
+                            throw IllegalStateException("Incomplete HTML bundle")
+                        }
+
+                        // Atomic write so app can never load a half-written file
+                        val tmp = File(bundleFile().parentFile, "index.html.tmp")
+                        tmp.writeBytes(htmlBytes)
+                        if (!tmp.renameTo(bundleFile())) {
+                            bundleFile().writeBytes(htmlBytes)
+                            tmp.delete()
+                        }
+
+                        prefs.edit()
+                            .putInt("bundle_version", remoteBundleVer)
+                            .putString("bundle_name", remoteBundleName)
+                            .putInt("bundle_for_app_code", BuildConfig.VERSION_CODE)
+                            .apply()
+
+                        mainHandler.post {
+                            val msg = "Updated silently to $remoteBundleName!"
+                            onStatus?.invoke(msg)
+                            Toast.makeText(activity, msg, Toast.LENGTH_LONG).show()
+                            onBundleApplied?.invoke()
+                            AlertDialog.Builder(activity)
+                                .setTitle("Updated to $remoteBundleName")
+                                .setMessage("Instant OTA update complete (bina kisi install popup ke!).\n\n$notes")
+                                .setPositiveButton("Awesome", null)
+                                .show()
+                        }
+                        return@execute
+                    }
+                } catch (_: Exception) {
+                    // Fall through to APK manifest check if bundle.json missing or unreachable
+                }
+            }
+
+            // 2) Fallback: check native APK manifest (only when native code/permissions/icon changed)
+            if (apkUrlClean.isEmpty() || !apkUrlClean.startsWith("https://", ignoreCase = true)) {
+                val msg = "Up to date (${getBundleName()})."
+                mainHandler.post {
+                    onStatus?.invoke(msg)
+                    Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
+                }
+                return@execute
+            }
+
             try {
-                val sep = if (trimmed.contains("?")) "&" else "?"
-                val freshUrl = "${trimmed}${sep}t=${System.currentTimeMillis()}"
-                val jsonText = fetchText(freshUrl)
+                val jsonText = fetchText(withCacheBuster(apkUrlClean))
                 val obj = JSONObject(jsonText)
                 val remoteCode = obj.getInt("versionCode")
                 val remoteName = obj.optString("versionName", "code $remoteCode")
                 val apkUrl = obj.getString("apkUrl").trim()
                 val sha256 = obj.optString("sha256", "").trim().lowercase()
-                val notes = obj.optString("releaseNotes", "Bug fixes & performance improvements.")
+                val notes = obj.optString("releaseNotes", "Native app improvements.")
 
                 if (!apkUrl.startsWith("https://", ignoreCase = true)) {
-                    throw IllegalStateException("APK download URL must use HTTPS.")
+                    throw IllegalStateException("APK URL must use HTTPS.")
                 }
 
                 mainHandler.post {
                     if (remoteCode > BuildConfig.VERSION_CODE) {
-                        val msg = "Update available: v$remoteName (code $remoteCode)"
+                        val msg = "Native update available: v$remoteName"
                         onStatus?.invoke(msg)
                         showUpdateAvailableDialog(remoteCode, remoteName, apkUrl, sha256, notes, onStatus)
                     } else {
-                        val msg = "Already up to date (v${BuildConfig.VERSION_NAME})."
+                        val msg = "Up to date (v${getBundleName()})"
                         onStatus?.invoke(msg)
-                        AlertDialog.Builder(activity)
-                            .setTitle("Up to Date")
-                            .setMessage("Tu already latest version (v${BuildConfig.VERSION_NAME}) pe hai!")
-                            .setPositiveButton("OK", null)
-                            .show()
+                        Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                val err = "Update check failed: ${e.message ?: "Network error"}"
+                val err = "Check failed: ${e.message ?: "Network error"}"
                 mainHandler.post {
                     onStatus?.invoke(err)
-                    AlertDialog.Builder(activity)
-                        .setTitle("Update Check Failed")
-                        .setMessage(err)
-                        .setPositiveButton("OK", null)
-                        .show()
+                    Toast.makeText(activity, err, Toast.LENGTH_LONG).show()
                 }
             }
         }
+    }
+
+    private fun withCacheBuster(url: String): String {
+        val sep = if (url.contains("?")) "&" else "?"
+        return "$url${sep}t=${System.currentTimeMillis()}"
     }
 
     private fun showUpdateAvailableDialog(
@@ -121,12 +204,12 @@ class OtaUpdater(private val activity: Activity) {
         onStatus: ((String) -> Unit)?
     ) {
         AlertDialog.Builder(activity)
-            .setTitle("Update Available: v$remoteName")
+            .setTitle("Native Update: v$remoteName")
             .setMessage(
                 "Installed: v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE})\n" +
                     "Latest: v$remoteName (code $remoteCode)\n\n" +
                     "What's New:\n$notes\n\n" +
-                    "Tera diet data aur weight logs safe rahenge."
+                    "Yeh update native features ke liye APK install karega (data safe rahega)."
             )
             .setPositiveButton("Download & Install") { _, _ ->
                 downloadAndInstall(remoteName, apkUrl, expectedSha256, onStatus)
@@ -184,7 +267,6 @@ class OtaUpdater(private val activity: Activity) {
                             output.write(buffer, 0, read)
                             digest.update(buffer, 0, read)
                             downloaded += read
-
                             if (totalBytes > 0) {
                                 val pct = ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
                                 val mbDone = downloaded / (1024.0 * 1024.0)
@@ -194,32 +276,24 @@ class OtaUpdater(private val activity: Activity) {
                                     progressBar.progress = pct
                                     statusText.text = String.format("%.1f / %.1f MB (%d%%)", mbDone, mbTotal, pct)
                                 }
-                            } else {
-                                val mbDone = downloaded / (1024.0 * 1024.0)
-                                mainHandler.post {
-                                    statusText.text = String.format("%.1f MB downloaded...", mbDone)
-                                }
                             }
                         }
                     }
                 }
                 conn.disconnect()
 
-                if (downloaded < 50_000L) {
-                    throw IllegalStateException("Downloaded file too small or invalid APK.")
-                }
-
+                if (downloaded < 50_000L) throw IllegalStateException("Invalid APK download.")
                 if (expectedSha256.isNotEmpty()) {
                     val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
                     if (actualHash != expectedSha256) {
                         targetFile.delete()
-                        throw SecurityException("APK SHA-256 checksum mismatch! Update cancelled.")
+                        throw SecurityException("APK checksum mismatch!")
                     }
                 }
 
                 mainHandler.post {
                     dialog.dismiss()
-                    onStatus?.invoke("Download complete. Opening installer...")
+                    onStatus?.invoke("Opening installer...")
                     launchApkInstaller(targetFile)
                 }
             } catch (e: Exception) {
@@ -227,11 +301,7 @@ class OtaUpdater(private val activity: Activity) {
                 mainHandler.post {
                     dialog.dismiss()
                     onStatus?.invoke(err)
-                    AlertDialog.Builder(activity)
-                        .setTitle("Download Failed")
-                        .setMessage(err)
-                        .setPositiveButton("OK", null)
-                        .show()
+                    Toast.makeText(activity, err, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -244,33 +314,23 @@ class OtaUpdater(private val activity: Activity) {
             pendingApkFile = apkFile
             AlertDialog.Builder(activity)
                 .setTitle("Allow App Updates")
-                .setMessage(
-                    "Android security ke liye ek baar \"Install unknown apps\" permission allow karni hogi PG FitCoach ke liye. " +
-                        "Setting on karte hi update automatic resume hoga."
-                )
+                .setMessage("Android security ke liye ek baar \"Install unknown apps\" allow karo.")
                 .setPositiveButton("Open Settings") { _, _ ->
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:${activity.packageName}")
+                    activity.startActivity(
+                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
                     )
-                    activity.startActivity(intent)
                 }
                 .setNegativeButton("Cancel") { _, _ -> pendingApkFile = null }
                 .show()
             return
         }
 
-        val apkUri = FileProvider.getUriForFile(
-            activity,
-            "${activity.packageName}.fileprovider",
-            apkFile
-        )
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+        val apkUri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", apkFile)
+        activity.startActivity(Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(apkUri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        activity.startActivity(installIntent)
+        })
     }
 
     fun resumePendingInstall() {
@@ -284,14 +344,14 @@ class OtaUpdater(private val activity: Activity) {
         }
     }
 
-    private fun fetchText(urlString: String): String {
+    private fun fetchText(urlString: String): String = String(fetchBytes(urlString), Charsets.UTF_8)
+
+    private fun fetchBytes(urlString: String): ByteArray {
         val conn = openConnectionFollowingRedirects(urlString)
         return try {
             val code = conn.responseCode
-            if (code !in 200..299) {
-                throw IllegalStateException("Server returned HTTP $code")
-            }
-            conn.inputStream.bufferedReader().use { it.readText() }
+            if (code !in 200..299) throw IllegalStateException("HTTP $code")
+            conn.inputStream.use { it.readBytes() }
         } finally {
             conn.disconnect()
         }
@@ -302,9 +362,11 @@ class OtaUpdater(private val activity: Activity) {
         repeat(maxRedirects) {
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
+                useCaches = false
                 connectTimeout = 15_000
                 readTimeout = 30_000
                 setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Pragma", "no-cache")
                 setRequestProperty("User-Agent", "PGFitCoach/${BuildConfig.VERSION_NAME}")
             }
             val code = conn.responseCode
@@ -313,7 +375,7 @@ class OtaUpdater(private val activity: Activity) {
                 conn.disconnect()
                 current = URL(URL(current), loc).toString()
                 if (!current.startsWith("https://", ignoreCase = true)) {
-                    throw SecurityException("Redirect blocked: non-HTTPS target.")
+                    throw SecurityException("Non-HTTPS redirect blocked.")
                 }
             } else {
                 return conn
