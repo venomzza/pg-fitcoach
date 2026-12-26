@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 10,
-  "bundleName": "1.5.8",
+  "bundleVersion": 11,
+  "bundleName": "1.6.0",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "c0a11e86b3336514ca66a8facebb2851b8663dc0ac00d96b1b14b757b52f5f5b",
-  "releaseNotes": "Water/Walk Subtract & Upgraded Progress Bars (v1.5.8): Added direct '−' / '+' stepper buttons right under Water (-250ml/+250ml) and Walk (-15m/+15m) with floor clamping & Undo toast. Redesigned Home calorie and Protein/Water/Walk bars with glossy glowing gradients, tick marks, and a live % pill."
+  "sha256": "b2b9fcd836a81cd2fd7c7878f203803068f12e6360b117376ba6bed9b029cc11",
+  "releaseNotes": "Premium Visual Redesign (v1.6.0): Luminous circular SVG Calorie Ring gauge with stacked Eaten/Goal/Carbs/Fats telemetry, Midnight Emerald Glass (dark) & Warm Studio Wellness (light) ambient glow canvas, 3 airy tinted Protein/Water/Walk mini-cards, colorful soft-halo Quick Action tiles, colored meal-slot dots, emerald gradient Coach bubbles, frosted glass bottom nav, and rounded meal cards (fixed undefined --radius)."
 }
