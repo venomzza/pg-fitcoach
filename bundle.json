@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 13,
-  "bundleName": "1.6.2",
+  "bundleVersion": 14,
+  "bundleName": "1.6.3",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "4d3fad3227e825d6a86851bcac797bc38023e086d110d2b3963bb4f82568fc64",
-  "releaseNotes": "v1.6.2 (OTA #13): Firebase Cloud Sync (offline-first, pg-fitcoach-db in asia-south1)! Sign in once in Profile -> Cloud Sync with Email/Password to auto-backup daily meal logs, protein deficiency history, weights, and plan config to your private UID-locked Firestore database with one-tap Sync Now & Restore Cloud."
+  "sha256": "eb5791ebc4570567c18243bd36e11893d79e8e31713d3b0ae3fdc7baee24fac9",
+  "releaseNotes": "v1.6.3 (OTA #14): Critical calorie-logging accuracy fix! Stops Coach regex from silently auto-logging/double-logging food (e.g. questions or fried rice -> steamed rice) when Gemini AI is active \u2014 food now logs only when you tap + Add to Log. Adds cooked-vs-raw macro sanity prompt rules, fixes photo Total kcal fallback regex, adds gram/question guards for offline mode, and hardens Firestore sync against empty days & JSON truncation."
 }

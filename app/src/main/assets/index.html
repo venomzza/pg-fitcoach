@@ -1508,8 +1508,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.2', versionCode: 10, bundleVersion: 13, bundleName: '1.6.2', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.2', versionCode: 10, bundleVersion: 13, bundleName: '1.6.2', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.3', versionCode: 10, bundleVersion: 14, bundleName: '1.6.3', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.3', versionCode: 10, bundleVersion: 14, bundleName: '1.6.3', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1689,10 +1689,10 @@
           const obj = JSON.parse(jsonStr);
           if (obj && Array.isArray(obj.items) && obj.items.length) {
             const items = obj.items.map(it => ({
-              name: String(it.name || 'Meal Item').slice(0, 60),
-              grams: Number(it.grams) > 0 ? Math.round(Number(it.grams)) : undefined,
-              cal: Math.max(0, Math.round(Number(it.cal) || 0)),
-              pro: Math.max(0, Math.round((Number(it.pro) || 0) * 10) / 10)
+              name: String(it.name || 'Meal Item').trim().slice(0, 60),
+              grams: Number(it.grams) > 0 && Number(it.grams) <= 3000 ? Math.round(Number(it.grams)) : undefined,
+              cal: Math.max(0, Math.min(4000, Math.round(Number(it.cal) || 0))),
+              pro: Math.max(0, Math.min(250, Math.round((Number(it.pro) || 0) * 10) / 10))
             })).filter(it => it.cal > 0 || it.pro > 0);
             if (items.length) {
               const meal = ['breakfast','lunch','snack','dinner'].includes(obj.meal) ? obj.meal : defaultMealSlot();
@@ -1703,13 +1703,13 @@
         return '';
       }).trim();
       if (!suggestedLog && hasPhoto) {
-        const calMatch = cleanText.match(/(\d{2,4})\s*(?:–|-|to)?\s*(\d{2,4})?\s*kcal/i) || cleanText.match(/(\d{2,4})\s*calories/i);
-        const proMatch = cleanText.match(/(\d{1,3}(?:\.\d+)?)\s*g\s*(?:protein|p\b)/i) || cleanText.match(/protein[:\s*]*~?\s*(\d{1,3}(?:\.\d+)?)\s*g/i);
-        if (calMatch) {
-          const c1 = Number(calMatch[1]);
-          const c2 = calMatch[2] ? Number(calMatch[2]) : c1;
+        const totalLine = cleanText.match(/(?:total|overall|plate)[^\n]{0,30}?(\d{2,4})\s*(?:–|-|to)?\s*(\d{2,4})?\s*kcal/i);
+        const proLine = cleanText.match(/(?:total|overall|plate)[^\n]{0,50}?(\d{1,3}(?:\.\d+)?)\s*g\s*(?:protein|p\b)/i);
+        if (totalLine) {
+          const c1 = Number(totalLine[1]);
+          const c2 = totalLine[2] ? Number(totalLine[2]) : c1;
           const cal = Math.round((c1 + c2) / 2);
-          const pro = proMatch ? Math.round(Number(proMatch[1]) * 10) / 10 : 0;
+          const pro = proLine ? Math.min(250, Math.round(Number(proLine[1]) * 10) / 10) : 0;
           if (cal >= 20 && cal <= 2500) {
             suggestedLog = { meal: defaultMealSlot(), items: [{ name: 'Photo Meal (est.)', cal, pro }] };
           }
@@ -2773,11 +2773,20 @@
         delete clone.profile.avatarDataUrl;
       }
       let s = JSON.stringify(clone);
-      if (s.length > 59000 && clone.profile) {
+      if (s.length > 55000 && clone.profile) {
         delete clone.profile.avatarDataUrl;
         s = JSON.stringify(clone);
       }
-      return s.slice(0, 59500);
+      return s.length <= 55000 ? s : '';
+    }
+
+    function buildSafeProteinHistoryJson() {
+      const ph = state.proteinHistory || {};
+      const keys = Object.keys(ph).sort().slice(-365);
+      const trimmed = {};
+      keys.forEach(k => { trimmed[k] = ph[k]; });
+      const s = JSON.stringify(trimmed);
+      return s.length <= 55000 ? s : '';
     }
 
     function clampNum(v, lo, hi, fallback) {
@@ -2812,7 +2821,7 @@
           uid,
           schemaVersion: 1,
           updatedAtMs: nowMs,
-          appVersion: String(info.bundleName || info.versionName || '1.6.2').slice(0, 32)
+          appVersion: String(info.bundleName || info.versionName || '1.6.3').slice(0, 32)
         };
         if (cloudAuth.email) profPayload.email = String(cloudAuth.email).slice(0, 254);
         if (state.config && state.config.profile && state.config.profile.name) {
@@ -2824,14 +2833,15 @@
           cloudLastHashes._profile = profHash;
         }
 
-        // 2. Sync blobs (config, weights, proteinHistory) — only push changed blobs
+        // 2. Sync blobs (config, weights, proteinHistory) — only push valid, changed blobs
+        const weightsJson = JSON.stringify((state.weights || []).slice(-365));
         const blobs = [
           { key: 'config', json: buildSafeConfigJson() },
-          { key: 'weights', json: JSON.stringify((state.weights || []).slice(-365)).slice(0, 59500) },
-          { key: 'proteinHistory', json: JSON.stringify(state.proteinHistory || {}).slice(0, 59500) }
+          { key: 'weights', json: weightsJson.length <= 55000 ? weightsJson : '' },
+          { key: 'proteinHistory', json: buildSafeProteinHistoryJson() }
         ];
         for (const b of blobs) {
-          if (b.json.length < 2 || b.json.length > 60000) continue;
+          if (!b.json || b.json.length < 2 || b.json.length > 55000) continue;
           if (forceAll || cloudLastHashes[b.key] !== b.json) {
             await fsPutDoc(`users/${uid}/sync/${b.key}`, {
               uid, key: b.key, payloadJson: b.json, schemaVersion: 1, updatedAtMs: nowMs
@@ -2840,7 +2850,7 @@
           }
         }
 
-        // 3. Daily logs — push modified days (or all on forced push, max 60 recent)
+        // 3. Daily logs — push modified non-empty days (or previously synced days if cleared)
         const curGoal = clampNum((state.config && state.config.targets && state.config.targets.protein) || 110, 1, 1000, 110);
         const dayKeys = Object.keys(state.logs || {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
         const targetDays = forceAll ? dayKeys.slice(-60) : dayKeys.slice(-14);
@@ -2848,7 +2858,7 @@
           const l = state.logs[d];
           if (!l) continue;
           const logJson = JSON.stringify(l);
-          if (logJson.length < 2 || logJson.length > 30000) continue;
+          if (logJson.length < 2 || logJson.length > 28000) continue;
           const dk = weekdayKey(new Date(d + 'T12:00:00'));
           const t = totalsFor(dk, l);
           const pRec = state.proteinHistory && state.proteinHistory[d];
@@ -2858,6 +2868,8 @@
           const deficit = clampNum(Math.round(Math.max(0, pGoal - pro) * 10) / 10, 0, 1000, 0);
           const waterL = clampNum(l.waterL || 0, 0, 25, 0);
           const walkMin = clampNum(l.walkMin || 0, 0, 1440, 0);
+          const isEmpty = cal === 0 && pro === 0 && waterL === 0 && walkMin === 0 && !l.noSugarDrink;
+          if (isEmpty && !cloudLastHashes['day_' + d]) continue;
           const hash = `${cal}|${pro}|${pGoal}|${waterL}|${walkMin}|${logJson}`;
           if (forceAll || cloudLastHashes['day_' + d] !== hash) {
             await fsPutDoc(`users/${uid}/days/${d}`, {
@@ -3069,7 +3081,8 @@
           : syncState === 'removed' ? 'Removed from Log'
           : syncState === 'partial' ? `Synced (${aliveCnt}/${totalCnt} in log)`
           : (m.loggedSlot ? `Added to ${SLOT_LABELS[m.loggedSlot] || 'Today'}` : 'Logged to Today');
-        const sug = (!m.typing && m.suggestedLog && Array.isArray(m.suggestedLog.items) && m.suggestedLog.items.length && (!m.logged || !m.logged.length || m.undone || syncState === 'removed'))
+        const hasFoodExtras = !!(m.undoMeta && Array.isArray(m.undoMeta.extraIds) && m.undoMeta.extraIds.length);
+        const sug = (!m.typing && m.suggestedLog && Array.isArray(m.suggestedLog.items) && m.suggestedLog.items.length && (!hasFoodExtras || m.undone || syncState === 'removed'))
           ? m.suggestedLog : null;
         const sugCal = sug ? Math.round(sug.items.reduce((s, it) => s + (Number(it.cal)||0), 0)) : 0;
         const sugPro = sug ? Math.round(sug.items.reduce((s, it) => s + (Number(it.pro)||0), 0) * 10) / 10 : 0;
@@ -3133,6 +3146,7 @@
       const iso = todayISO();
       const log = getLog(iso);
       const slot = msg.suggestedLog.meal || defaultMealSlot();
+      const srcLabel = msg.logSource || 'Coach AI';
       const tNow = nowTime();
       const extraIds = [], logged = [];
       msg.suggestedLog.items.forEach((it, idx) => {
@@ -3140,12 +3154,17 @@
         const cal = Math.max(0, Math.round(Number(it.cal)||0));
         const pro = Math.max(0, Math.round((Number(it.pro)||0)*10)/10);
         const grams = Number(it.grams) > 0 ? Math.round(Number(it.grams)) : undefined;
-        log.extras.push({ uid, name: it.name, grams, cal, pro, slot, time: tNow, source: 'Photo AI' });
+        log.extras.push({ uid, name: it.name, grams, cal, pro, slot, time: tNow, source: srcLabel });
         extraIds.push(uid);
         logged.push({ label: `${it.name}${grams?' (~'+grams+'g)':''} (${cal} kcal, ${pro}g P)` });
       });
-      msg.logged = logged;
-      msg.undoMeta = { extraIds, waterAdded: 0, walkAdded: 0 };
+      const prevWater = (!msg.undone && msg.undoMeta && Number(msg.undoMeta.waterAdded)) || 0;
+      const prevWalk = (!msg.undone && msg.undoMeta && Number(msg.undoMeta.walkAdded)) || 0;
+      const prevHabitLabels = (!msg.undone && Array.isArray(msg.logged))
+        ? msg.logged.filter(it => it && /^(Water|Walk)\s+\+/i.test(String(it.label || '')))
+        : [];
+      msg.logged = prevHabitLabels.concat(logged);
+      msg.undoMeta = { extraIds, waterAdded: prevWater, walkAdded: prevWalk };
       msg.loggedSlot = slot;
       msg.logDateISO = iso;
       msg.undone = false;
@@ -3156,31 +3175,51 @@
 
     // ---- Hinglish NLP Parser ----
     const WORD_NUMS = { ek:1, one:1, a:1, do:2, two:2, teen:3, three:3, char:4, chaar:4, four:4, paanch:5, panch:5, five:5, che:6, six:6, aadha:0.5, half:0.5 };
-    function parseVoiceOrText(raw) {
+    function looksLikeQuestionOrHypothetical(raw) {
+      const s = String(raw || '').toLowerCase();
+      if (s.includes('?')) return true;
+      return /\b(kya|kitna|kitni|kitne|should|can i|could|khau|khaun|khaaun|batao|bata|suggest|recommend|compare|vs|versus|kal|parso|yesterday|tomorrow|option|plan|better|sahi|ya phir|yaa|instead)\b/i.test(s);
+    }
+    function parseVoiceOrText(raw, opts = {}) {
       const text = raw.toLowerCase(), log = getLog(todayISO()), logged = [], warnings = [], undoMeta = { extraIds:[], waterAdded:0, walkAdded:0 };
       const wm = text.match(/(\d+(?:\.\d+)?)\s*(ml|l|litre|liter|glass)\s*(?:paani|pani|water)?/) || text.match(/(?:paani|pani|water)\s*(\d+(?:\.\d+)?)\s*(ml|l|litre|liter|glass)/);
       if (wm) { const v=parseFloat(wm[1]), u=wm[2], l=u==='ml'?v/1000:u==='glass'?v*0.25:v; if (l>0 && l<=5) { const r=Math.round(l*100)/100; log.waterL=Math.round((log.waterL+r)*100)/100; undoMeta.waterAdded=r; logged.push({label:`Water +${r} L`}); } }
       const km = text.match(/(\d+)\s*(?:min|minute|minutes|m)\s*(?:walk|chal|chala|walking)/) || text.match(/(?:walk|walking|chala)\s*(\d+)\s*(?:min|minute|m)?/);
       if (km) { const mins=parseInt(km[1],10); if (mins>0 && mins<=240) { log.walkMin+=mins; undoMeta.walkAdded=mins; logged.push({label:`Walk +${mins} min`}); } }
-      const cands = []; FOOD_CATALOG.forEach(item=>item.keys.forEach(k=>cands.push({k,item}))); cands.sort((a,b)=>b.k.length-a.k.length);
-      let working = text;
-      cands.forEach(({k,item}) => {
-        const re = new RegExp(`(?:(\\d+(?:\\.\\d+)?|ek|one|do|two|teen|three|char|chaar|four|paanch|panch|five|che|six|aadha|half)\\s+)?\\b${k.replace(/\s+/g,'\\s+')}\\b`,'i');
-        const m = working.match(re);
-        if (m) {
-          let qty = m[1] ? (WORD_NUMS[m[1]]!==undefined ? WORD_NUMS[m[1]] : parseFloat(m[1])) : 1;
-          if (!qty || qty<=0 || qty>15) qty = 1;
-          working = working.replace(m[0],' ');
-          const cal = Math.round(item.cal*qty), pro = Math.round(item.pro*qty*10)/10;
-          const grams = item.grams ? Math.round(item.grams * qty) : undefined;
-          const uid = 'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-          const slot = defaultMealSlot();
-          log.extras.push({ uid, foodId: item.id, qty, grams, unit: item.unit, slot, time: nowTime(), name: qty===1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: 'Coach' });
-          undoMeta.extraIds.push(uid);
-          logged.push({ label: `${qty}x ${item.name}${grams?' (~'+grams+'g)':''} (${cal} kcal, ${pro}g P)` });
-          if (item.warn) warnings.push(item.warn);
-        }
-      });
+      if (!opts.waterWalkOnly && !looksLikeQuestionOrHypothetical(raw)) {
+        const cands = []; FOOD_CATALOG.forEach(item=>item.keys.forEach(k=>cands.push({k,item}))); cands.sort((a,b)=>b.k.length-a.k.length);
+        const matchedIds = new Set();
+        let working = text;
+        cands.forEach(({k,item}) => {
+          if (matchedIds.has(item.id)) return;
+          const escK = k.replace(/\s+/g,'\\s+');
+          const reGram = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(?:g|gm|gms|gram|grams)\\s+${escK}\\b`,'i');
+          const reQty = new RegExp(`(?:(\\d+(?:\\.\\d+)?|ek|one|do|two|teen|three|char|chaar|four|paanch|panch|five|che|six|aadha|half)\\s+)?\\b${escK}\\b`,'i');
+          const mg = item.grams ? working.match(reGram) : null;
+          const mq = !mg ? working.match(reQty) : null;
+          if (mg || mq) {
+            let qty = 1;
+            if (mg) {
+              const gReq = parseFloat(mg[1]);
+              if (gReq > 0 && gReq <= 2000) qty = Math.round((gReq / item.grams) * 100) / 100;
+              working = working.replace(mg[0], ' ');
+            } else {
+              qty = mq[1] ? (WORD_NUMS[mq[1]]!==undefined ? WORD_NUMS[mq[1]] : parseFloat(mq[1])) : 1;
+              if (!qty || qty<=0 || qty>15) qty = 1;
+              working = working.replace(mq[0], ' ');
+            }
+            matchedIds.add(item.id);
+            const cal = Math.round(item.cal*qty), pro = Math.round(item.pro*qty*10)/10;
+            const grams = item.grams ? Math.round(item.grams * qty) : undefined;
+            const uid = 'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+            const slot = defaultMealSlot();
+            log.extras.push({ uid, foodId: item.id, qty, grams, unit: item.unit, slot, time: nowTime(), name: qty===1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: 'Coach' });
+            undoMeta.extraIds.push(uid);
+            logged.push({ label: `${qty}x ${item.name}${grams?' (~'+grams+'g)':''} (${cal} kcal, ${pro}g P)` });
+            if (item.warn) warnings.push(item.warn);
+          }
+        });
+      }
       if (logged.length) { selectedDateISO = todayISO(); saveState(); renderToday(); }
       return { logged, warnings, undoMeta };
     }
@@ -3239,15 +3278,22 @@
     function buildSystemPrompt() {
       const p = state.config.profile, t = state.config.targets, log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log);
       const curSlot = defaultMealSlot();
-      return `You are PG FitCoach, a calm, concise Indian nutrition coach replying in Hinglish.
+      return `You are PG FitCoach, a calm, accurate Indian nutrition coach replying in Hinglish.
 Profile: ${p.age}${p.gender}, ${p.height}, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg. Sedentary, Indian PG, NO gas, ONLY electric kettle, non-veg.
-Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (1 large naan ~620 kcal/16g P; 2 butter naan ~820 kcal). Adjust rest of day practically without guilt (lighter snack, egg whites + salad + 1–2 roti dinner, 25–30 min walk).
+Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (1 large naan ~620 kcal/16g P; 2 butter naan ~820 kcal).
 Today (${weekdayKey().toUpperCase()}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk. Current meal window: ${curSlot}.
 Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
-Keep replies concise, structured with short bullets and **bold** numbers (max 6-7 lines).
-For meal photos: list each visible item with **est. weight in grams or pieces** (using plate/bowl size as reference), **kcal**, **protein / carbs / fat (g)**, mention hidden PG oil/ghee uncertainty (~15–25%), and give 1 clear next step.
-Whenever you estimate a meal photo or uneaten meal the user wants to log, append ONE final hidden line in this exact JSON format (do not explain it):
-<!--LOG:{"meal":"${curSlot}","items":[{"name":"Item Name","grams":180,"cal":230,"pro":4}]}-->`;
+ACCURACY RULES:
+- Always use COOKED weights for Indian meals unless user specifies dry/raw (e.g. 100g cooked rice ~130 kcal / 2.7g P; 1 medium roti 35g ~100 kcal / 3g P; 100g cooked dal/rajma/chole ~105-120 kcal / 5-6g P; 50g dry soya ~172 kcal / 26g P; 1 whole boiled egg ~72 kcal / 6.3g P; 1 egg white ~17 kcal / 3.6g P).
+- Keep numbers internally consistent: protein*4 + carbs*4 + fat*9 must closely match total kcal. Sum of item kcals must match Total kcal.
+- Respect user's exact quantity/grams/half-plate. Do NOT double-count (e.g. fried rice is ONE dish, not fried rice + steamed rice).
+Keep replies concise with short bullets and **bold** numbers (max 6-7 lines).
+For meal photos: list each visible item with **est. weight (g or pcs)**, **kcal**, **protein / carbs / fat (g)**, **Total**, mention hidden PG oil uncertainty (~15-25%), and give 1 clear next step.
+HIDDEN LOG TAG RULE:
+- ONLY when the user sent a meal photo, explicitly says they ATE something today, or asks to log it, append ONE final hidden line:
+  <!--LOG:{"meal":"${curSlot}","items":[{"name":"Exact Dish","grams":<int_grams>,"cal":<int_kcal>,"pro":<num_g>}]}-->
+- NEVER copy placeholder numbers; compute realistic numbers for the exact dish.
+- NEVER append <!--LOG:...--> when the user is only asking a question (e.g. "kitni calorie hogi?", "kya khau?", comparing foods, or past/future days).`;
     }
 
     function formatAiError(raw) {
@@ -3274,7 +3320,8 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
             undoMeta: hasAlreadyLogged ? parsed.undoMeta : undefined,
             loggedSlot: hasAlreadyLogged ? defaultMealSlot() : undefined,
             logDateISO: iso,
-            suggestedLog: (!hasAlreadyLogged && suggestedLog) ? suggestedLog : undefined,
+            logSource: photo ? 'Photo AI' : 'Coach AI',
+            suggestedLog: suggestedLog || undefined,
             time: nowTime()
           };
         } else {
@@ -3318,17 +3365,19 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
       if (photo && pendingPhoto) { pendingPhoto = null; document.getElementById('photo-bar').classList.add('hidden'); }
 
       state.coach.messages.push({ role: 'user', text, photo: photo?photo.dataUrl:undefined, tag: opts.viaVoice?'Voice':(photo?'Photo':undefined), time: nowTime() });
-      const parsed = rawText.trim() ? parseVoiceOrText(rawText) : { logged:[], warnings:[], undoMeta:{} };
+      const cfg = getCoachCfg();
+      const aiLive = hasNative() && (cfg.hasGeminiKey || cfg.backendUrl);
+      // When Gemini AI is live, ONLY auto-log explicit water/walk — let Gemini return confirmation-gated Add-to-Log cards for food!
+      const parsed = rawText.trim() ? parseVoiceOrText(rawText, { waterWalkOnly: aiLive }) : { logged:[], warnings:[], undoMeta:{} };
       saveState(); renderCoach();
 
-      const cfg = getCoachCfg();
-      if (hasNative() && (cfg.hasGeminiKey || cfg.backendUrl)) {
+      if (aiLive) {
         const idx = state.coach.messages.push({ role: 'assistant', text: '', typing: true, time: nowTime() }) - 1;
         renderCoach();
         runCoachAiRequest(idx, text, parsed, photo);
       } else {
         const fb = offlineAdvice(text, parsed, !!photo, false);
-        state.coach.messages.push({ role: 'assistant', text: fb.text, logged: parsed.logged.length?parsed.logged:undefined, undoMeta: parsed.logged.length?parsed.undoMeta:undefined, photoTags: fb.photoTags, time: nowTime() });
+        state.coach.messages.push({ role: 'assistant', text: fb.text, logged: parsed.logged.length?parsed.logged:undefined, undoMeta: parsed.logged.length?parsed.undoMeta:undefined, loggedSlot: parsed.logged.length?defaultMealSlot():undefined, logDateISO: todayISO(), photoTags: fb.photoTags, time: nowTime() });
         if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
         saveState(); renderCoach();
       }
