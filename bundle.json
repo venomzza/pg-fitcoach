@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 3,
-  "bundleName": "1.5.1",
+  "bundleVersion": 4,
+  "bundleName": "1.5.2",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "4a159de0e3e671a9e4447568c11be89847e23d2105b883c3b5ae485afbea2ce8",
-  "releaseNotes": "Critical fix (v1.5.1): Restored Daily Reminders markup that caused JS init crash — Coach chat, Photo (Camera/Gallery), Menu Picker, Voice Notes, Theme switcher & OTA Check all work smoothly now. Added photo quota guard so localStorage never fills up."
+  "sha256": "ee53514ad405f651f7b93642e22af6437e40ccc376b73ff6dc810b57efad66d7",
+  "releaseNotes": "Weekend menu update (v1.5.2): Saturday Breakfast is now Poha & Lunch is Fried Rice. Sunday Breakfast is now Chole Bhature & Lunch is Chole Chawal. Dinners unchanged. Existing saved plans auto-migrate."
 }

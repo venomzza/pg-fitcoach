@@ -793,7 +793,7 @@
     <div class="chat-quick">
       <button type="button" data-q="Aaj ka mera status batao?" class="q-chip">Today's status</button>
       <button type="button" data-q="Aaj 2 samosa kha liye ab dinner mein kya karun?" class="q-chip">Cheat fix</button>
-      <button type="button" data-q="Saturday analog paneer aur chole bhature kaise handle karun?" class="q-chip">Analog paneer</button>
+      <button type="button" data-q="Saturday analog paneer aur Sunday chole bhature kaise handle karun?" class="q-chip">Weekend menu</button>
       <button type="button" data-q="Raat ko bhookh lag rahi hai kettle se kya banaun?" class="q-chip">Late craving</button>
     </div>
 
@@ -1039,7 +1039,7 @@
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-25.5',
+        configVersion: '2026-12-26.1',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 110, waterL: 3.0, walkMin: 30 },
         weekPlan: {
@@ -1073,15 +1073,15 @@
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee + 20g makhana + 1 fruit', cal: 165, pro: 5 },
             dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + gobhi + whites', hack: '2 thin roti + more gobhi + 100g dahi + salad + 2 egg whites', cal: 470, pro: 21 }
           }},
-          sat: { alert: 'Analog paneer is palm oil + starch (not protein). Skip or max 2 pieces; add eggs/dahi.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Bhature + chole', hack: '1 bhature + drained chole + 1 glass plain chaas', cal: 520, pro: 15 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Chole chawal + salad', hack: '1 bowl chole + 1 small katori rice + full salad', cal: 440, pro: 16 },
+          sat: { alert: 'Fried rice is oil-heavy (no refill) & analog paneer is palm oil + starch (not protein). Add eggs, chicken or dahi.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Poha + 3 eggs', hack: '1 medium bowl poha + 3 boiled eggs', cal: 430, pro: 22 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Fried rice + chicken', hack: '1 bowl fried rice + dahi + 100g tandoori chicken or 2 eggs', cal: 530, pro: 31 },
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Light fruit + tea', hack: 'Green tea / black coffee + 1 guava or apple', cal: 75, pro: 1 },
             dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + 3 eggs + dahi', hack: 'Skip/limit analog paneer. 2 roti + 3 boiled eggs + dahi + salad', cal: 480, pro: 29 }
           }},
-          sun: { alert: 'Fried rice is oil-heavy — no refill, pair with chicken or eggs.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Poha + 3 eggs', hack: '1 medium bowl poha + 3 boiled eggs', cal: 430, pro: 22 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Fried rice + chicken', hack: '1 bowl fried rice + dahi + 100g tandoori chicken or 2 eggs', cal: 530, pro: 31 },
+          sun: { alert: '1 bhature max (heavy oil) — balance with drained chole, chaas & salad.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Bhature + chole', hack: '1 bhature + drained chole + 1 glass plain chaas', cal: 520, pro: 15 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Chole chawal + salad', hack: '1 bowl chole + 1 small katori rice + full salad', cal: 440, pro: 16 },
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + tea', hack: 'Black coffee + 30g roasted chana', cal: 115, pro: 6 },
             dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo gobhi', hack: '2 roti (skip rice) + more gobhi + salad + dahi + 2 egg whites', cal: 470, pro: 21 }
           }}
@@ -1138,6 +1138,24 @@
             if (!p.ota) p.ota = { url: '', lastChecked: null };
             if (!p.themeMode) p.themeMode = 'dark';
             if (!Array.isArray(p.weights) || !p.weights.length) p.weights = [{ date: todayISO(), weight: 90, note: 'Day 1' }];
+            const fresh = buildDefaultConfig();
+            if (p.config.configVersion !== fresh.configVersion) {
+              if (!p.config.weekPlan) {
+                p.config.weekPlan = fresh.weekPlan;
+              } else {
+                ['sat', 'sun'].forEach(dk => {
+                  if (p.config.weekPlan[dk] && p.config.weekPlan[dk].meals) {
+                    p.config.weekPlan[dk].alert = fresh.weekPlan[dk].alert;
+                    p.config.weekPlan[dk].meals.breakfast = fresh.weekPlan[dk].meals.breakfast;
+                    p.config.weekPlan[dk].meals.lunch = fresh.weekPlan[dk].meals.lunch;
+                  } else {
+                    p.config.weekPlan[dk] = fresh.weekPlan[dk];
+                  }
+                });
+              }
+              p.config.configVersion = fresh.configVersion;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
+            }
             return p;
           }
         }
@@ -1758,7 +1776,7 @@
       if (l.includes('naan') || l.includes('puri sabji')) return { text: '### Heavy Outside Lunch Fix\n- Ask for **plain naan / tandoori roti** (no butter), or max **3 puri**\n- **Evening:** black coffee + 1 fruit (skip chana/makhana)\n- **Dinner:** **1 roti max + 3–4 egg whites + dahi + salad**\n- **Walk:** 25–30 min after dinner' };
       if (l.includes('status') || l.includes('bacha')) return { text: `### Today\n- **Calories:** ${tot.cal} / ${t.calories} kcal (${cl>=0?cl+' left':Math.abs(cl)+' over'})\n- **Protein:** ${tot.pro} / ${t.protein}g (${pl}g left)\n- **Habits:** ${log.waterL.toFixed(1)}L water · ${log.walkMin}m walk` };
       if (l.includes('samosa') || l.includes('cheat')) return { text: 'One cheat meal won\'t hurt. Cut 1 roti at dinner, eat **2–3 egg whites + salad**, and walk **25 min**.' };
-      if (l.includes('analog') || l.includes('paneer') || l.includes('bhature')) return { text: '**Saturday rule:** 1 bhature + drained chole. Skip or limit **analog paneer** (palm oil + starch) and add boiled eggs + dahi.' };
+      if (l.includes('analog') || l.includes('paneer') || l.includes('bhature')) return { text: '**Weekend rule:** Sunday **1 bhature + drained chole** + chole chawal (small rice). Saturday **poha**, **fried rice** (no refill), and skip/limit **analog paneer** (palm oil + starch) — add boiled eggs + dahi.' };
       if (l.includes('craving') || l.includes('bhookh') || l.includes('raat')) return { text: '### Late Craving\n- Warm water, wait 10 min\n- **2 boiled egg whites** (~35 kcal)\n- Cucumber + chaat masala\n- **20g makhana**' };
       return { text: `Today: **${tot.cal}/${t.calories} kcal · ${tot.pro}/${t.protein}g P**. Tell me what you ate (e.g. *"chicken biryani"* or *"2 paratha 3 eggs"*), or use **Menu** / **Photo**.` };
     }
@@ -1789,7 +1807,7 @@
 Profile: ${p.age}${p.gender}, ${p.height}, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg. Sedentary, Indian PG, NO gas, ONLY electric kettle, non-veg.
 Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (~620 kcal/16g P). Adjust rest of day practically without guilt (lighter snack, egg whites + salad + 1–2 roti dinner, 25–30 min walk).
 Today (${weekdayKey().toUpperCase()}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk.
-Rules: Saturday analog paneer is palm oil+starch (not real protein). Never combine roti + rice.
+Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
 Keep replies concise, structured with short bullets and **bold** numbers (max 5-7 lines). For meal photos, estimate items + kcal/protein + one clear next step.`;
     }
 
