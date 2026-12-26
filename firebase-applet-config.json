@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBs1Rc6Mr6hCir-1ghpxL1txGuFGQ202ts",
+  "appId": "1:958041429470:web:53e47fce053b971f99794f",
+  "authDomain": "pg-fitcoach-cloud-2612.firebaseapp.com",
+  "messagingSenderId": "958041429470",
+  "projectId": "pg-fitcoach-cloud-2612",
+  "projectNumber": "958041429470",
+  "storageBucket": "pg-fitcoach-cloud-2612.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "pg-fitcoach-db"
+}

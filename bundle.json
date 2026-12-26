@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 12,
-  "bundleName": "1.6.1",
+  "bundleVersion": 13,
+  "bundleName": "1.6.2",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "a005cc94c7c682f206713dcc5ed58c6f5986e6c349c82ed4ab4a5167431aa363",
-  "releaseNotes": "v1.6.1 (OTA #12): Premium editorial Aaj Kya Khaya meal journal cards (slot-tinted headers, icon badges, share-of-goal strip, source tiles, micro-chips, circular red trash button) + persistent Protein Deficiency Tracker & interactive 7D/14D/30D SVG graph in Weight tab (shortfall gap bars, day inspector, day-by-day history log) + darker user chat bubble contrast."
+  "sha256": "4d3fad3227e825d6a86851bcac797bc38023e086d110d2b3963bb4f82568fc64",
+  "releaseNotes": "v1.6.2 (OTA #13): Firebase Cloud Sync (offline-first, pg-fitcoach-db in asia-south1)! Sign in once in Profile -> Cloud Sync with Email/Password to auto-backup daily meal logs, protein deficiency history, weights, and plan config to your private UID-locked Firestore database with one-tap Sync Now & Restore Cloud."
 }

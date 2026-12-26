@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Account metadata and cloud sync cursor for a single authenticated PG FitCoach user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID (immutable, equals document ID).",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address (optional, immutable).",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in Profile.",
+          "maxLength": 100
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Sync schema version (>= 1)."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Client app/OTA bundle version string.",
+          "maxLength": 32
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Client last-sync epoch timestamp in milliseconds."
+        }
+      },
+      "required": ["uid", "schemaVersion", "updatedAtMs"]
+    },
+    "SyncBlob": {
+      "title": "Sync Blob",
+      "description": "Per-user serialized config, weights, or proteinHistory sync document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID (immutable).",
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "description": "Document key matching document ID (config, weights, or proteinHistory).",
+          "pattern": "^(config|weights|proteinHistory)$"
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Bounded JSON string payload synced from the Android WebView client.",
+          "maxLength": 60000
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Payload schema version (>= 1)."
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Last modification epoch timestamp in milliseconds."
+        }
+      },
+      "required": ["uid", "key", "payloadJson", "schemaVersion", "updatedAtMs"]
+    },
+    "DayLog": {
+      "title": "Daily Nutrition & Habit Log",
+      "description": "One calendar day of meal logs, water, walk, and protein deficiency summary.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID (immutable).",
+          "maxLength": 128
+        },
+        "dateISO": {
+          "type": "string",
+          "description": "Calendar date in YYYY-MM-DD format matching document ID.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "cal": {
+          "type": "number",
+          "description": "Total calories logged for the day (0..20000)."
+        },
+        "pro": {
+          "type": "number",
+          "description": "Total protein grams logged for the day (0..1000)."
+        },
+        "proteinGoal": {
+          "type": "number",
+          "description": "Protein target grams snapshot for that day (1..1000)."
+        },
+        "deficit": {
+          "type": "number",
+          "description": "Protein deficiency grams for that day (0..1000)."
+        },
+        "waterL": {
+          "type": "number",
+          "description": "Water logged in liters (0..25)."
+        },
+        "walkMin": {
+          "type": "number",
+          "description": "Walk minutes logged (0..1440)."
+        },
+        "logJson": {
+          "type": "string",
+          "description": "Bounded JSON string of full day log (mealsDone, lunchSwap, extras, noSugarDrink).",
+          "maxLength": 30000
+        },
+        "updatedAtMs": {
+          "type": "integer",
+          "description": "Last modification epoch timestamp in milliseconds."
+        }
+      },
+      "required": ["uid", "dateISO", "cal", "pro", "proteinGoal", "deficit", "waterL", "walkMin", "logJson", "updatedAtMs"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private account metadata and sync cursor for each authenticated user."
+    },
+    "/users/{userId}/sync/{docId}": {
+      "schema": "SyncBlob",
+      "description": "Private serialized config, weights, and proteinHistory documents (docId in config, weights, proteinHistory)."
+    },
+    "/users/{userId}/days/{dateISO}": {
+      "schema": "DayLog",
+      "description": "Private daily meal logs, water, walk, and protein deficiency snapshots."
+    }
+  }
+}

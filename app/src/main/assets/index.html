@@ -762,6 +762,17 @@
     .pro-pill.mid { background: var(--amber-soft); color: var(--amber); }
     .pro-pill.bad { background: var(--danger-soft); color: var(--danger); }
 
+    /* Cloud Sync Status Pill (Profile tab) */
+    .cloud-pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--hairline);
+    }
+    .cloud-pill .c-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+    .cloud-pill.ok { background: var(--accent-soft); color: var(--accent); border-color: rgba(52, 211, 153, 0.25); }
+    .cloud-pill.syncing { background: var(--water-soft); color: var(--water); border-color: rgba(56, 189, 248, 0.25); }
+    .cloud-pill.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(251, 113, 133, 0.25); }
+
     /* One-tap Add to Log card inside Coach chat */
     .log-cta {
       margin-top: 9px; padding: 9px 10px; border-radius: 12px;
@@ -1180,6 +1191,47 @@
         </div>
 
         <div>
+          <div class="sec-head">
+            <span class="sec-lbl">Cloud Sync</span>
+            <span id="cloud-pill" class="cloud-pill"><span class="c-dot"></span><span id="cloud-pill-txt">Local only</span></span>
+          </div>
+          <div class="group">
+            <div class="g-row" style="flex-direction:column; align-items:stretch; gap:10px;">
+              <div class="row" style="gap:11px;">
+                <div class="li-ico" style="color:var(--accent); background:var(--accent-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div>
+                <div class="grow" style="min-width:0;">
+                  <div class="row-title" id="cloud-title">Firebase Online Backup</div>
+                  <div class="row-sub" id="cloud-sub">1-time login · meals, protein graph &amp; weights auto-sync</div>
+                </div>
+              </div>
+              <div id="cloud-logged-out" class="col" style="gap:8px;">
+                <input id="cloud-email" class="input" type="email" autocomplete="email" placeholder="Email (e.g. you@gmail.com)" />
+                <input id="cloud-pass" class="input" type="password" autocomplete="current-password" placeholder="Password (min 6 characters)" />
+                <div class="row" style="gap:8px;">
+                  <button type="button" id="btn-cloud-signin" class="btn btn-primary grow">Sign In</button>
+                  <button type="button" id="btn-cloud-signup" class="btn grow">Create Account</button>
+                </div>
+                <div class="xxs muted">Sirf 1 baar sign-in karna hai — data sirf tumhare UID se locked rehta hai (asia-south1).</div>
+              </div>
+              <div id="cloud-logged-in" class="col hidden" style="gap:9px;">
+                <div class="row between" style="gap:8px; padding:8px 11px; border-radius:11px; background:var(--surface-2); border:1px solid var(--hairline);">
+                  <div style="min-width:0;">
+                    <div class="xs bold truncate" id="cloud-user-email">—</div>
+                    <div class="xxs muted num" id="cloud-last-sync">Ready to sync</div>
+                  </div>
+                  <button type="button" id="btn-cloud-signout" class="btn btn-sm btn-ghost" style="color:var(--danger); flex-shrink:0;">Sign Out</button>
+                </div>
+                <div class="row" style="gap:8px;">
+                  <button type="button" id="btn-cloud-sync" class="btn btn-primary btn-sm grow">Sync Now</button>
+                  <button type="button" id="btn-cloud-restore" class="btn btn-sm grow">Restore Cloud</button>
+                </div>
+              </div>
+              <div id="cloud-err" class="xxs hidden" style="color:var(--danger); line-height:1.4; word-break:break-word;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
           <div class="sec-head"><span class="sec-lbl">Data &amp; Backup</span></div>
           <div class="group">
             <button type="button" class="g-row-click" id="btn-copy-rep">
@@ -1446,11 +1498,18 @@
 
   <script>
     const STORAGE_KEY = 'pg_fitcoach_android_v1';
+    const CLOUD_AUTH_KEY = 'pg_fitcoach_cloud_auth_v1';
+    const FIREBASE_CFG = {
+      apiKey: 'AIzaSyBs1Rc6Mr6hCir-1ghpxL1txGuFGQ202ts',
+      projectId: 'pg-fitcoach-cloud-2612',
+      firestoreDatabaseId: 'pg-fitcoach-db',
+      appId: '1:958041429470:web:53e47fce053b971f99794f'
+    };
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.1', versionCode: 10, bundleVersion: 12, bundleName: '1.6.1', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.1', versionCode: 10, bundleVersion: 12, bundleName: '1.6.1', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.2', versionCode: 10, bundleVersion: 13, bundleName: '1.6.2', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.2', versionCode: 10, bundleVersion: 13, bundleName: '1.6.2', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1773,7 +1832,7 @@
       });
     }
 
-    function saveState() {
+    function saveState(opts) {
       try {
         syncProteinHistory();
         if (state && state.coach && Array.isArray(state.coach.messages)) {
@@ -1797,6 +1856,9 @@
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (_) {}
+      }
+      if (!(opts && opts.skipCloud) && typeof scheduleCloudPush === 'function') {
+        scheduleCloudPush();
       }
     }
     function getLog(dateISO = todayISO()) {
@@ -2516,6 +2578,452 @@
       h.querySelectorAll('[data-dw]').forEach(b => b.addEventListener('click', () => { state.weights = state.weights.filter(x=>x.date!==b.dataset.dw); saveState(); renderWeight(); }));
     }
 
+    /* ============ FIREBASE CLOUD SYNC (REST, OFFLINE-FIRST) ============ */
+    const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CFG.projectId}/databases/${FIREBASE_CFG.firestoreDatabaseId}/documents`;
+    let cloudStatus = 'idle'; // idle | syncing | ok | offline | err
+    let cloudLastErr = '';
+    let cloudSyncTimer = null;
+    let cloudPushInFlight = false;
+    let cloudLastHashes = {};
+
+    function loadCloudAuth() {
+      try {
+        const raw = localStorage.getItem(CLOUD_AUTH_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        return (p && p.uid && p.refreshToken) ? p : null;
+      } catch (_) { return null; }
+    }
+    function saveCloudAuth(authObj) {
+      try {
+        if (!authObj) localStorage.removeItem(CLOUD_AUTH_KEY);
+        else localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify(authObj));
+      } catch (_) {}
+    }
+    let cloudAuth = loadCloudAuth();
+
+    function friendlyAuthErr(code) {
+      const c = String(code || '');
+      if (c.includes('EMAIL_EXISTS')) return 'Ye email already registered hai — Sign In tap karo.';
+      if (c.includes('INVALID_LOGIN_CREDENTIALS') || c.includes('INVALID_PASSWORD') || c.includes('EMAIL_NOT_FOUND')) return 'Email ya password galat hai.';
+      if (c.includes('WEAK_PASSWORD')) return 'Password kam se kam 6 characters ka hona chahiye.';
+      if (c.includes('INVALID_EMAIL')) return 'Sahi email address daalo.';
+      if (c.includes('TOO_MANY_ATTEMPTS')) return 'Bahut tries ho gaye — 1 min baad retry karo.';
+      if (c.includes('USER_DISABLED')) return 'Account disabled hai.';
+      return c || 'Cloud sign-in fail ho gaya.';
+    }
+
+    function logFirestoreError(errMsg, opType, path) {
+      const info = {
+        error: String(errMsg || ''),
+        operationType: opType,
+        path: path || null,
+        authInfo: {
+          userId: cloudAuth ? cloudAuth.uid : null,
+          email: cloudAuth ? cloudAuth.email : null,
+          providerInfo: [{ providerId: 'password', email: cloudAuth ? cloudAuth.email : null }]
+        }
+      };
+      console.error('Firestore Error:', JSON.stringify(info));
+      return info;
+    }
+
+    function fsEncVal(v) {
+      if (v === null || v === undefined) return { nullValue: null };
+      if (typeof v === 'boolean') return { booleanValue: v };
+      if (typeof v === 'number') {
+        if (!isFinite(v)) return { integerValue: '0' };
+        if (Number.isInteger(v)) return { integerValue: String(v) };
+        return { doubleValue: v };
+      }
+      return { stringValue: String(v) };
+    }
+    function fsEncDoc(obj) {
+      const fields = {};
+      Object.keys(obj).forEach(k => { fields[k] = fsEncVal(obj[k]); });
+      return { fields };
+    }
+    function fsDecVal(fv) {
+      if (!fv) return null;
+      if ('stringValue' in fv) return fv.stringValue;
+      if ('integerValue' in fv) return Number(fv.integerValue);
+      if ('doubleValue' in fv) return Number(fv.doubleValue);
+      if ('booleanValue' in fv) return !!fv.booleanValue;
+      return null;
+    }
+    function fsDecDoc(doc) {
+      const out = {};
+      const f = (doc && doc.fields) || {};
+      Object.keys(f).forEach(k => { out[k] = fsDecVal(f[k]); });
+      return out;
+    }
+
+    function fmtSyncTime(ms) {
+      if (!ms) return 'Not synced yet';
+      try {
+        const d = new Date(Number(ms));
+        if (isNaN(d.getTime())) return 'Not synced yet';
+        const isT = d.toDateString() === new Date().toDateString();
+        const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return isT ? `Last synced ${t}` : `Last synced ${d.getMonth() + 1}/${d.getDate()} ${t}`;
+      } catch (_) { return 'Synced'; }
+    }
+
+    function renderCloudUI() {
+      const pill = document.getElementById('cloud-pill');
+      const pillTxt = document.getElementById('cloud-pill-txt');
+      const outBox = document.getElementById('cloud-logged-out');
+      const inBox = document.getElementById('cloud-logged-in');
+      const errEl = document.getElementById('cloud-err');
+      if (!pill || !pillTxt || !outBox || !inBox || !errEl) return;
+
+      pill.classList.remove('ok', 'syncing', 'err');
+      if (!cloudAuth) {
+        outBox.classList.remove('hidden');
+        inBox.classList.add('hidden');
+        pillTxt.textContent = 'Local only';
+        if (cloudLastErr) { errEl.textContent = cloudLastErr; errEl.classList.remove('hidden'); }
+        else errEl.classList.add('hidden');
+        return;
+      }
+
+      outBox.classList.add('hidden');
+      inBox.classList.remove('hidden');
+      document.getElementById('cloud-user-email').textContent = cloudAuth.email || cloudAuth.uid;
+      const dayCnt = Object.keys(state.logs || {}).length;
+      document.getElementById('cloud-last-sync').textContent = `${fmtSyncTime(cloudAuth.lastSyncMs)} · ${dayCnt} days`;
+
+      if (cloudStatus === 'syncing') { pill.classList.add('syncing'); pillTxt.textContent = 'Syncing...'; }
+      else if (cloudStatus === 'ok') { pill.classList.add('ok'); pillTxt.textContent = 'Synced'; }
+      else if (cloudStatus === 'offline') { pillTxt.textContent = 'Offline'; }
+      else if (cloudStatus === 'err') { pill.classList.add('err'); pillTxt.textContent = 'Sync error'; }
+      else { pill.classList.add('ok'); pillTxt.textContent = 'Connected'; }
+
+      if (cloudLastErr) { errEl.textContent = cloudLastErr; errEl.classList.remove('hidden'); }
+      else errEl.classList.add('hidden');
+    }
+
+    async function cloudEnsureToken() {
+      if (!cloudAuth || !cloudAuth.refreshToken) throw new Error('NOT_SIGNED_IN');
+      if (cloudAuth.idToken && cloudAuth.expiresAt && Date.now() < cloudAuth.expiresAt - 60000) {
+        return cloudAuth.idToken;
+      }
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_CFG.apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cloudAuth.refreshToken)}`
+      });
+      const data = await res.json();
+      if (!res.ok || !data.id_token) {
+        const msg = (data && data.error && (data.error.message || data.error.status)) || 'Token refresh failed';
+        throw new Error(msg);
+      }
+      cloudAuth.idToken = data.id_token;
+      cloudAuth.refreshToken = data.refresh_token || cloudAuth.refreshToken;
+      cloudAuth.expiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+      saveCloudAuth(cloudAuth);
+      return cloudAuth.idToken;
+    }
+
+    async function fsFetch(path, options, opType) {
+      const token = await cloudEnsureToken();
+      const url = `${FS_BASE}/${path}`;
+      const res = await fetch(url, {
+        ...(options || {}),
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          ...((options && options.headers) || {})
+        }
+      });
+      if (res.status === 404 && opType === 'get') return null;
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) {}
+      if (!res.ok) {
+        const errMsg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+        if (res.status === 403 || String(errMsg).includes('PERMISSION_DENIED')) {
+          logFirestoreError(errMsg, opType || 'write', path);
+        }
+        throw new Error(errMsg);
+      }
+      return data;
+    }
+
+    async function fsPutDoc(path, obj) {
+      return fsFetch(path, { method: 'PATCH', body: JSON.stringify(fsEncDoc(obj)) }, 'write');
+    }
+
+    async function fsListDocs(collectionPath) {
+      const all = [];
+      let pageToken = '';
+      for (let i = 0; i < 10; i++) {
+        const q = pageToken ? `?pageSize=100&pageToken=${encodeURIComponent(pageToken)}` : '?pageSize=100';
+        const data = await fsFetch(`${collectionPath}${q}`, { method: 'GET' }, 'list');
+        if (data && Array.isArray(data.documents)) all.push(...data.documents);
+        if (!data || !data.nextPageToken) break;
+        pageToken = data.nextPageToken;
+      }
+      return all;
+    }
+
+    function buildSafeConfigJson() {
+      const clone = JSON.parse(JSON.stringify(state.config || {}));
+      if (clone.profile && clone.profile.avatarDataUrl && clone.profile.avatarDataUrl.length > 15000) {
+        delete clone.profile.avatarDataUrl;
+      }
+      let s = JSON.stringify(clone);
+      if (s.length > 59000 && clone.profile) {
+        delete clone.profile.avatarDataUrl;
+        s = JSON.stringify(clone);
+      }
+      return s.slice(0, 59500);
+    }
+
+    function clampNum(v, lo, hi, fallback) {
+      const n = Number(v);
+      if (!isFinite(n)) return fallback;
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudAuth || !navigator.onLine) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => { cloudPushAll(false); }, 3000);
+    }
+
+    async function cloudPushAll(forceAll) {
+      if (!cloudAuth) return false;
+      if (cloudPushInFlight) return false;
+      if (!navigator.onLine) {
+        cloudStatus = 'offline'; cloudLastErr = ''; renderCloudUI();
+        return false;
+      }
+      cloudPushInFlight = true;
+      cloudStatus = 'syncing'; cloudLastErr = ''; renderCloudUI();
+      try {
+        syncProteinHistory();
+        const uid = cloudAuth.uid;
+        const nowMs = Math.floor(Date.now());
+        const info = getNativeInfo();
+
+        // 1. User profile doc (only when forced or first time this session)
+        const profPayload = {
+          uid,
+          schemaVersion: 1,
+          updatedAtMs: nowMs,
+          appVersion: String(info.bundleName || info.versionName || '1.6.2').slice(0, 32)
+        };
+        if (cloudAuth.email) profPayload.email = String(cloudAuth.email).slice(0, 254);
+        if (state.config && state.config.profile && state.config.profile.name) {
+          profPayload.displayName = String(state.config.profile.name).slice(0, 100);
+        }
+        const profHash = JSON.stringify({ d: profPayload.displayName || '', v: profPayload.appVersion });
+        if (forceAll || cloudLastHashes._profile !== profHash) {
+          await fsPutDoc(`users/${uid}`, profPayload);
+          cloudLastHashes._profile = profHash;
+        }
+
+        // 2. Sync blobs (config, weights, proteinHistory) — only push changed blobs
+        const blobs = [
+          { key: 'config', json: buildSafeConfigJson() },
+          { key: 'weights', json: JSON.stringify((state.weights || []).slice(-365)).slice(0, 59500) },
+          { key: 'proteinHistory', json: JSON.stringify(state.proteinHistory || {}).slice(0, 59500) }
+        ];
+        for (const b of blobs) {
+          if (b.json.length < 2 || b.json.length > 60000) continue;
+          if (forceAll || cloudLastHashes[b.key] !== b.json) {
+            await fsPutDoc(`users/${uid}/sync/${b.key}`, {
+              uid, key: b.key, payloadJson: b.json, schemaVersion: 1, updatedAtMs: nowMs
+            });
+            cloudLastHashes[b.key] = b.json;
+          }
+        }
+
+        // 3. Daily logs — push modified days (or all on forced push, max 60 recent)
+        const curGoal = clampNum((state.config && state.config.targets && state.config.targets.protein) || 110, 1, 1000, 110);
+        const dayKeys = Object.keys(state.logs || {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+        const targetDays = forceAll ? dayKeys.slice(-60) : dayKeys.slice(-14);
+        for (const d of targetDays) {
+          const l = state.logs[d];
+          if (!l) continue;
+          const logJson = JSON.stringify(l);
+          if (logJson.length < 2 || logJson.length > 30000) continue;
+          const dk = weekdayKey(new Date(d + 'T12:00:00'));
+          const t = totalsFor(dk, l);
+          const pRec = state.proteinHistory && state.proteinHistory[d];
+          const pGoal = clampNum(pRec && pRec.goal ? pRec.goal : curGoal, 1, 1000, 110);
+          const pro = clampNum(Math.round(t.pro * 10) / 10, 0, 1000, 0);
+          const cal = clampNum(Math.round(t.cal), 0, 20000, 0);
+          const deficit = clampNum(Math.round(Math.max(0, pGoal - pro) * 10) / 10, 0, 1000, 0);
+          const waterL = clampNum(l.waterL || 0, 0, 25, 0);
+          const walkMin = clampNum(l.walkMin || 0, 0, 1440, 0);
+          const hash = `${cal}|${pro}|${pGoal}|${waterL}|${walkMin}|${logJson}`;
+          if (forceAll || cloudLastHashes['day_' + d] !== hash) {
+            await fsPutDoc(`users/${uid}/days/${d}`, {
+              uid, dateISO: d, cal, pro, proteinGoal: pGoal, deficit, waterL, walkMin, logJson, updatedAtMs: nowMs
+            });
+            cloudLastHashes['day_' + d] = hash;
+          }
+        }
+
+        cloudAuth.lastSyncMs = nowMs;
+        saveCloudAuth(cloudAuth);
+        cloudStatus = 'ok';
+        renderCloudUI();
+        return true;
+      } catch (e) {
+        cloudStatus = navigator.onLine ? 'err' : 'offline';
+        cloudLastErr = String(e && e.message || e);
+        renderCloudUI();
+        return false;
+      } finally {
+        cloudPushInFlight = false;
+      }
+    }
+
+    async function cloudPullAll(overwriteLocal) {
+      if (!cloudAuth) return { ok: false, restoredCount: 0 };
+      cloudStatus = 'syncing'; cloudLastErr = ''; renderCloudUI();
+      try {
+        const uid = cloudAuth.uid;
+        const syncDocs = await fsListDocs(`users/${uid}/sync`);
+        const dayDocs = await fsListDocs(`users/${uid}/days`);
+        let changed = 0;
+
+        const localEmpty = Object.keys(state.logs || {}).length === 0;
+        const shouldReplace = !!overwriteLocal || localEmpty;
+
+        for (const rawDoc of syncDocs) {
+          const d = fsDecDoc(rawDoc);
+          if (!d || !d.key || typeof d.payloadJson !== 'string') continue;
+          let parsed = null;
+          try { parsed = JSON.parse(d.payloadJson); } catch (_) { continue; }
+          if (d.key === 'config' && parsed && parsed.weekPlan && parsed.targets && shouldReplace) {
+            if (state.config && state.config.profile && state.config.profile.avatarDataUrl && parsed.profile && !parsed.profile.avatarDataUrl) {
+              parsed.profile.avatarDataUrl = state.config.profile.avatarDataUrl;
+            }
+            state.config = parsed;
+            changed++;
+          } else if (d.key === 'weights' && Array.isArray(parsed) && parsed.length) {
+            if (shouldReplace) { state.weights = parsed; changed++; }
+            else {
+              const have = new Set((state.weights || []).map(w => w.date));
+              parsed.forEach(w => { if (w && w.date && !have.has(w.date)) { state.weights.push(w); changed++; } });
+            }
+          } else if (d.key === 'proteinHistory' && parsed && typeof parsed === 'object') {
+            if (!state.proteinHistory) state.proteinHistory = {};
+            Object.keys(parsed).forEach(k => {
+              if (shouldReplace || !state.proteinHistory[k]) { state.proteinHistory[k] = parsed[k]; changed++; }
+            });
+          }
+          cloudLastHashes[d.key] = d.payloadJson;
+        }
+
+        for (const rawDoc of dayDocs) {
+          const d = fsDecDoc(rawDoc);
+          if (!d || !d.dateISO || typeof d.logJson !== 'string') continue;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d.dateISO)) continue;
+          let parsedLog = null;
+          try { parsedLog = JSON.parse(d.logJson); } catch (_) { continue; }
+          if (parsedLog && typeof parsedLog === 'object') {
+            if (shouldReplace || !state.logs[d.dateISO]) {
+              state.logs[d.dateISO] = parsedLog;
+              changed++;
+            }
+            cloudLastHashes['day_' + d.dateISO] = `${d.cal}|${d.pro}|${d.proteinGoal}|${d.waterL}|${d.walkMin}|${d.logJson}`;
+          }
+        }
+
+        if (changed > 0) {
+          syncProteinHistory();
+          saveState({ skipCloud: true });
+          renderToday(); renderPlan(); renderWeight();
+        }
+        cloudAuth.lastSyncMs = Date.now();
+        saveCloudAuth(cloudAuth);
+        cloudStatus = 'ok';
+        renderCloudUI();
+        return { ok: true, restoredCount: changed, cloudDays: dayDocs.length, cloudBlobs: syncDocs.length };
+      } catch (e) {
+        cloudStatus = navigator.onLine ? 'err' : 'offline';
+        cloudLastErr = String(e && e.message || e);
+        renderCloudUI();
+        return { ok: false, restoredCount: 0, error: cloudLastErr };
+      }
+    }
+
+    async function cloudSignInOrUp(mode) {
+      const email = (document.getElementById('cloud-email').value || '').trim();
+      const password = document.getElementById('cloud-pass').value || '';
+      cloudLastErr = '';
+      if (!email || !password) {
+        cloudLastErr = 'Email aur password dono daalo.'; renderCloudUI(); return;
+      }
+      if (password.length < 6) {
+        cloudLastErr = 'Password kam se kam 6 characters ka hona chahiye.'; renderCloudUI(); return;
+      }
+      cloudStatus = 'syncing';
+      const btnIn = document.getElementById('btn-cloud-signin');
+      const btnUp = document.getElementById('btn-cloud-signup');
+      btnIn.disabled = true; btnUp.disabled = true;
+      renderCloudUI();
+      try {
+        const ep = mode === 'signup' ? 'accounts:signUp' : 'accounts:signInWithPassword';
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/${ep}?key=${FIREBASE_CFG.apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken || !data.localId) {
+          const code = (data && data.error && data.error.message) || 'AUTH_FAILED';
+          throw new Error(friendlyAuthErr(code));
+        }
+        cloudAuth = {
+          uid: data.localId,
+          email: data.email || email,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000,
+          lastSyncMs: 0
+        };
+        cloudLastHashes = {};
+        saveCloudAuth(cloudAuth);
+        document.getElementById('cloud-pass').value = '';
+        toast(mode === 'signup' ? 'Account created! Syncing...' : 'Signed in! Checking cloud...');
+
+        const pull = await cloudPullAll(false);
+        const hasLocal = Object.keys(state.logs || {}).length > 0;
+        if (pull.ok && pull.cloudDays === 0 && hasLocal) {
+          await cloudPushAll(true);
+          toast('Local data uploaded to cloud!');
+        } else if (pull.ok && pull.restoredCount > 0) {
+          toast(`Restored ${pull.restoredCount} items from cloud!`);
+        } else if (pull.ok) {
+          await cloudPushAll(true);
+          toast('Cloud sync connected!');
+        }
+      } catch (e) {
+        cloudLastErr = String(e && e.message || e);
+        cloudStatus = 'err';
+      } finally {
+        btnIn.disabled = false; btnUp.disabled = false;
+        renderCloudUI();
+      }
+    }
+
+    function cloudSignOut() {
+      clearTimeout(cloudSyncTimer);
+      cloudAuth = null;
+      cloudLastHashes = {};
+      cloudStatus = 'idle';
+      cloudLastErr = '';
+      saveCloudAuth(null);
+      renderCloudUI();
+      toast('Signed out (local data safe hai)');
+    }
+
     function renderProfile() {
       const info = getNativeInfo(), cfg = getCoachCfg(), p = state.config.profile, t = state.config.targets;
       renderAvatarInto(document.getElementById('prof-avatar'), 52);
@@ -2536,6 +3044,7 @@
           document.getElementById('rem-walk').checked = !!rs.walk;
         } catch (e) {}
       }
+      renderCloudUI();
     }
 
     function renderCoach() {
@@ -3334,11 +3843,33 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
       scroller.addEventListener('touchcancel', endPull, { passive: true });
     })();
 
+    // Cloud Sync UI Listeners
+    document.getElementById('btn-cloud-signin').addEventListener('click', () => cloudSignInOrUp('signin'));
+    document.getElementById('btn-cloud-signup').addEventListener('click', () => cloudSignInOrUp('signup'));
+    document.getElementById('btn-cloud-signout').addEventListener('click', cloudSignOut);
+    document.getElementById('btn-cloud-sync').addEventListener('click', async () => {
+      const pull = await cloudPullAll(false);
+      const ok = await cloudPushAll(true);
+      if (pull.ok && ok) toast('Synced with Firebase Cloud');
+      else toast('Sync error — check connection');
+    });
+    document.getElementById('btn-cloud-restore').addEventListener('click', async () => {
+      if (!confirm('Cloud data se local phone data replace karein?')) return;
+      const pull = await cloudPullAll(true);
+      if (pull.ok) toast(`Restored ${pull.cloudDays || 0} days from cloud!`);
+      else toast('Restore failed — check connection');
+    });
+    window.addEventListener('online', () => { if (cloudAuth) cloudPushAll(false); });
+    window.addEventListener('offline', () => { if (cloudAuth) { cloudStatus = 'offline'; renderCloudUI(); } });
+
     const init = getNativeInfo();
     window.__applyTheme(init.isDark, init.themeMode || state.themeMode || 'dark');
-    if (Object.keys(state.logs || {}).length && !Object.keys(state.proteinHistory || {}).length) { syncProteinHistory(); saveState(); }
+    if (Object.keys(state.logs || {}).length && !Object.keys(state.proteinHistory || {}).length) { syncProteinHistory(); saveState({ skipCloud: true }); }
     window.__onWidgetSync();
     renderToday(); renderPlan(); renderWeight(); renderProfile(); renderCoach();
+    if (cloudAuth && navigator.onLine) {
+      setTimeout(() => { cloudPushAll(false); }, 2500);
+    }
   </script>
 </body>
 </html>

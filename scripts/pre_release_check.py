@@ -218,14 +218,25 @@ def check_native_files():
 
 def check_secrets():
     pat = re.compile(r"AIza[0-9A-Za-z_\-]{30,}")
+    allowed_firebase_key = None
+    fb_cfg = ROOT / "firebase-applet-config.json"
+    if fb_cfg.exists():
+        try:
+            allowed_firebase_key = json.loads(fb_cfg.read_text(encoding="utf-8")).get("apiKey")
+        except Exception:
+            allowed_firebase_key = None
     hits = []
     for path in [INDEX, OTA_INDEX, BRIDGE_KT, MAIN_KT, BUNDLE_JSON, ROOT / "update.json"]:
-        if path.exists() and pat.search(path.read_text(encoding="utf-8", errors="ignore")):
-            hits.append(str(path.relative_to(ROOT)))
+        if path.exists():
+            txt = path.read_text(encoding="utf-8", errors="ignore")
+            for m in pat.findall(txt):
+                if allowed_firebase_key and m == allowed_firebase_key and path in (INDEX, OTA_INDEX):
+                    continue
+                hits.append(f"{path.relative_to(ROOT)} ({m[:8]}...)")
     if hits:
         fail(f"SECURITY Hardcoded Gemini API key pattern found in: {hits}")
     else:
-        ok("Security scan clean (no hardcoded API keys)")
+        ok("Security scan clean (no hardcoded Gemini API keys; public Firebase Web App key allowed in HTML)")
 
 
 def check_ota_sync(strict=False):

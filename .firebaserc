@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "pg-fitcoach-cloud-2612",
+    "production": "pg-fitcoach-cloud-2612"
+  }
+}
