@@ -971,6 +971,41 @@
     </div>
   </div>
 
+  <div id="edit-logged-sheet" class="backdrop hidden">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="row between">
+        <div><div id="el-title" class="bold" style="font-size:15px;">Edit Logged Food</div><div id="el-hint" class="xxs muted">Adjust pieces, grams, or calories</div></div>
+        <button type="button" data-close="edit-logged-sheet" class="btn btn-sm btn-ghost">Close</button>
+      </div>
+      <form id="el-form" class="col" style="gap:10px;">
+        <input id="el-uid" type="hidden" />
+        <input id="el-food-id" type="hidden" />
+        <div><label class="eyebrow">Food Name</label><input id="el-name" class="input" required /></div>
+        <div id="el-portion-wrap" class="col hidden" style="gap:8px;">
+          <div class="row">
+            <div class="grow"><label id="el-qty-lbl" class="eyebrow">Qty / Pieces</label><input id="el-qty" type="number" step="any" min="0.05" max="30" class="input num" /></div>
+            <div class="grow"><label class="eyebrow">Weight (grams)</label><input id="el-grams" type="number" step="1" min="1" max="2000" class="input num" /></div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn btn-sm grow" data-el-mult="0.5">½×</button>
+            <button type="button" class="btn btn-sm grow" data-el-mult="1">1×</button>
+            <button type="button" class="btn btn-sm grow" data-el-mult="1.5">1.5×</button>
+            <button type="button" class="btn btn-sm grow" data-el-mult="2">2×</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="grow"><label class="eyebrow">Calories (kcal)</label><input id="el-cal" type="number" min="0" step="1" class="input num" required /></div>
+          <div class="grow"><label class="eyebrow">Protein (g)</label><input id="el-pro" type="number" min="0" step="0.1" class="input num" required /></div>
+        </div>
+        <div class="row between" style="gap:8px;">
+          <button id="el-delete" type="button" class="btn btn-danger">Delete</button>
+          <button type="submit" class="btn btn-primary grow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast-bar hidden"><span id="toast-msg"></span><button id="toast-undo" type="button" class="toast-undo hidden">Undo</button></div>
 
   <script>
@@ -978,8 +1013,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.5', versionCode: 10, bundleVersion: 0, bundleName: '1.5.5', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.5', versionCode: 10, bundleVersion: 0, bundleName: '1.5.5', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.6', versionCode: 10, bundleVersion: 8, bundleName: '1.5.6', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.6', versionCode: 10, bundleVersion: 8, bundleName: '1.5.6', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -999,105 +1034,105 @@
     ];
 
     const FOOD_CATALOG = [
-      { id: 'egg_whole', name: 'Boiled Egg (Whole)', cat: 'kettle', unit: '1 pc', cal: 72, pro: 6.3, keys: ['whole egg','boiled egg','egg','anda','ande'] },
-      { id: 'egg_white', name: 'Boiled Egg White', cat: 'kettle', unit: '1 pc', cal: 17, pro: 3.6, keys: ['egg white','white egg','safed anda'] },
-      { id: 'soya', name: 'Mini Soya Chunks (50g dry)', cat: 'kettle', unit: '1 bowl', cal: 172, pro: 26, keys: ['soya chunk','soya'] },
-      { id: 'real_paneer', name: 'Real Paneer (100g)', cat: 'kettle', unit: '100g', cal: 265, pro: 18, keys: ['real paneer','paneer'] },
-      { id: 'dahi', name: 'Dahi / Curd (150g)', cat: 'kettle', unit: '1 bowl', cal: 90, pro: 5, keys: ['dahi','curd'] },
-      { id: 'chaas', name: 'Plain Chaas', cat: 'kettle', unit: '1 glass', cal: 45, pro: 3, keys: ['chaas','buttermilk','lassi'] },
-      { id: 'chicken_tikka', name: 'Tandoori Chicken (100g)', cat: 'kettle', unit: '100g', cal: 165, pro: 27, keys: ['tandoori chicken','grilled chicken','chicken tikka','chicken'] },
-      { id: 'whey', name: 'Whey Protein', cat: 'kettle', unit: '1 scoop', cal: 120, pro: 24, keys: ['whey','protein shake'] },
-      { id: 'oats', name: 'Oats (40g dry)', cat: 'kettle', unit: '1 bowl', cal: 150, pro: 5, keys: ['oats','oatmeal'] },
-      { id: 'sprouts', name: 'Moong Sprouts', cat: 'kettle', unit: '1 bowl', cal: 110, pro: 8, keys: ['sprouts','moong'] },
-      { id: 'chana_roasted', name: 'Roasted Chana (30g)', cat: 'kettle', unit: '1 handful', cal: 110, pro: 6, keys: ['roasted chana','bhuna chana'] },
-      { id: 'makhana', name: 'Makhana (20g)', cat: 'kettle', unit: '1 bowl', cal: 70, pro: 2, keys: ['makhana'] },
-      { id: 'salad', name: 'Salad Plate', cat: 'kettle', unit: '1 plate', cal: 40, pro: 1.5, keys: ['salad','kheera','cucumber'] },
-      { id: 'apple', name: 'Apple / Guava', cat: 'kettle', unit: '1 pc', cal: 75, pro: 1, keys: ['apple','seb','guava','amrood','fruit'] },
-      { id: 'banana', name: 'Banana', cat: 'kettle', unit: '1 pc', cal: 105, pro: 1.3, keys: ['banana','kela'] },
-      { id: 'black_coffee', name: 'Black Coffee / Green Tea', cat: 'kettle', unit: '1 cup', cal: 4, pro: 0, keys: ['black coffee','green tea'] },
-      { id: 'roti', name: 'PG Roti', cat: 'pg', unit: '1 pc', cal: 100, pro: 3, keys: ['roti','chapati','phulka'] },
-      { id: 'rice', name: 'Steamed Rice (1 katori)', cat: 'pg', unit: '1 bowl', cal: 180, pro: 3.5, keys: ['chawal','rice'] },
-      { id: 'paratha', name: 'Paratha / Aloo Paratha', cat: 'pg', unit: '1 pc', cal: 260, pro: 5, keys: ['aloo paratha','paratha','parantha'] },
-      { id: 'puri', name: 'PG Puri', cat: 'pg', unit: '1 pc', cal: 120, pro: 2, keys: ['puri','poori'] },
-      { id: 'bhature', name: 'Bhature', cat: 'pg', unit: '1 pc', cal: 310, pro: 6, keys: ['bhature','bhatura'] },
-      { id: 'chole', name: 'Chole Sabji', cat: 'pg', unit: '1 bowl', cal: 210, pro: 8, keys: ['chole','chana sabji','chane'] },
-      { id: 'rajma', name: 'Rajma', cat: 'pg', unit: '1 bowl', cal: 190, pro: 9, keys: ['rajma'] },
-      { id: 'kadhi', name: 'Kadhi', cat: 'pg', unit: '1 bowl', cal: 170, pro: 5, keys: ['kadhi'] },
-      { id: 'aloo_sabji', name: 'Aloo / Bhujiya', cat: 'pg', unit: '1 bowl', cal: 170, pro: 2.5, keys: ['aloo ki sabji','aloo bhujiya','bhujiya','aloo gobhi','aloo'] },
-      { id: 'gobhi', name: 'Gobhi Sabji', cat: 'pg', unit: '1 bowl', cal: 130, pro: 3, keys: ['gobhi','gobi'] },
-      { id: 'analog_paneer', name: 'Analog Paneer (PG Sat)', cat: 'pg', unit: '1 serving', cal: 290, pro: 5, warn: 'Analog paneer = palm oil + starch, real protein nahi! Eggs/dahi add karo.', keys: ['analog paneer','fake paneer','nakli paneer'] },
-      { id: 'poha', name: 'Poha', cat: 'pg', unit: '1 bowl', cal: 230, pro: 4, keys: ['poha'] },
-      { id: 'sandwich', name: 'PG Sandwich (2 slices)', cat: 'pg', unit: '1 plate', cal: 240, pro: 6, keys: ['sandwich'] },
-      { id: 'fried_rice', name: 'Fried Rice', cat: 'pg', unit: '1 bowl', cal: 310, pro: 6, keys: ['fried rice'] },
-      { id: 'pg_chai', name: 'PG Chai (Sugar)', cat: 'pg', unit: '1 cup', cal: 100, pro: 2, keys: ['chai','tea'] },
-      { id: 'samosa', name: 'Samosa', cat: 'pg', unit: '1 pc', cal: 250, pro: 4, warn: 'High oil — dinner mein 1 roti kam aur 20m walk!', keys: ['samosa'] },
-      { id: 'biscuit', name: 'Biscuits (2 pcs)', cat: 'pg', unit: '2 pcs', cal: 95, pro: 1, keys: ['biscuit','biscuits'] },
-      { id: 'maggi', name: 'Maggi (1 pack)', cat: 'pg', unit: '1 bowl', cal: 310, pro: 7, warn: 'Maida heavy — eggs add karo aur dinner light rakho.', keys: ['maggi','noodles'] },
-      { id: 'momos', name: 'Momos (6 pcs)', cat: 'pg', unit: '1 plate', cal: 280, pro: 10, keys: ['momo','momos'] },
-      { id: 'cold_drink', name: 'Cold Drink (250ml)', cat: 'pg', unit: '1 glass', cal: 105, pro: 0, keys: ['coke','pepsi','cold drink'] },
-      { id: 'chicken_biryani', name: 'Chicken Biryani (2 pcs chicken)', cat: 'pg', unit: '1 plate', cal: 650, pro: 25, warn: 'Eat 60–70% rice + both chicken pcs + dahi. Dinner: skip rice, 1–2 roti + 3–4 egg whites + 25m walk!', keys: ['chicken biryani','biryani'] },
-      { id: 'naan_chole', name: 'Naan + Chole Plate (outside)', cat: 'pg', unit: '1 plate', cal: 620, pro: 16, warn: 'Maida heavy — ask for plain naan/roti (no butter). Dinner: 3–4 egg whites + salad + 25m walk!', keys: ['naan chole','naan sabji','naan aur chole','naan with chole'] },
-      { id: 'naan', name: 'Plain / Butter Naan', cat: 'pg', unit: '1 pc', cal: 290, pro: 8, warn: 'Skip butter & prefer tandoori roti when possible.', keys: ['butter naan','plain naan','naan'] },
-      { id: 'puri_sabji', name: 'Puri Sabji Plate (outside)', cat: 'pg', unit: '1 plate', cal: 600, pro: 9, warn: 'High oil + low protein — max 3 puri. Dinner: 1 roti max + 3–4 egg whites + dahi + 30m walk!', keys: ['puri sabji','poori sabji','puri aloo'] }
+      { id: 'egg_whole', name: 'Boiled Egg (Whole)', cat: 'kettle', unit: '1 pc', grams: 50, cal: 72, pro: 6.3, keys: ['whole egg','boiled egg','egg','anda','ande'] },
+      { id: 'egg_white', name: 'Boiled Egg White', cat: 'kettle', unit: '1 pc', grams: 33, cal: 17, pro: 3.6, keys: ['egg white','white egg','safed anda'] },
+      { id: 'soya', name: 'Mini Soya Chunks (dry)', cat: 'kettle', unit: '1 serving', grams: 50, cal: 172, pro: 26, keys: ['soya chunk','soya'] },
+      { id: 'real_paneer', name: 'Real Paneer', cat: 'kettle', unit: '1 serving', grams: 100, cal: 265, pro: 18, keys: ['real paneer','paneer'] },
+      { id: 'dahi', name: 'Dahi / Curd', cat: 'kettle', unit: '1 bowl', grams: 150, cal: 90, pro: 5, keys: ['dahi','curd'] },
+      { id: 'chaas', name: 'Plain Chaas', cat: 'kettle', unit: '1 glass', grams: 250, cal: 45, pro: 3, keys: ['chaas','buttermilk','lassi'] },
+      { id: 'chicken_tikka', name: 'Tandoori Chicken', cat: 'kettle', unit: '1 serving', grams: 100, cal: 165, pro: 27, keys: ['tandoori chicken','grilled chicken','chicken tikka','chicken'] },
+      { id: 'whey', name: 'Whey Protein', cat: 'kettle', unit: '1 scoop', grams: 30, cal: 120, pro: 24, keys: ['whey','protein shake'] },
+      { id: 'oats', name: 'Oats (dry)', cat: 'kettle', unit: '1 bowl', grams: 40, cal: 150, pro: 5, keys: ['oats','oatmeal'] },
+      { id: 'sprouts', name: 'Moong Sprouts', cat: 'kettle', unit: '1 bowl', grams: 100, cal: 110, pro: 8, keys: ['sprouts','moong'] },
+      { id: 'chana_roasted', name: 'Roasted Chana', cat: 'kettle', unit: '1 handful', grams: 30, cal: 110, pro: 6, keys: ['roasted chana','bhuna chana'] },
+      { id: 'makhana', name: 'Makhana', cat: 'kettle', unit: '1 bowl', grams: 20, cal: 70, pro: 2, keys: ['makhana'] },
+      { id: 'salad', name: 'Salad Plate', cat: 'kettle', unit: '1 plate', grams: 150, cal: 40, pro: 1.5, keys: ['salad','kheera','cucumber'] },
+      { id: 'apple', name: 'Apple / Guava', cat: 'kettle', unit: '1 pc', grams: 150, cal: 75, pro: 1, keys: ['apple','seb','guava','amrood','fruit'] },
+      { id: 'banana', name: 'Banana', cat: 'kettle', unit: '1 pc', grams: 118, cal: 105, pro: 1.3, keys: ['banana','kela'] },
+      { id: 'black_coffee', name: 'Black Coffee / Green Tea', cat: 'kettle', unit: '1 cup', grams: 200, cal: 4, pro: 0, keys: ['black coffee','green tea'] },
+      { id: 'roti', name: 'PG Roti', cat: 'pg', unit: '1 pc', grams: 35, cal: 100, pro: 3, keys: ['roti','chapati','phulka'] },
+      { id: 'rice', name: 'Steamed Rice', cat: 'pg', unit: '1 katori', grams: 150, cal: 180, pro: 3.5, keys: ['chawal','rice'] },
+      { id: 'paratha', name: 'Paratha / Aloo Paratha', cat: 'pg', unit: '1 pc', grams: 110, cal: 280, pro: 5.5, keys: ['aloo paratha','paratha','parantha'] },
+      { id: 'puri', name: 'PG Puri', cat: 'pg', unit: '1 pc', grams: 30, cal: 120, pro: 2, keys: ['puri','poori'] },
+      { id: 'bhature', name: 'Bhature', cat: 'pg', unit: '1 pc', grams: 90, cal: 310, pro: 6, keys: ['bhature','bhatura'] },
+      { id: 'chole', name: 'Chole Sabji', cat: 'pg', unit: '1 bowl', grams: 180, cal: 210, pro: 8, keys: ['chole','chana sabji','chane'] },
+      { id: 'rajma', name: 'Rajma', cat: 'pg', unit: '1 bowl', grams: 180, cal: 190, pro: 9, keys: ['rajma'] },
+      { id: 'kadhi', name: 'Kadhi', cat: 'pg', unit: '1 bowl', grams: 180, cal: 170, pro: 5, keys: ['kadhi'] },
+      { id: 'aloo_sabji', name: 'Aloo / Bhujiya', cat: 'pg', unit: '1 bowl', grams: 150, cal: 170, pro: 2.5, keys: ['aloo ki sabji','aloo bhujiya','bhujiya','aloo gobhi','aloo'] },
+      { id: 'gobhi', name: 'Gobhi Sabji', cat: 'pg', unit: '1 bowl', grams: 150, cal: 130, pro: 3, keys: ['gobhi','gobi'] },
+      { id: 'analog_paneer', name: 'Analog Paneer (PG Sat)', cat: 'pg', unit: '1 serving', grams: 100, cal: 290, pro: 5, warn: 'Analog paneer = palm oil + starch, real protein nahi! Eggs/dahi add karo.', keys: ['analog paneer','fake paneer','nakli paneer'] },
+      { id: 'poha', name: 'Poha', cat: 'pg', unit: '1 bowl', grams: 180, cal: 230, pro: 4, keys: ['poha'] },
+      { id: 'sandwich', name: 'PG Sandwich (2 slices)', cat: 'pg', unit: '1 plate', grams: 120, cal: 240, pro: 6, keys: ['sandwich'] },
+      { id: 'fried_rice', name: 'Fried Rice', cat: 'pg', unit: '1 bowl', grams: 200, cal: 310, pro: 6, keys: ['fried rice'] },
+      { id: 'pg_chai', name: 'PG Chai (Sugar)', cat: 'pg', unit: '1 cup', grams: 150, cal: 100, pro: 2, keys: ['chai','tea'] },
+      { id: 'samosa', name: 'Samosa', cat: 'pg', unit: '1 pc', grams: 90, cal: 250, pro: 4, warn: 'High oil — dinner mein 1 roti kam aur 20m walk!', keys: ['samosa'] },
+      { id: 'biscuit', name: 'Biscuits (2 pcs)', cat: 'pg', unit: '2 pcs', grams: 20, cal: 95, pro: 1, keys: ['biscuit','biscuits'] },
+      { id: 'maggi', name: 'Maggi (1 pack)', cat: 'pg', unit: '1 bowl', grams: 70, cal: 310, pro: 7, warn: 'Maida heavy — eggs add karo aur dinner light rakho.', keys: ['maggi','noodles'] },
+      { id: 'momos', name: 'Momos (6 pcs)', cat: 'pg', unit: '1 plate', grams: 180, cal: 280, pro: 10, keys: ['momo','momos'] },
+      { id: 'cold_drink', name: 'Cold Drink', cat: 'pg', unit: '1 glass', grams: 250, cal: 105, pro: 0, keys: ['coke','pepsi','cold drink'] },
+      { id: 'chicken_biryani', name: 'Chicken Biryani (2 pcs chicken)', cat: 'pg', unit: '1 plate', grams: 350, cal: 650, pro: 25, warn: 'Eat 60–70% rice + both chicken pcs + dahi. Dinner: skip rice, 1–2 roti + 3–4 egg whites + 25m walk!', keys: ['chicken biryani','biryani'] },
+      { id: 'naan_chole', name: 'Naan + Chole (1 large naan)', cat: 'pg', unit: '1 plate', grams: 300, cal: 620, pro: 16, warn: '2 butter naan = ~820 kcal! Prefer plain naan/roti. Dinner: 3–4 egg whites + salad + 25m walk!', keys: ['naan chole','naan sabji','naan aur chole','naan with chole'] },
+      { id: 'naan', name: 'Plain / Butter Naan', cat: 'pg', unit: '1 pc', grams: 100, cal: 290, pro: 8, warn: 'Skip butter & prefer tandoori roti when possible.', keys: ['butter naan','plain naan','naan'] },
+      { id: 'puri_sabji', name: 'Puri Sabji Plate (3–4 puri)', cat: 'pg', unit: '1 plate', grams: 280, cal: 600, pro: 9, warn: 'High oil + low protein — max 3 puri. Dinner: 1 roti max + 3–4 egg whites + dahi + 30m walk!', keys: ['puri sabji','poori sabji','puri aloo'] }
     ];
 
     const LUNCH_SWAPS = [
-      { id: 'soya', label: 'Soya + Dahi + Eggs (Best)', pg: 'Kettle Bowl', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
-      { id: 'paneer', label: 'Real Paneer + Sprouts', pg: 'No-Cook', hack: '100g real paneer + sprouts + 100g dahi + salad', cal: 495, pro: 32 },
-      { id: 'chicken', label: 'Tandoori Chicken (Clean)', pg: 'Clean Order', hack: '130–150g plain tandoori chicken tikka + salad', cal: 340, pro: 38 },
-      { id: 'eggs', label: 'Egg Chaat + Oats', pg: 'Kettle Quick', hack: '4 boiled eggs (2W+2Ew) + salad + 35g hot-water oats', cal: 400, pro: 30 },
-      { id: 'biryani', label: 'Chicken Biryani (2 pcs)', pg: 'Outside Order', hack: 'Eat ~65% rice + both chicken pcs + plain dahi (skip oily salan). Tonight: skip rice, 1–2 roti + 3 egg whites + 25m walk.', cal: 650, pro: 25 },
-      { id: 'naan_chole', label: 'Naan + Chole (Outside)', pg: 'Outside Meal', hack: 'Ask for plain naan / tandoori roti (no butter) + drained chole. Tonight: 3–4 egg whites + salad + 25m walk.', cal: 620, pro: 16 },
-      { id: 'puri_sabji', label: 'Puri Sabji (Outside)', pg: 'Outside Meal', hack: 'Max 3 puri + light sabji (leave oil). Tonight: 1 roti max + 3–4 egg whites + dahi + 30m walk.', cal: 600, pro: 9 }
+      { id: 'soya', label: 'Soya + Dahi + Eggs (Best)', pg: 'Kettle Bowl', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 446, pro: 45 },
+      { id: 'paneer', label: 'Real Paneer + Sprouts', pg: 'No-Cook', hack: '100g real paneer + 100g sprouts + 100g dahi + salad', cal: 475, pro: 31 },
+      { id: 'chicken', label: 'Tandoori Chicken (Clean)', pg: 'Clean Order', hack: '140g plain tandoori chicken tikka + salad (150g)', cal: 271, pro: 39 },
+      { id: 'eggs', label: 'Egg Chaat + Oats', pg: 'Kettle Quick', hack: '4 boiled eggs (2 whole + 2 white) + salad + 40g oats', cal: 368, pro: 26 },
+      { id: 'biryani', label: 'Chicken Biryani (2 pcs)', pg: 'Outside Order', hack: 'Eat ~65% rice (~350g plate) + both chicken pcs + plain dahi. Tonight: skip rice, 1–2 roti + 3 egg whites + 25m walk.', cal: 650, pro: 25 },
+      { id: 'naan_chole', label: 'Naan + Chole (1 large naan)', pg: 'Outside Meal', hack: '2 butter naan = ~820 kcal! Prefer 1 plain naan / tandoori roti + drained chole. Tonight: 3–4 egg whites + salad + 25m walk.', cal: 620, pro: 16 },
+      { id: 'puri_sabji', label: 'Puri Sabji (3–4 puri)', pg: 'Outside Meal', hack: 'Max 3 puri + light sabji (leave oil). Tonight: 1 roti max + 3–4 egg whites + dahi + 30m walk.', cal: 600, pro: 9 }
     ];
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-26.1',
+        configVersion: '2026-12-26.2',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 110, waterL: 3.0, walkMin: 30 },
         weekPlan: {
-          mon: { alert: 'Skip sugar chai today — stick to black coffee or green tea.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Sandwich + 3 eggs', hack: '2 slice PG sandwich (less mayo) + 3 boiled eggs (2 whole, 1 white)', cal: 430, pro: 22 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks (kettle soak) + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 apple or guava', cal: 180, pro: 7 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: 'Kadhi + rice + 2 whites', hack: '1 bowl kadhi + 1 small katori rice + salad + 2 boiled egg whites', cal: 490, pro: 19 }
+          mon: { alert: 'Catalog-matched total (~1,456 kcal + ~200 kcal PG oil buffer). Add 1 scoop whey or 3 egg whites for ~110g P.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Sandwich + 3 eggs', hack: '2 slice PG sandwich (120g, less mayo) + 3 boiled eggs (2 whole, 1 white)', cal: 401, pro: 22 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 446, pro: 45 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 apple or guava (~150g)', cal: 185, pro: 7 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: 'Kadhi + rice + 2 whites', hack: '1 bowl kadhi (180g) + 1 katori rice (150g) + salad + 2 egg whites', cal: 424, pro: 17 }
           }},
-          tue: { alert: 'Limit PG paratha to 1 piece.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Paratha + 3 eggs', hack: '1 paratha + light aloo sabji + 3 boiled eggs (2 whole, 1 white)', cal: 490, pro: 21 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Paneer + sprouts', hack: '100g real packed paneer + sprouts + 100g dahi + salad', cal: 495, pro: 32 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee / green tea + 20g makhana + 1 fruit', cal: 165, pro: 5 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti + less aloo + 100g dahi + salad + 2 egg whites', cal: 480, pro: 21 }
+          tue: { alert: '1 oily PG paratha (~110g) max. Protein is low today (~76g) — add whey or 4 egg whites.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Paratha + 3 eggs', hack: '1 paratha (110g) + light aloo sabji (~60g) + 3 eggs (2 whole, 1 white)', cal: 510, pro: 22 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Paneer + sprouts', hack: '100g real paneer + 100g sprouts + 100g dahi + salad (150g)', cal: 475, pro: 31 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee / green tea + 20g makhana + 1 fruit (~150g)', cal: 145, pro: 3 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti (70g atta) + less aloo (~100g) + 100g dahi + salad + 2 egg whites', cal: 447, pro: 20 }
           }},
-          wed: { alert: 'Puri is oil-heavy — max 2 pieces and walk 20 min after dinner.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: '2 Puri + 2 eggs', hack: 'Max 2 puri + light aloo + 2 boiled eggs', cal: 470, pro: 17 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: 'Rajma + 2 roti', hack: '1.5 bowl rajma (more beans) + 2 roti OR rice + salad + 2 egg whites', cal: 510, pro: 27 }
+          wed: { alert: 'Puri is oil-heavy — max 2 pcs (60g) and walk 20 min after dinner.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: '2 Puri + 2 eggs', hack: 'Max 2 puri (60g) + light aloo (~75g) + 2 boiled eggs', cal: 469, pro: 17 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 446, pro: 45 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit (~150g)', cal: 185, pro: 7 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: 'Rajma + 2 roti', hack: '1.5 bowl rajma (270g, more beans) + 2 roti + salad + 2 egg whites', cal: 559, pro: 28 }
           }},
-          thu: { alert: 'Keep lunch high-protein with tandoori chicken or soya.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Paratha / chane + eggs', hack: '1 paratha (or 2 roti + chane) + 3 boiled eggs', cal: 485, pro: 22 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Tandoori chicken', hack: '130–150g plain tandoori chicken tikka + salad', cal: 340, pro: 38 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit', cal: 180, pro: 7 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti + less aloo + 100g dahi + salad + 2 egg whites', cal: 480, pro: 21 }
+          thu: { alert: 'Keep lunch high-protein with tandoori chicken (140g) or 50g soya.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Paratha / chane + eggs', hack: '1 paratha (110g) + small chole (~50g) + 3 eggs (2 whole, 1 white)', cal: 504, pro: 24 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Tandoori chicken', hack: '140g plain tandoori chicken tikka + salad (150g)', cal: 271, pro: 39 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit (~150g)', cal: 185, pro: 7 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti + less aloo (~100g) + 100g dahi + salad + 2 egg whites', cal: 447, pro: 20 }
           }},
-          fri: { alert: '1 aloo paratha max — skip extra butter or ghee.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Aloo paratha + 3 eggs', hack: '1 aloo paratha (or 2 roti + bhujiya) + dahi + 3 boiled eggs', cal: 515, pro: 24 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 410, pro: 41 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee + 20g makhana + 1 fruit', cal: 165, pro: 5 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + gobhi + whites', hack: '2 thin roti + more gobhi + 100g dahi + salad + 2 egg whites', cal: 470, pro: 21 }
+          fri: { alert: '1 aloo paratha (~110g) max — skip extra butter or ghee.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Aloo paratha + 3 eggs', hack: '1 aloo paratha (110g) + 150g dahi + 3 eggs (2 whole, 1 white)', cal: 531, pro: 27 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 446, pro: 45 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee + 20g makhana + 1 fruit (~150g)', cal: 145, pro: 3 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + gobhi + whites', hack: '2 thin roti + gobhi (150g) + 100g dahi + salad + 2 egg whites', cal: 464, pro: 21 }
           }},
           sat: { alert: 'Fried rice is oil-heavy (no refill) & analog paneer is palm oil + starch (not protein). Add eggs, chicken or dahi.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Poha + 3 eggs', hack: '1 medium bowl poha + 3 boiled eggs', cal: 430, pro: 22 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Fried rice + chicken', hack: '1 bowl fried rice + dahi + 100g tandoori chicken or 2 eggs', cal: 530, pro: 31 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Light fruit + tea', hack: 'Green tea / black coffee + 1 guava or apple', cal: 75, pro: 1 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + 3 eggs + dahi', hack: 'Skip/limit analog paneer. 2 roti + 3 boiled eggs + dahi + salad', cal: 480, pro: 29 }
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Poha + 3 eggs', hack: '1 bowl poha (~180g) + 3 boiled eggs (2 whole, 1 white)', cal: 391, pro: 20 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Fried rice + chicken', hack: '1 bowl fried rice (200g) + 150g dahi + 100g tandoori chicken', cal: 565, pro: 38 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Light fruit + tea', hack: 'Green tea / black coffee + 1 guava or apple (~150g)', cal: 75, pro: 1 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + 3 eggs + dahi', hack: 'Skip/limit analog paneer. 2 roti + 3 whole eggs + 100g dahi + salad', cal: 516, pro: 30 }
           }},
-          sun: { alert: '1 bhature max (heavy oil) — balance with drained chole, chaas & salad.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Bhature + chole', hack: '1 bhature + drained chole + 1 glass plain chaas', cal: 520, pro: 15 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Chole chawal + salad', hack: '1 bowl chole + 1 small katori rice + full salad', cal: 440, pro: 16 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + tea', hack: 'Black coffee + 30g roasted chana', cal: 115, pro: 6 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo gobhi', hack: '2 roti (skip rice) + more gobhi + salad + dahi + 2 egg whites', cal: 470, pro: 21 }
+          sun: { alert: '1 bhature max (90g). Low protein day (~57g) — add 1 scoop whey or 4 egg whites / 50g soya.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Bhature + chole', hack: '1 bhature (90g) + 1 bowl drained chole (180g) + 1 glass chaas (250ml)', cal: 565, pro: 17 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Chole chawal + salad', hack: '1 bowl chole (180g) + 1 katori rice (150g) + salad (150g)', cal: 430, pro: 13 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + tea', hack: 'Black coffee + 30g roasted chana', cal: 110, pro: 6 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo gobhi', hack: '2 roti (skip rice) + gobhi (150g) + salad + 100g dahi + 2 egg whites', cal: 464, pro: 21 }
           }}
         },
         grocery: [
@@ -1157,14 +1192,17 @@
               if (!p.config.weekPlan) {
                 p.config.weekPlan = fresh.weekPlan;
               } else {
-                ['sat', 'sun'].forEach(dk => {
-                  if (p.config.weekPlan[dk] && p.config.weekPlan[dk].meals) {
-                    p.config.weekPlan[dk].alert = fresh.weekPlan[dk].alert;
-                    p.config.weekPlan[dk].meals.breakfast = fresh.weekPlan[dk].meals.breakfast;
-                    p.config.weekPlan[dk].meals.lunch = fresh.weekPlan[dk].meals.lunch;
-                  } else {
-                    p.config.weekPlan[dk] = fresh.weekPlan[dk];
-                  }
+                const knownSwapped = new Set(['1 Bhature + chole','Chole chawal + salad','Poha + 3 eggs','Fried rice + chicken']);
+                DAYS.forEach(d => {
+                  const dk = d.key;
+                  if (!p.config.weekPlan[dk] || !p.config.weekPlan[dk].meals) { p.config.weekPlan[dk] = fresh.weekPlan[dk]; return; }
+                  p.config.weekPlan[dk].alert = fresh.weekPlan[dk].alert;
+                  ['breakfast','lunch','snack','dinner'].forEach(sl => {
+                    const cur = p.config.weekPlan[dk].meals[sl];
+                    const nxt = fresh.weekPlan[dk].meals[sl];
+                    const isWeekendSwap = (dk === 'sat' || dk === 'sun') && (sl === 'breakfast' || sl === 'lunch') && cur && knownSwapped.has(cur.pg);
+                    if (!cur || cur.pg === nxt.pg || isWeekendSwap) p.config.weekPlan[dk].meals[sl] = nxt;
+                  });
                 });
               }
               p.config.configVersion = fresh.configVersion;
@@ -1369,14 +1407,19 @@
     };
     window.__onVoiceState = function(st, msg) {
       const bar = document.getElementById('voice-bar'), txt = document.getElementById('voice-text'), mic = document.getElementById('btn-mic');
-      if (st === 'listening' || st === 'processing') { voiceActive = true; bar.classList.remove('hidden'); mic.classList.add('rec'); txt.textContent = msg || 'Listening...'; }
-      else { voiceActive = false; bar.classList.add('hidden'); mic.classList.remove('rec'); if (st === 'error' && msg) toast(msg); }
+      if (st === 'listening' || st === 'processing') {
+        if (st === 'listening' && stopVoice._t) { clearTimeout(stopVoice._t); stopVoice._t = null; }
+        voiceActive = true; bar.classList.remove('hidden'); mic.classList.add('rec'); txt.textContent = msg || 'Listening...';
+      } else {
+        if (stopVoice._t) { clearTimeout(stopVoice._t); stopVoice._t = null; }
+        voiceActive = false; bar.classList.add('hidden'); mic.classList.remove('rec'); if (st === 'error' && msg) toast(msg);
+      }
     };
     window.__onVoicePartial = function(t) { document.getElementById('voice-text').textContent = `"${t}"`; };
     window.__onVoiceResult = function(t) { if (t && t.trim()) { switchTab('coach'); sendCoachMessage(t.trim(), { viaVoice: true }); } };
     window.__onCoachAiResult = function(id, json) { const cb = pendingAiCalls[id]; if (cb) { delete pendingAiCalls[id]; try { cb(JSON.parse(json)); } catch (e) { cb({ ok:false, error:'Bad response' }); } } };
     window.__onAndroidBack = function() {
-      for (const id of ['photo-sheet','picker-sheet','setup-sheet','profile-edit-sheet','edit-sheet']) {
+      for (const id of ['photo-sheet','picker-sheet','setup-sheet','profile-edit-sheet','edit-sheet','edit-logged-sheet']) {
         const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
       }
       if (voiceActive) { stopVoice(); return true; }
@@ -1480,7 +1523,10 @@
       });
       (log.extras || []).forEach((ex, idx) => {
         if (!ex.uid) ex.uid = 'u_legacy_' + idx + '_' + (ex.name || '').slice(0, 8);
-        eatenEntries.push({ kind: 'extra', uid: ex.uid, idx, name: ex.name, meta: ex.source || 'Logged', cal: ex.cal, pro: ex.pro });
+        const subParts = [];
+        if (ex.grams) subParts.push(`~${Math.round(ex.grams)}g`);
+        subParts.push(ex.source || 'Logged');
+        eatenEntries.push({ kind: 'extra', uid: ex.uid, idx, name: ex.name, meta: subParts.join(' · '), cal: ex.cal, pro: ex.pro });
       });
 
       document.getElementById('eaten-sec-lbl').textContent = isViewingToday ? 'Aaj Kya Khaya' : `Logged on ${selectedDateISO.slice(5)}`;
@@ -1495,16 +1541,33 @@
       } else {
         eatenEl.innerHTML = eatenEntries.map(en => `
           <div class="g-row">
-            <div class="grow" style="min-width:0;">
+            <div class="grow" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="min-width:0; cursor:pointer;">
               <div class="row-title truncate">${esc(en.name)}</div>
-              <div class="row-sub">${esc(en.meta)}</div>
+              <div class="row-sub">${esc(en.meta)}${en.kind==='extra'?' · Tap to edit':''}</div>
             </div>
-            <div class="row-macros num">
-              <div class="row-cal">${en.cal}</div>
+            <div class="row-macros num" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="cursor:pointer;">
+              <div class="row-cal">${en.cal} kcal</div>
               <div class="row-pro">${en.pro}g P</div>
             </div>
             <button type="button" class="del-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:esc(en.uid)}" aria-label="Delete ${esc(en.name)}">${TRASH_SVG}</button>
           </div>`).join('');
+        eatenEl.querySelectorAll('[data-edit-kind]').forEach(el => el.addEventListener('click', () => {
+          if (el.dataset.editKind === 'extra') {
+            openEditLogged(el.dataset.editVal);
+          } else {
+            const sl = el.dataset.editVal;
+            if (sl === 'lunch' && !['sat','sun'].includes(activeDayKey) && log.lunchSwap) {
+              toast('Change swapped lunch in Planned Meals below');
+              return;
+            }
+            const m = state.config.weekPlan[activeDayKey].meals[sl];
+            document.getElementById('em-title').textContent = `Edit ${DAYS.find(x=>x.key===activeDayKey).full} ${sl}`;
+            document.getElementById('em-day').value = activeDayKey; document.getElementById('em-slot').value = sl;
+            document.getElementById('em-pg').value = m.pg; document.getElementById('em-hack').value = m.hack;
+            document.getElementById('em-cal').value = m.cal; document.getElementById('em-pro').value = m.pro;
+            openSheet('edit-sheet');
+          }
+        }));
         eatenEl.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => {
           if (b.dataset.ekind === 'meal') {
             const sl = b.dataset.eval;
@@ -1543,7 +1606,7 @@
                 <div class="row-sub">${esc(m.title)}${m.time?' · '+m.time:''}</div>
               </div>
               <div class="row-macros num" data-exp="${sl}" style="cursor:pointer;">
-                <div class="row-cal">${m.cal}</div>
+                <div class="row-cal">${m.cal} kcal</div>
                 <div class="row-pro">${m.pro}g P</div>
               </div>
             </div>
@@ -1607,7 +1670,7 @@
                     <div class="row-title truncate">${esc(m.pg)}</div>
                     <div class="row-sub truncate">${esc(m.title)} · ${esc(m.hack)}</div>
                   </div>
-                  <div class="row-macros num"><div class="row-cal">${m.cal}</div><div class="row-pro">${m.pro}g</div></div>
+                  <div class="row-macros num"><div class="row-cal">${m.cal} kcal</div><div class="row-pro">${m.pro}g P</div></div>
                 </button>`;
               }).join('')}
             </div>
@@ -1772,10 +1835,11 @@
           if (!qty || qty<=0 || qty>15) qty = 1;
           working = working.replace(m[0],' ');
           const cal = Math.round(item.cal*qty), pro = Math.round(item.pro*qty*10)/10;
+          const grams = item.grams ? Math.round(item.grams * qty) : undefined;
           const uid = 'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-          log.extras.push({ uid, name: qty===1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: 'Coach' });
+          log.extras.push({ uid, foodId: item.id, qty, grams, unit: item.unit, name: qty===1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: 'Coach' });
           undoMeta.extraIds.push(uid);
-          logged.push({ label: `${qty}x ${item.name} (${cal} kcal, ${pro}g P)` });
+          logged.push({ label: `${qty}x ${item.name}${grams?' (~'+grams+'g)':''} (${cal} kcal, ${pro}g P)` });
           if (item.warn) warnings.push(item.warn);
         }
       });
@@ -1811,12 +1875,15 @@
     function logCatalogItems(sel, sourceLabel) {
       const log = getLog(todayISO()), logged = [], warnings = [], undoMeta = { extraIds:[], waterAdded:0, walkAdded:0 }, parts = [];
       sel.forEach(({item, qty}) => {
-        const cal = Math.round(item.cal*qty), pro = Math.round(item.pro*qty*10)/10;
+        const cleanQty = Math.round(qty * 100) / 100;
+        const cal = Math.round(item.cal * cleanQty), pro = Math.round(item.pro * cleanQty * 10) / 10;
+        const grams = item.grams ? Math.round(item.grams * cleanQty) : undefined;
         const uid = 'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-        log.extras.push({ uid, name: qty===1 ? item.name : `${qty}x ${item.name}`, cal, pro, source: sourceLabel });
+        const labelQty = cleanQty === 1 ? item.name : `${cleanQty}x ${item.name}`;
+        log.extras.push({ uid, foodId: item.id, qty: cleanQty, grams, unit: item.unit, name: labelQty, cal, pro, source: sourceLabel });
         undoMeta.extraIds.push(uid);
-        logged.push({ label: `${qty}x ${item.name} (${cal} kcal, ${pro}g P)` });
-        parts.push(`${qty}x ${item.name}`);
+        logged.push({ label: `${labelQty}${grams?' (~'+grams+'g)':''} (${cal} kcal, ${pro}g P)` });
+        parts.push(`${labelQty}${grams?' (~'+grams+'g)':''}`);
         if (item.warn) warnings.push(item.warn);
       });
       saveState(); renderToday();
@@ -1832,10 +1899,11 @@
       const p = state.config.profile, t = state.config.targets, log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log);
       return `You are PG FitCoach, a calm, concise Indian nutrition coach replying in Hinglish.
 Profile: ${p.age}${p.gender}, ${p.height}, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg. Sedentary, Indian PG, NO gas, ONLY electric kettle, non-veg.
-Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (~620 kcal/16g P). Adjust rest of day practically without guilt (lighter snack, egg whites + salad + 1–2 roti dinner, 25–30 min walk).
+Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (1 large naan ~620 kcal/16g P; 2 butter naan ~820 kcal). Adjust rest of day practically without guilt (lighter snack, egg whites + salad + 1–2 roti dinner, 25–30 min walk).
 Today (${weekdayKey().toUpperCase()}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk.
 Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
-Keep replies concise, structured with short bullets and **bold** numbers (max 5-7 lines). For meal photos, estimate items + kcal/protein + one clear next step.`;
+Keep replies concise, structured with short bullets and **bold** numbers (max 6-7 lines).
+For meal photos: list each visible item with **est. weight in grams or pieces** (using plate/bowl size as reference), **kcal**, **protein / carbs / fat (g)**, mention hidden PG oil/ghee uncertainty (~15–25%), and give 1 clear next step.`;
     }
 
     function formatAiError(raw) {
@@ -1910,6 +1978,12 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
     }
 
     function openMenuPicker() { pickerQty = {}; pickerCat = 'all'; document.getElementById('picker-search').value = ''; renderPicker(); openSheet('picker-sheet'); }
+    function updatePickerSummary() {
+      let c = 0, k = 0, p = 0;
+      Object.entries(pickerQty).forEach(([id, qv]) => { const f = FOOD_CATALOG.find(x => x.id === id); if (f && qv > 0) { c += 1; k += f.cal * qv; p += f.pro * qv; } });
+      document.getElementById('picker-total').textContent = `${c} item${c === 1 ? '' : 's'} selected`;
+      document.getElementById('picker-macros').textContent = `${Math.round(k)} kcal · ${Math.round(p * 10) / 10}g P`;
+    }
     function renderPicker() {
       const q = document.getElementById('picker-search').value.trim().toLowerCase();
       document.querySelectorAll('#picker-cats [data-pcat]').forEach(b => b.classList.toggle('active', b.dataset.pcat === pickerCat));
@@ -1917,22 +1991,138 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
       const list = document.getElementById('picker-list');
       list.innerHTML = items.map(f => {
         const qv = pickerQty[f.id] || 0;
-        return `<div class="picker-item">
-          <div class="grow" style="min-width:0;"><div class="row-title truncate">${esc(f.name)}</div><div class="row-sub num">${f.cal} kcal · ${f.pro}g P · ${f.unit}</div></div>
-          <div class="row" style="gap:6px; flex-shrink:0;">
-            ${qv>0?`<button type="button" class="qty-btn" data-qm="${f.id}">−</button><span class="num bold xs" style="min-width:14px; text-align:center;">${qv}</span>`:''}
-            <button type="button" class="qty-btn plus" data-qp="${f.id}">+</button>
+        const unitLabel = f.grams ? `${f.unit} (~${f.grams}g)` : f.unit;
+        const curG = qv > 0 && f.grams ? Math.round(f.grams * qv) : (f.grams || 0);
+        const curCal = qv > 0 ? Math.round(f.cal * qv) : f.cal;
+        const curPro = qv > 0 ? Math.round(f.pro * qv * 10) / 10 : f.pro;
+        return `<div class="picker-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+          <div class="row between" style="gap:8px;">
+            <div class="grow" style="min-width:0;">
+              <div class="row-title truncate">${esc(f.name)}</div>
+              <div class="row-sub num">${curCal} kcal · ${curPro}g P · ${esc(unitLabel)}</div>
+            </div>
+            <div class="row" style="gap:6px; flex-shrink:0;">
+              ${qv>0?`<button type="button" class="qty-btn" data-qm="${f.id}">−</button><span class="num bold xs" style="min-width:22px; text-align:center;">${Math.round(qv*100)/100}</span>`:''}
+              <button type="button" class="qty-btn plus" data-qp="${f.id}">+</button>
+            </div>
           </div>
+          ${qv>0 && f.grams ? `
+            <div class="row between" style="gap:6px; padding-top:2px;">
+              <span class="xxs muted">Exact weight (g):</span>
+              <div class="row" style="gap:4px;">
+                <input type="number" class="input num" data-qg="${f.id}" value="${curG}" min="1" max="2000" step="1" style="width:74px; padding:4px 8px; font-size:12px; text-align:right;" />
+                <span class="xxs muted">g</span>
+              </div>
+            </div>` : ''}
         </div>`;
       }).join('');
-      list.querySelectorAll('[data-qp]').forEach(b => b.addEventListener('click', () => { pickerQty[b.dataset.qp] = (pickerQty[b.dataset.qp]||0)+1; renderPicker(); }));
-      list.querySelectorAll('[data-qm]').forEach(b => b.addEventListener('click', () => { const v=(pickerQty[b.dataset.qm]||0)-1; if(v<=0) delete pickerQty[b.dataset.qm]; else pickerQty[b.dataset.qm]=v; renderPicker(); }));
-      let c=0, k=0, p=0; Object.entries(pickerQty).forEach(([id,qv])=>{ const f=FOOD_CATALOG.find(x=>x.id===id); if(f){c+=qv; k+=f.cal*qv; p+=f.pro*qv;} });
-      document.getElementById('picker-total').textContent = `${c} selected`;
-      document.getElementById('picker-macros').textContent = `${Math.round(k)} kcal · ${Math.round(p*10)/10}g P`;
+      list.querySelectorAll('[data-qp]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.qp;
+        const step = (FOOD_CATALOG.find(x => x.id === id)?.unit || '').includes('pc') ? 1 : 0.5;
+        pickerQty[id] = Math.round(((pickerQty[id] || 0) + (pickerQty[id] ? step : 1)) * 100) / 100;
+        renderPicker();
+      }));
+      list.querySelectorAll('[data-qm]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.qm;
+        const step = (FOOD_CATALOG.find(x => x.id === id)?.unit || '').includes('pc') ? 1 : 0.5;
+        const v = Math.round(((pickerQty[id] || 0) - step) * 100) / 100;
+        if (v <= 0) delete pickerQty[id]; else pickerQty[id] = v;
+        renderPicker();
+      }));
+      list.querySelectorAll('[data-qg]').forEach(inp => inp.addEventListener('change', () => {
+        const id = inp.dataset.qg;
+        const f = FOOD_CATALOG.find(x => x.id === id);
+        const raw = Number(inp.value);
+        if (f && f.grams && Number.isFinite(raw) && raw > 0) {
+          const g = Math.min(2000, Math.max(1, Math.round(raw)));
+          pickerQty[id] = Math.max(0.05, Math.round((g / f.grams) * 100) / 100);
+          renderPicker();
+        } else if (f && f.grams) {
+          inp.value = Math.round(f.grams * (pickerQty[id] || 1));
+        }
+      }));
+      updatePickerSummary();
     }
 
+    function openEditLogged(uid) {
+      const log = getLog(selectedDateISO);
+      const item = (log.extras || []).find(e => e.uid === uid);
+      if (!item) return;
+      const base = item.foodId ? FOOD_CATALOG.find(f => f.id === item.foodId) : null;
+      document.getElementById('el-uid').value = uid;
+      document.getElementById('el-food-id').value = base ? base.id : '';
+      document.getElementById('el-name').value = item.name || '';
+      document.getElementById('el-cal').value = item.cal;
+      document.getElementById('el-pro').value = item.pro;
+      const pWrap = document.getElementById('el-portion-wrap');
+      if (base) {
+        pWrap.classList.remove('hidden');
+        document.getElementById('el-title').textContent = `Edit ${base.name.split('(')[0].trim()}`;
+        document.getElementById('el-hint').textContent = `${base.cal} kcal · ${base.pro}g P per ${base.unit}${base.grams ? ' (~' + base.grams + 'g)' : ''}`;
+        document.getElementById('el-qty-lbl').textContent = `Qty (${base.unit})`;
+        const curQty = item.qty || (base.cal ? Math.max(0.25, Math.round((item.cal / base.cal) * 100) / 100) : 1);
+        document.getElementById('el-qty').value = curQty;
+        document.getElementById('el-grams').value = item.grams || (base.grams ? Math.round(base.grams * curQty) : '');
+      } else {
+        pWrap.classList.add('hidden');
+        document.getElementById('el-title').textContent = 'Edit Logged Food';
+        document.getElementById('el-hint').textContent = 'Adjust calories & protein directly';
+      }
+      openSheet('edit-logged-sheet');
+    }
+    (function wireEditLoggedSheet() {
+      const qtyEl = document.getElementById('el-qty');
+      const gEl = document.getElementById('el-grams');
+      const calEl = document.getElementById('el-cal');
+      const proEl = document.getElementById('el-pro');
+      const nameEl = document.getElementById('el-name');
+      const applyMult = (qVal) => {
+        const base = FOOD_CATALOG.find(f => f.id === document.getElementById('el-food-id').value);
+        if (!base || !(qVal > 0)) return;
+        const cq = Math.round(qVal * 100) / 100;
+        qtyEl.value = cq;
+        if (base.grams) gEl.value = Math.round(base.grams * cq);
+        calEl.value = Math.round(base.cal * cq);
+        proEl.value = Math.round(base.pro * cq * 10) / 10;
+        nameEl.value = cq === 1 ? base.name : `${cq}x ${base.name}`;
+      };
+      if (qtyEl) qtyEl.addEventListener('input', () => applyMult(Number(qtyEl.value)));
+      if (gEl) gEl.addEventListener('input', () => {
+        const base = FOOD_CATALOG.find(f => f.id === document.getElementById('el-food-id').value);
+        const g = Number(gEl.value);
+        if (base && base.grams && g > 0) applyMult(g / base.grams);
+      });
+      document.querySelectorAll('[data-el-mult]').forEach(b => b.addEventListener('click', () => applyMult(Number(b.dataset.elMult))));
+      const elForm = document.getElementById('el-form');
+      if (elForm) elForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const uid = document.getElementById('el-uid').value;
+        const log = getLog(selectedDateISO);
+        const item = (log.extras || []).find(x => x.uid === uid);
+        if (!item) return;
+        item.name = nameEl.value.trim() || item.name;
+        item.cal = Math.max(0, Math.round(Number(calEl.value) || 0));
+        item.pro = Math.max(0, Math.round((Number(proEl.value) || 0) * 10) / 10);
+        if (document.getElementById('el-food-id').value) {
+          item.qty = Math.round((Number(qtyEl.value) || 1) * 100) / 100;
+          item.grams = Math.round(Number(gEl.value) || 0) || undefined;
+        }
+        saveState(); renderToday(); closeSheet('edit-logged-sheet'); toast('Updated');
+      });
+      const elDel = document.getElementById('el-delete');
+      if (elDel) elDel.addEventListener('click', () => {
+        const uid = document.getElementById('el-uid').value;
+        const log = getLog(selectedDateISO);
+        const pos = (log.extras || []).findIndex(x => x.uid === uid);
+        if (pos === -1) return;
+        const removed = log.extras.splice(pos, 1)[0];
+        saveState(); renderToday(); closeSheet('edit-logged-sheet');
+        toast(`Removed ${removed.name}`, () => { log.extras.splice(Math.min(pos, log.extras.length), 0, removed); saveState(); renderToday(); });
+      });
+    })();
+
     function startVoice() {
+      if (stopVoice._t) { clearTimeout(stopVoice._t); stopVoice._t = null; }
       const lang = state.coach.voiceLang || 'en-IN';
       document.getElementById('btn-voice-lang').textContent = lang.toUpperCase();
       if (hasNative()) window.AndroidBridge.startVoiceInput(lang); else toast('Voice works in Android app');

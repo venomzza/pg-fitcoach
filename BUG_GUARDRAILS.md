@@ -87,6 +87,20 @@
   - Keep `launchSystemVoiceDialog()` + `REQ_VOICE_RECOGNIZE` fallback, `lastPartialVoice` preservation, and `finishNativeVoiceInput()` (called by `WebAppBridge.stopVoiceInput()`).
   - Never call `cancel()`/`destroy()` directly in response to the user tapping Stop.
 
+### BUG-011 — Bare Calorie Numbers, Missing Grams/Editable Portions & Plan Math Mismatch (`v1.0.0–1.5.5` → fixed in `v1.5.6 / OTA #8`)
+- **Symptom:** Meal rows showed bare numbers (`430`, `230`) without `kcal`; users couldn't see/edit weight (`g`) or piece count (e.g., poha grams or roti pieces) when logging or after logging; `weekPlan` meal totals drifted from `FOOD_CATALOG` ingredient sums.
+- **Guardrail:**
+  - Always display explicit `kcal` and `g P` units in `Aaj Kya Khaya`, `Planned Meals`, and `Plan` tab rows (`${en.cal} kcal`, `${m.cal} kcal`).
+  - Keep `grams` field on every `FOOD_CATALOG` item, inline weight editor (`data-qg`) in Menu Picker, and `#edit-logged-sheet` (`openEditLogged`) for tap-to-edit on `Aaj Kya Khaya` items.
+  - Keep `configVersion` bumped (`2026-12-26.2`+) whenever `weekPlan` meal numbers change so existing users auto-migrate.
+  - Keep `stopVoice._t` cleared in `startVoice()` and `__onVoiceState` idle/error states.
+
+### BUG-012 — HTML5 `stepMismatch` Silently Blocked `Save Changes` in `#edit-logged-sheet` (caught pre-release by `qa_guardrail` in `v1.5.6`)
+- **Symptom:** `#el-qty` (`min="0.25" step="0.5"`), `#el-grams` (`min="5" step="5"`), and `#el-pro` (`step="0.5"`) silently failed form validation on real values like `1`, `1.5`, `33g`, `118g`, `6.3g`, preventing users from saving edited portions.
+- **Guardrail:**
+  - Always use `step="any"` on fractional qty inputs (`#el-qty`), `step="1" min="1"` on gram weight inputs (`#el-grams`, `data-qg`), and `step="0.1"` on decimal protein inputs (`#el-pro`).
+  - `pre_release_check.py` asserts these attributes stay intact.
+
 ---
 
 ## Domain & Security Rules

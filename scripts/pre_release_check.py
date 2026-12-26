@@ -106,6 +106,32 @@ def check_index_html():
     else:
         warn("BUG-006 Weekend menu strings changed — verify configVersion migration in loadState()")
 
+    # BUG-011: Explicit kcal labels, portion grams, and tap-to-edit logged sheet
+    if "${en.cal} kcal" in js and "${m.cal} kcal" in js:
+        ok("BUG-011 Explicit 'kcal' unit labels present across Today & Plan views")
+    else:
+        fail("BUG-011 Bare calorie numbers found (missing 'kcal' suffix)")
+
+    if "openEditLogged" in js and "edit-logged-sheet" in html_ids and "data-qg=" in js:
+        ok("BUG-011 Editable portion grams/pieces (Menu Picker + Aaj Kya Khaya) present")
+    else:
+        fail("BUG-011 Missing editable portion/grams UI (openEditLogged / edit-logged-sheet / data-qg)")
+
+    if "grams:" in html and "clearTimeout(stopVoice._t)" in js:
+        ok("BUG-011 Catalog gram weights & stopVoice._t cleanup present")
+    else:
+        fail("BUG-011 Missing FOOD_CATALOG grams or stopVoice._t cleanup")
+
+    # BUG-012: Prevent HTML5 stepMismatch blocking form submission on real portion values
+    if (
+        re.search(r'id="el-qty"[^>]*step="any"', html)
+        and re.search(r'id="el-grams"[^>]*step="1"', html)
+        and re.search(r'id="el-pro"[^>]*step="0\.1"', html)
+    ):
+        ok("BUG-012 #edit-logged-sheet numeric input steps valid (no stepMismatch)")
+    else:
+        fail("BUG-012 Invalid step attribute on #el-qty, #el-grams, or #el-pro")
+
     # JS syntax validation via node --check
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
         tf.write(js)

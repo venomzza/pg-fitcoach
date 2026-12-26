@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 7,
-  "bundleName": "1.5.5",
+  "bundleVersion": 8,
+  "bundleName": "1.5.6",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "60fb51e9dbaa58d79921f9ab5227262adf8597fc64b32589c7e1d448559ec615",
-  "releaseNotes": "Voice/Audio UX update (v1.5.5): Keeps voice bar in processing state on Stop so final transcript arrives cleanly. (Install APK v1.5.5 for Samsung/Android 14–15 system voice dialog fallback, manifest speech query, and non-destructive Stop fix!)"
+  "sha256": "ebf5e7a22d2f59e43a5817a9ae2f801bb17e9e3737856902f654566e12ae4c85",
+  "releaseNotes": "Portion Weights, Clear kcal & Math Audit (v1.5.6): Every food now shows approx grams (~g), editable grams/pieces in Menu Picker & tap-to-edit in Aaj Kya Khaya, explicit 'kcal' labels everywhere, catalog-matched meal totals across all 7 days (auto-migrated), upgraded Gemini photo weight/macro prompt, and stale voice timeout fix."
 }
