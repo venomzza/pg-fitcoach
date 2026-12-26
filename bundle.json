@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 14,
-  "bundleName": "1.6.3",
+  "bundleVersion": 15,
+  "bundleName": "1.6.4",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "eb5791ebc4570567c18243bd36e11893d79e8e31713d3b0ae3fdc7baee24fac9",
-  "releaseNotes": "v1.6.3 (OTA #14): Critical calorie-logging accuracy fix! Stops Coach regex from silently auto-logging/double-logging food (e.g. questions or fried rice -> steamed rice) when Gemini AI is active \u2014 food now logs only when you tap + Add to Log. Adds cooked-vs-raw macro sanity prompt rules, fixes photo Total kcal fallback regex, adds gram/question guards for offline mode, and hardens Firestore sync against empty days & JSON truncation."
+  "sha256": "fb0e5de49715772ef29757700c0793ea8de97e1dff4797ea83d82df6aea4dd96",
+  "releaseNotes": "v1.6.4 (OTA #15): Past-date logging support in Coach! Say \"kal ice cream khayi\" / \"yesterday\" / any date and Coach now targets the exact date instead of forcing today. Adds Today/Yesterday + date picker right inside the + Add to Log card, updates receipt labels with the logged date, and separates food vs habit Undo dates."
 }

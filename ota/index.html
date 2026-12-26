@@ -1508,8 +1508,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.3', versionCode: 10, bundleVersion: 14, bundleName: '1.6.3', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.3', versionCode: 10, bundleVersion: 14, bundleName: '1.6.3', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.4', versionCode: 10, bundleVersion: 15, bundleName: '1.6.4', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.4', versionCode: 10, bundleVersion: 15, bundleName: '1.6.4', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1681,8 +1681,22 @@
       }
       return 'other';
     }
-    function extractLogSuggestion(rawReply, hasPhoto) {
+    function isValidIsoDate(d) {
+      if (typeof d !== 'string' || !/^(19|20)\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)) return false;
+      const dt = new Date(d + 'T12:00:00');
+      return !isNaN(dt.getTime()) && `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}` === d;
+    }
+    function inferDateFromText(raw) {
+      const s = String(raw || '').toLowerCase();
+      const isoMatch = s.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      if (isoMatch && isValidIsoDate(isoMatch[1])) return isoMatch[1];
+      if (/\b(parso|parson|day before yesterday)\b/i.test(s)) return dateISOOffset(2);
+      if (/\b(kal|kl|yesterday|pichle din|last night)\b/i.test(s) && !/\b(kal\s+(?:khau|khaun|khaaun|plan|menu|subah.*kya))\b/i.test(s)) return dateISOOffset(1);
+      return todayISO();
+    }
+    function extractLogSuggestion(rawReply, hasPhoto, userText) {
       const txt = String(rawReply || '');
+      const fallbackDate = inferDateFromText(userText);
       let suggestedLog = null;
       const cleanText = txt.replace(/<!--\s*LOG:\s*(\{[\s\S]*?\})\s*-->/gi, (_, jsonStr) => {
         try {
@@ -1696,7 +1710,8 @@
             })).filter(it => it.cal > 0 || it.pro > 0);
             if (items.length) {
               const meal = ['breakfast','lunch','snack','dinner'].includes(obj.meal) ? obj.meal : defaultMealSlot();
-              suggestedLog = { meal, items };
+              const date = (obj.date && isValidIsoDate(obj.date)) ? obj.date : fallbackDate;
+              suggestedLog = { meal, date, items };
             }
           }
         } catch (_) {}
@@ -1711,7 +1726,7 @@
           const cal = Math.round((c1 + c2) / 2);
           const pro = proLine ? Math.min(250, Math.round(Number(proLine[1]) * 10) / 10) : 0;
           if (cal >= 20 && cal <= 2500) {
-            suggestedLog = { meal: defaultMealSlot(), items: [{ name: 'Photo Meal (est.)', cal, pro }] };
+            suggestedLog = { meal: defaultMealSlot(), date: fallbackDate, items: [{ name: 'Photo Meal (est.)', cal, pro }] };
           }
         }
       }
@@ -3077,16 +3092,20 @@
           if (aliveCnt === 0) syncState = 'removed';
           else if (aliveCnt < totalCnt) syncState = 'partial';
         }
+        const dateBadge = (m.logDateISO && m.logDateISO !== todayISO()) ? ` · ${m.logDateISO.slice(5)}` : '';
         const receiptLabel = m.undone ? 'Undone'
           : syncState === 'removed' ? 'Removed from Log'
           : syncState === 'partial' ? `Synced (${aliveCnt}/${totalCnt} in log)`
-          : (m.loggedSlot ? `Added to ${SLOT_LABELS[m.loggedSlot] || 'Today'}` : 'Logged to Today');
+          : (m.loggedSlot ? `Added to ${SLOT_LABELS[m.loggedSlot] || 'Today'}${dateBadge}` : `Logged to Today${dateBadge}`);
         const hasFoodExtras = !!(m.undoMeta && Array.isArray(m.undoMeta.extraIds) && m.undoMeta.extraIds.length);
         const sug = (!m.typing && m.suggestedLog && Array.isArray(m.suggestedLog.items) && m.suggestedLog.items.length && (!hasFoodExtras || m.undone || syncState === 'removed'))
           ? m.suggestedLog : null;
         const sugCal = sug ? Math.round(sug.items.reduce((s, it) => s + (Number(it.cal)||0), 0)) : 0;
         const sugPro = sug ? Math.round(sug.items.reduce((s, it) => s + (Number(it.pro)||0), 0) * 10) / 10 : 0;
         const sugMeal = sug ? (sug.meal || defaultMealSlot()) : 'lunch';
+        const sugDate = sug ? (isValidIsoDate(sug.date) ? sug.date : todayISO()) : todayISO();
+        const tISO = todayISO(), yISO = dateISOOffset(1);
+        const sugDateTitle = sugDate === tISO ? 'today' : (sugDate === yISO ? 'yesterday' : sugDate.slice(5));
 
         return `
         <div class="msg-row ${m.role==='user'?'user':'bot'}">
@@ -3101,7 +3120,14 @@
               </div>` : ''}
             ${sug ? `
               <div class="log-cta">
-                <div class="xxs semi" style="color:var(--text-2);">Add to today's log:</div>
+                <div class="row between" style="gap:6px;">
+                  <div class="xxs semi" style="color:var(--text-2);">Add to ${sugDateTitle}'s log:</div>
+                  <input type="date" value="${sugDate}" data-sug-date-inp="${mi}" style="background:var(--surface); border:1px solid var(--hairline); border-radius:7px; padding:2px 6px; font-size:10.5px; color:var(--text); max-width:118px;" />
+                </div>
+                <div class="slot-pills">
+                  <button type="button" class="slot-pill ${sugDate===tISO?'active':''}" data-sug-date="${mi}|${tISO}">Today</button>
+                  <button type="button" class="slot-pill ${sugDate===yISO?'active':''}" data-sug-date="${mi}|${yISO}">Yesterday</button>
+                </div>
                 <div class="slot-pills">
                   ${['breakfast','lunch','snack','dinner'].map(sl => `<button type="button" class="slot-pill ${sugMeal===sl?'active':''}" data-sug-slot="${mi}|${sl}">${({breakfast:'Brkfst',lunch:'Lunch',snack:'Snack',dinner:'Dinner'})[sl]}</button>`).join('')}
                 </div>
@@ -3120,13 +3146,23 @@
 
       box.querySelectorAll('[data-undo]').forEach(b => b.addEventListener('click', () => {
         const msg = state.coach.messages[Number(b.dataset.undo)]; if (!msg || msg.undone) return;
-        const log = getLog(msg.logDateISO || todayISO());
+        const foodLog = getLog(msg.logDateISO || todayISO());
+        const habitLog = getLog(msg.habitDateISO || msg.logDateISO || todayISO());
         if (msg.undoMeta) {
-          if (msg.undoMeta.extraIds) log.extras = (log.extras||[]).filter(e=>!msg.undoMeta.extraIds.includes(e.uid));
-          if (msg.undoMeta.waterAdded) log.waterL = Math.max(0, Math.round((log.waterL-msg.undoMeta.waterAdded)*100)/100);
-          if (msg.undoMeta.walkAdded) log.walkMin = Math.max(0, log.walkMin-msg.undoMeta.walkAdded);
+          if (msg.undoMeta.extraIds) foodLog.extras = (foodLog.extras||[]).filter(e=>!msg.undoMeta.extraIds.includes(e.uid));
+          if (msg.undoMeta.waterAdded) habitLog.waterL = Math.max(0, Math.round((habitLog.waterL-msg.undoMeta.waterAdded)*100)/100);
+          if (msg.undoMeta.walkAdded) habitLog.walkMin = Math.max(0, habitLog.walkMin-msg.undoMeta.walkAdded);
         }
         msg.undone = true; saveState(); renderToday(); renderCoach(); toast('Undone');
+      }));
+      box.querySelectorAll('[data-sug-date]').forEach(b => b.addEventListener('click', () => {
+        const [miStr, dt] = b.dataset.sugDate.split('|');
+        const msg = state.coach.messages[Number(miStr)];
+        if (msg && msg.suggestedLog && isValidIsoDate(dt)) { msg.suggestedLog.date = dt; saveState(); renderCoach(); }
+      }));
+      box.querySelectorAll('[data-sug-date-inp]').forEach(inp => inp.addEventListener('change', () => {
+        const msg = state.coach.messages[Number(inp.dataset.sugDateInp)];
+        if (msg && msg.suggestedLog && isValidIsoDate(inp.value)) { msg.suggestedLog.date = inp.value; saveState(); renderCoach(); }
       }));
       box.querySelectorAll('[data-sug-slot]').forEach(b => b.addEventListener('click', () => {
         const [miStr, sl] = b.dataset.sugSlot.split('|');
@@ -3143,7 +3179,7 @@
     function addSuggestedLog(mi) {
       const msg = state.coach.messages[mi];
       if (!msg || !msg.suggestedLog || !msg.suggestedLog.items.length) return;
-      const iso = todayISO();
+      const iso = isValidIsoDate(msg.suggestedLog.date) ? msg.suggestedLog.date : todayISO();
       const log = getLog(iso);
       const slot = msg.suggestedLog.meal || defaultMealSlot();
       const srcLabel = msg.logSource || 'Coach AI';
@@ -3160,6 +3196,7 @@
       });
       const prevWater = (!msg.undone && msg.undoMeta && Number(msg.undoMeta.waterAdded)) || 0;
       const prevWalk = (!msg.undone && msg.undoMeta && Number(msg.undoMeta.walkAdded)) || 0;
+      if ((prevWater || prevWalk) && !msg.habitDateISO) msg.habitDateISO = msg.logDateISO || todayISO();
       const prevHabitLabels = (!msg.undone && Array.isArray(msg.logged))
         ? msg.logged.filter(it => it && /^(Water|Walk)\s+\+/i.test(String(it.label || '')))
         : [];
@@ -3169,8 +3206,9 @@
       msg.logDateISO = iso;
       msg.undone = false;
       selectedDateISO = iso;
+      activeDayKey = weekdayKey(new Date(iso + 'T12:00:00'));
       saveState(); renderToday(); renderCoach();
-      toast(`Added to ${SLOT_LABELS[slot]}`);
+      toast(`Added to ${SLOT_LABELS[slot]}${iso !== todayISO() ? ' · ' + iso.slice(5) : ''}`);
     }
 
     // ---- Hinglish NLP Parser ----
@@ -3276,12 +3314,13 @@
     }
 
     function buildSystemPrompt() {
-      const p = state.config.profile, t = state.config.targets, log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log);
+      const p = state.config.profile, t = state.config.targets, today = todayISO(), yest = dateISOOffset(1), log = getLog(today), tot = totalsFor(weekdayKey(), log);
       const curSlot = defaultMealSlot();
       return `You are PG FitCoach, a calm, accurate Indian nutrition coach replying in Hinglish.
 Profile: ${p.age}${p.gender}, ${p.height}, current ${latestWeight().toFixed(1)}kg, goal ${p.goalWeight}kg. Sedentary, Indian PG, NO gas, ONLY electric kettle, non-veg.
+Calendar: Today = ${today} (${weekdayKey().toUpperCase()}), Yesterday ("kal"/"kl") = ${yest}, Day before yesterday ("parso") = ${dateISOOffset(2)}.
 Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes orders Chicken Biryani (2 pcs chicken, ~650 kcal/25g P), outside Puri Sabji (~600 kcal/9g P), or Naan + Chole (1 large naan ~620 kcal/16g P; 2 butter naan ~820 kcal).
-Today (${weekdayKey().toUpperCase()}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk. Current meal window: ${curSlot}.
+Today (${today}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk. Current meal window: ${curSlot}.
 Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
 ACCURACY RULES:
 - Always use COOKED weights for Indian meals unless user specifies dry/raw (e.g. 100g cooked rice ~130 kcal / 2.7g P; 1 medium roti 35g ~100 kcal / 3g P; 100g cooked dal/rajma/chole ~105-120 kcal / 5-6g P; 50g dry soya ~172 kcal / 26g P; 1 whole boiled egg ~72 kcal / 6.3g P; 1 egg white ~17 kcal / 3.6g P).
@@ -3290,10 +3329,11 @@ ACCURACY RULES:
 Keep replies concise with short bullets and **bold** numbers (max 6-7 lines).
 For meal photos: list each visible item with **est. weight (g or pcs)**, **kcal**, **protein / carbs / fat (g)**, **Total**, mention hidden PG oil uncertainty (~15-25%), and give 1 clear next step.
 HIDDEN LOG TAG RULE:
-- ONLY when the user sent a meal photo, explicitly says they ATE something today, or asks to log it, append ONE final hidden line:
-  <!--LOG:{"meal":"${curSlot}","items":[{"name":"Exact Dish","grams":<int_grams>,"cal":<int_kcal>,"pro":<num_g>}]}-->
+- ONLY when the user sent a meal photo, explicitly says they ATE something (today OR on a specific past date like yesterday/"kal"), or asks to add/log it, append ONE final hidden line:
+  <!--LOG:{"date":"YYYY-MM-DD","meal":"${curSlot}","items":[{"name":"Exact Dish","grams":<int_grams>,"cal":<int_kcal>,"pro":<num_g>}]}-->
+- Set "date" to ${today} for today, ${yest} for yesterday/"kal"/"kl"/"last night", or the exact requested YYYY-MM-DD date.
 - NEVER copy placeholder numbers; compute realistic numbers for the exact dish.
-- NEVER append <!--LOG:...--> when the user is only asking a question (e.g. "kitni calorie hogi?", "kya khau?", comparing foods, or past/future days).`;
+- NEVER append <!--LOG:...--> when the user is only asking a question or planning future meals (e.g. "kitni calorie hogi?", "kya khau?", comparing foods).`;
     }
 
     function formatAiError(raw) {
@@ -3310,7 +3350,7 @@ HIDDEN LOG TAG RULE:
       pendingAiCalls[reqId] = (res) => {
         if (res.ok && res.reply) {
           const usedBackup = res.model && res.model !== 'gemini-helium' ? `Backup · ${res.model}` : undefined;
-          const { cleanText, suggestedLog } = extractLogSuggestion(res.reply, !!photo);
+          const { cleanText, suggestedLog } = extractLogSuggestion(res.reply, !!photo, text);
           const hasAlreadyLogged = parsed && parsed.logged && parsed.logged.length > 0;
           state.coach.messages[idx] = {
             role: 'assistant',
