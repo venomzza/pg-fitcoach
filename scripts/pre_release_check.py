@@ -148,6 +148,17 @@ def check_index_html():
     else:
         fail("BUG-013 Missing Home pull-to-refresh implementation")
 
+    # BUG-014: Water/Walk subtract steppers & gradient progress bars
+    if all(i in html_ids for i in ["btn-wat-minus", "btn-wat-plus", "btn-wlk-minus", "btn-wlk-plus", "hero-pct"]):
+        ok("BUG-014 Water/Walk subtract/add steppers & #hero-pct pill present")
+    else:
+        fail("BUG-014 Missing Water/Walk stepper buttons or #hero-pct")
+
+    if "adjustWater" in js and "adjustWalk" in js and "hf.classList.toggle('over'" in js:
+        ok("BUG-014 adjustWater/adjustWalk helpers & gradient .over toggle present")
+    else:
+        fail("BUG-014 Missing adjustWater/adjustWalk or .over class toggle")
+
     # JS syntax validation via node --check
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
         tf.write(js)

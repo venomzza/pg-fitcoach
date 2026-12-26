@@ -108,6 +108,12 @@
   - Keep `<!--LOG:...-->` stripped inside `renderMarkdown()` and parsed inside `extractLogSuggestion()`, preserving `+ Add to Log` (`.log-cta-btn`) and live two-way sync status (`Removed from Log` / `Synced`).
   - Keep `selectedDateISO = todayISO()` when logging from Coach and keep passive pull-to-refresh (`#ptr-bar`, `refreshTodayData`) on `#scroll-area`.
 
+### BUG-014 — Missing Water/Walk Subtract Controls & Plain Progress Bars (`v1.5.8 / OTA #10`)
+- **Symptom:** Mistakenly tapped `+250 ml` water or `+15 min` walk had no subtract (`−`) button once the Undo toast disappeared; Home progress bars were thin flat lines.
+- **Guardrail:**
+  - Keep `#btn-wat-minus`, `#btn-wat-plus`, `#btn-wlk-minus`, `#btn-wlk-plus` using `adjustWater()` / `adjustWalk()` with `Math.max(0, ...)` floor clamping and Undo toast.
+  - Toggle `.over` class on `#hero-fill` and `#hero-pct` instead of overwriting `hero-fill.style.background` inline, preserving the gradient pill bars (`pro`, `wat`, `wlk`, `over`).
+
 ---
 
 ## Domain & Security Rules

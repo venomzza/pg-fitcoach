@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 9,
-  "bundleName": "1.5.7",
+  "bundleVersion": 10,
+  "bundleName": "1.5.8",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "f30fad11f5299a66375d0f65bcd268b984f27c70cf2339a1f9fd724da059ab9b",
-  "releaseNotes": "Meal Grouping, Photo Add-to-Log & Pull-to-Refresh (v1.5.7): Aaj Kya Khaya now separates Breakfast / Lunch / Snack / Dinner with subtotals & timestamps (editable meal slot in Menu Picker & Edit Sheet). Coach photo replies include a one-tap '+ Add to Log' button with live two-way sync to Home. Slide down on Home to pull-to-refresh & sync latest logs anytime."
+  "sha256": "c0a11e86b3336514ca66a8facebb2851b8663dc0ac00d96b1b14b757b52f5f5b",
+  "releaseNotes": "Water/Walk Subtract & Upgraded Progress Bars (v1.5.8): Added direct '−' / '+' stepper buttons right under Water (-250ml/+250ml) and Walk (-15m/+15m) with floor clamping & Undo toast. Redesigned Home calorie and Protein/Water/Walk bars with glossy glowing gradients, tick marks, and a live % pill."
 }

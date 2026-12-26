@@ -130,23 +130,74 @@
     .hero-num { font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
     .hero-unit { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; }
     .hero-meta { font-size: 12px; color: var(--muted); text-align: right; }
+    .hero-bar-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 18px; }
     .hero-bar {
-      height: 5px; border-radius: 999px; background: var(--surface-2);
-      overflow: hidden; margin: 14px 0 18px;
+      position: relative; flex: 1; height: 11px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--hairline);
+      overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.28);
     }
-    .hero-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.35s ease; }
+    html:not(.dark) .hero-bar { background: rgba(17,17,19,0.06); box-shadow: inset 0 1px 2px rgba(0,0,0,0.08); }
+    .hero-bar::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent 24.5%, rgba(255,255,255,0.12) 25%, transparent 25.5%, transparent 49.5%, rgba(255,255,255,0.12) 50%, transparent 50.5%, transparent 74.5%, rgba(255,255,255,0.12) 75%, transparent 75.5%);
+    }
+    .hero-fill {
+      position: relative; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #059669 0%, #34D399 65%, #6EE7B7 100%);
+      box-shadow: 0 0 12px rgba(52,211,153,0.42);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .hero-fill::after {
+      content: ""; position: absolute; inset: 0 0 50% 0; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0));
+    }
+    .hero-fill.over {
+      background: linear-gradient(90deg, #DC2626 0%, #F87171 100%);
+      box-shadow: 0 0 12px rgba(248,113,113,0.42);
+    }
+    .hero-pct {
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 3px 8px; border-radius: 999px;
+      min-width: 40px; text-align: center; flex-shrink: 0;
+    }
+    .hero-pct.over { color: var(--danger); background: var(--danger-soft); }
     .macro-grid {
       display: grid; grid-template-columns: repeat(3, 1fr);
       border-top: 1px solid var(--hairline); padding-top: 14px;
     }
-    .macro-cell { padding: 0 10px; border-right: 1px solid var(--hairline); }
+    .macro-cell { padding: 0 10px; border-right: 1px solid var(--hairline); display: flex; flex-direction: column; }
     .macro-cell:first-child { padding-left: 0; }
     .macro-cell:last-child { border-right: none; padding-right: 0; }
+    .macro-lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .macro-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .macro-val { font-size: 14px; font-weight: 700; margin-top: 4px; }
     .macro-val span { font-size: 11px; font-weight: 500; color: var(--muted); }
-    .thin-bar { height: 3px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 7px; }
-    .thin-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .thin-bar {
+      position: relative; height: 6px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--hairline);
+      overflow: hidden; margin-top: 8px; box-shadow: inset 0 1px 1.5px rgba(0,0,0,0.22);
+    }
+    html:not(.dark) .thin-bar { background: rgba(17,17,19,0.06); box-shadow: inset 0 1px 1.5px rgba(0,0,0,0.06); }
+    .thin-fill {
+      position: relative; height: 100%; border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .thin-fill::after {
+      content: ""; position: absolute; inset: 0 0 50% 0; border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+    }
+    .thin-fill.pro { background: linear-gradient(90deg, #059669, #34D399); box-shadow: 0 0 8px rgba(52,211,153,0.35); }
+    .thin-fill.wat { background: linear-gradient(90deg, #0284C7, #38BDF8); box-shadow: 0 0 8px rgba(56,189,248,0.35); }
+    .thin-fill.wlk { background: linear-gradient(90deg, #D97706, #FBBF24); box-shadow: 0 0 8px rgba(251,191,36,0.35); }
+    .habit-step { display: flex; gap: 5px; margin-top: 8px; }
+    .hb-btn {
+      flex: 1; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text-2);
+      border-radius: 8px; padding: 3px 0; font-size: 11px; font-weight: 700; cursor: pointer;
+      line-height: 1.25; -webkit-tap-highlight-color: transparent;
+    }
+    .hb-btn:active { opacity: 0.72; transform: scale(0.95); }
+    .hb-btn.minus { color: var(--danger); }
+    .hb-btn.plus { color: var(--accent); }
 
     /* Quiet Action Pills (below Hero) */
     .quick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -515,24 +566,35 @@
               <div id="hero-goal">1,800 goal</div>
             </div>
           </div>
-          <div class="hero-bar">
-            <div id="hero-fill" class="hero-fill" style="width:0%;"></div>
+          <div class="hero-bar-row">
+            <div class="hero-bar">
+              <div id="hero-fill" class="hero-fill" style="width:0%;"></div>
+            </div>
+            <span id="hero-pct" class="hero-pct num">0%</span>
           </div>
           <div class="macro-grid">
             <div class="macro-cell">
               <div class="macro-lbl">Protein</div>
               <div class="macro-val num" id="m-pro">0 <span>/ 110g</span></div>
-              <div class="thin-bar"><div id="b-pro" class="thin-fill" style="width:0%; background:var(--accent);"></div></div>
+              <div class="thin-bar"><div id="b-pro" class="thin-fill pro" style="width:0%;"></div></div>
             </div>
             <div class="macro-cell">
               <div class="macro-lbl">Water</div>
               <div class="macro-val num" id="m-wat">0.0 <span>/ 3.0L</span></div>
-              <div class="thin-bar"><div id="b-wat" class="thin-fill" style="width:0%; background:var(--water);"></div></div>
+              <div class="thin-bar"><div id="b-wat" class="thin-fill wat" style="width:0%;"></div></div>
+              <div class="habit-step">
+                <button type="button" id="btn-wat-minus" class="hb-btn minus" aria-label="Subtract 250 ml water">−</button>
+                <button type="button" id="btn-wat-plus" class="hb-btn plus" aria-label="Add 250 ml water">+</button>
+              </div>
             </div>
             <div class="macro-cell">
               <div class="macro-lbl">Walk</div>
               <div class="macro-val num" id="m-wlk">0 <span>/ 30m</span></div>
-              <div class="thin-bar"><div id="b-wlk" class="thin-fill" style="width:0%; background:var(--amber);"></div></div>
+              <div class="thin-bar"><div id="b-wlk" class="thin-fill wlk" style="width:0%;"></div></div>
+              <div class="habit-step">
+                <button type="button" id="btn-wlk-minus" class="hb-btn minus" aria-label="Subtract 15 min walk">−</button>
+                <button type="button" id="btn-wlk-plus" class="hb-btn plus" aria-label="Add 15 min walk">+</button>
+              </div>
             </div>
           </div>
           <div class="macro-split-line num">
@@ -1071,8 +1133,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.7', versionCode: 10, bundleVersion: 9, bundleName: '1.5.7', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.7', versionCode: 10, bundleVersion: 9, bundleName: '1.5.7', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.8', versionCode: 10, bundleVersion: 10, bundleName: '1.5.8', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.8', versionCode: 10, bundleVersion: 10, bundleName: '1.5.8', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1604,8 +1666,11 @@
       document.getElementById('hero-eaten').textContent = `${tot.cal.toLocaleString()} eaten`;
       document.getElementById('hero-goal').textContent = `${t.calories.toLocaleString()} goal`;
       const hf = document.getElementById('hero-fill');
-      hf.style.width = `${Math.min(100, Math.round((tot.cal / (t.calories||1)) * 100))}%`;
-      hf.style.background = left < 0 ? 'var(--danger)' : 'var(--accent)';
+      const pctRaw = Math.round((tot.cal / (t.calories||1)) * 100);
+      hf.style.width = `${Math.min(100, pctRaw)}%`;
+      hf.classList.toggle('over', left < 0);
+      const hp = document.getElementById('hero-pct');
+      if (hp) { hp.textContent = `${pctRaw}%`; hp.classList.toggle('over', left < 0); }
 
       document.getElementById('m-pro').innerHTML = `${tot.pro} <span>/ ${t.protein}g</span>`;
       document.getElementById('b-pro').style.width = `${Math.min(100, Math.round((tot.pro / t.protein)*100))}%`;
@@ -1613,6 +1678,10 @@
       document.getElementById('b-wat').style.width = `${Math.min(100, Math.round((log.waterL / t.waterL)*100))}%`;
       document.getElementById('m-wlk').innerHTML = `${log.walkMin} <span>/ ${t.walkMin}m</span>`;
       document.getElementById('b-wlk').style.width = `${Math.min(100, Math.round((log.walkMin / t.walkMin)*100))}%`;
+      const wm = document.getElementById('btn-wat-minus');
+      if (wm) { wm.disabled = log.waterL <= 0; wm.style.opacity = log.waterL <= 0 ? '0.35' : '1'; }
+      const km = document.getElementById('btn-wlk-minus');
+      if (km) { km.disabled = log.walkMin <= 0; km.style.opacity = log.walkMin <= 0 ? '0.35' : '1'; }
 
       const nonProGoal = Math.max(0, t.calories - t.protein * 4);
       const carbGoal = Math.round((nonProGoal * 0.58) / 4);
@@ -2399,18 +2468,36 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
     document.getElementById('btn-jump-plan').addEventListener('click', () => { planSub = 'menu'; switchTab('plan'); });
     document.querySelectorAll('[data-plan-sub]').forEach(b => b.addEventListener('click', () => { planSub = b.dataset.planSub; renderPlan(); }));
 
-    document.getElementById('qa-water').addEventListener('click', () => {
+    function adjustWater(deltaL) {
       const l = getLog(selectedDateISO);
-      l.waterL = Math.round((l.waterL + 0.25) * 100) / 100;
+      const prev = l.waterL;
+      const next = Math.max(0, Math.min(10, Math.round((prev + deltaL) * 100) / 100));
+      if (next === prev) return;
+      l.waterL = next;
       saveState(); renderToday();
-      toast('+250 ml water', () => { l.waterL = Math.max(0, Math.round((l.waterL - 0.25) * 100) / 100); saveState(); renderToday(); });
-    });
-    document.getElementById('qa-walk').addEventListener('click', () => {
+      const ml = Math.round(Math.abs(next - prev) * 1000);
+      toast(`${next > prev ? '+' : '−'}${ml} ml water`, () => { l.waterL = prev; saveState(); renderToday(); });
+    }
+    function adjustWalk(deltaMin) {
       const l = getLog(selectedDateISO);
-      l.walkMin = Math.min(240, l.walkMin + 15);
+      const prev = l.walkMin;
+      const next = Math.max(0, Math.min(240, prev + deltaMin));
+      if (next === prev) return;
+      l.walkMin = next;
       saveState(); renderToday();
-      toast('+15 min walk', () => { l.walkMin = Math.max(0, l.walkMin - 15); saveState(); renderToday(); });
-    });
+      const diff = Math.abs(next - prev);
+      toast(`${next > prev ? '+' : '−'}${diff} min walk`, () => { l.walkMin = prev; saveState(); renderToday(); });
+    }
+    document.getElementById('qa-water').addEventListener('click', () => adjustWater(0.25));
+    document.getElementById('qa-walk').addEventListener('click', () => adjustWalk(15));
+    const watMinus = document.getElementById('btn-wat-minus');
+    const watPlus = document.getElementById('btn-wat-plus');
+    const wlkMinus = document.getElementById('btn-wlk-minus');
+    const wlkPlus = document.getElementById('btn-wlk-plus');
+    if (watMinus) watMinus.addEventListener('click', () => adjustWater(-0.25));
+    if (watPlus) watPlus.addEventListener('click', () => adjustWater(0.25));
+    if (wlkMinus) wlkMinus.addEventListener('click', () => adjustWalk(-15));
+    if (wlkPlus) wlkPlus.addEventListener('click', () => adjustWalk(15));
     document.getElementById('history-date-picker').addEventListener('change', (e) => {
       if (e.target.value) { selectedDateISO = e.target.value; expandedMeal = null; renderToday(); }
     });
