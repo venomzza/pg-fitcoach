@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.5.0",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.0.apk",
-  "sha256": "0ed9f6d2e9f97875280f8b3d6caade4e0c632fc75a4ca5415f4c42a7d531a2b0",
-  "releaseNotes": "v1.5.0 Mega Update:\n• Past Days History (real last 7 days + calendar date picker)\n• Smart 'Next Move' & Evening Protein-Gap Nudge\n• Kettle Timers (Soft Egg 8m, Hard Egg 11m, Soya 12m, Oats 5m) with haptic buzz\n• Streak Counter & 7-Day Averages card\n• 4-sec Undo Toast on logs & removes + Est. Carbs/Fats Macro Split\n• Clean Avatar image (tap Profile avatar to upload your own photo!)\n• Native Daily Reminders (Water, Lunch, Dinner+Walk) in Profile\n• Matte Obsidian Home Screen Widget with live +250 ml Water button"
+  "versionCode": 8,
+  "versionName": "1.5.1",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.1.apk",
+  "sha256": "0cc1a5fa2684e8904402973909254f921873163826452a3140d1dba17ae6b5e2",
+  "releaseNotes": "Critical Coach Fix (v1.5.1):\n• Fixed missing Daily Reminders HTML that crashed JS initialization in v1.5.0\n• Coach chat, Photo (Camera/Gallery), Menu Picker, Voice Notes, Reminders & OTA Check all verified working (0 missing DOM IDs out of 153)\n• Added automatic old-photo trimming in localStorage so chat never silently stops saving"
 }
