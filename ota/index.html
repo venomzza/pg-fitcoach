@@ -178,10 +178,15 @@
     }
     .meal-expand:last-child { border-bottom: none; }
 
+    .chk-hit {
+      width: 36px; height: 36px; margin: -7px -6px -7px -8px; border: none; background: transparent;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
     .chk-dot {
       width: 22px; height: 22px; border-radius: 999px; border: 1.7px solid var(--muted);
       background: transparent; color: #052E16; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; cursor: pointer; padding: 0; transition: all 0.16s;
+      flex-shrink: 0; pointer-events: none; transition: all 0.14s;
     }
     .chk-dot.on { background: var(--accent); border-color: var(--accent); }
     .chk-dot.light-check { color: #FFFFFF; }
@@ -199,6 +204,15 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
     .x-btn:active { background: var(--surface-2); color: var(--danger); }
+
+    .del-btn {
+      border: 1px solid transparent; background: var(--danger-soft); color: var(--danger);
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent; transition: transform 0.1s, opacity 0.1s;
+    }
+    .del-btn:active { transform: scale(0.92); opacity: 0.85; }
+    .del-btn svg { width: 16px; height: 16px; display: block; }
 
     .empty-log {
       padding: 20px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1416,8 +1430,10 @@
       const tot = totalsFor(activeDayKey, log);
       const left = t.calories - tot.cal;
       const hNum = document.getElementById('hero-left');
-      hNum.textContent = left >= 0 ? left.toLocaleString() : `+${Math.abs(left)}`;
+      hNum.textContent = left >= 0 ? left.toLocaleString() : `+${Math.abs(left).toLocaleString()}`;
       hNum.style.color = left < 0 ? 'var(--danger)' : 'var(--text)';
+      const hUnit = document.querySelector('.hero-unit');
+      if (hUnit) { hUnit.textContent = left < 0 ? 'kcal over' : 'kcal left'; hUnit.style.color = left < 0 ? 'var(--danger)' : ''; }
       document.getElementById('hero-eaten').textContent = `${tot.cal.toLocaleString()} eaten`;
       document.getElementById('hero-goal').textContent = `${t.calories.toLocaleString()} goal`;
       const hf = document.getElementById('hero-fill');
@@ -1434,10 +1450,8 @@
       const nonProGoal = Math.max(0, t.calories - t.protein * 4);
       const carbGoal = Math.round((nonProGoal * 0.58) / 4);
       const fatGoal = Math.round((nonProGoal * 0.42) / 9);
-      document.getElementById('m-carbs').textContent = `${tot.carbs}g`;
-      document.getElementById('m-fats').textContent = `${tot.fats}g`;
       const splitLine = document.querySelector('.macro-split-line');
-      if (splitLine) splitLine.innerHTML = `<span>Est. Carbs: <b>${tot.carbs}g</b> / ~${carbGoal}g</span><span>Est. Fats: <b>${tot.fats}g</b> / ~${fatGoal}g</span>`;
+      if (splitLine) splitLine.innerHTML = `<span>Est. Carbs: <b id="m-carbs">${tot.carbs}g</b> / ~${carbGoal}g</span><span>Est. Fats: <b id="m-fats">${tot.fats}g</b> / ~${fatGoal}g</span>`;
 
       // Smart "Ab Kya Khaun?" / Protein-Gap Nudge (only on actual Today!)
       const sc = document.getElementById('smart-card');
@@ -1465,12 +1479,14 @@
         }
       });
       (log.extras || []).forEach((ex, idx) => {
-        eatenEntries.push({ kind: 'extra', idx, name: ex.name, meta: ex.source || 'Logged', cal: ex.cal, pro: ex.pro });
+        if (!ex.uid) ex.uid = 'u_legacy_' + idx + '_' + (ex.name || '').slice(0, 8);
+        eatenEntries.push({ kind: 'extra', uid: ex.uid, idx, name: ex.name, meta: ex.source || 'Logged', cal: ex.cal, pro: ex.pro });
       });
 
       document.getElementById('eaten-sec-lbl').textContent = isViewingToday ? 'Aaj Kya Khaya' : `Logged on ${selectedDateISO.slice(5)}`;
       document.getElementById('eaten-summary').textContent = eatenEntries.length ? `${eatenEntries.length} logged · ${tot.cal} kcal` : 'Nothing logged';
 
+      const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
       const eatenEl = document.getElementById('eaten-list');
       if (!eatenEntries.length) {
         eatenEl.innerHTML = `<div class="empty-log"><span>${isViewingToday ? 'Nothing logged yet today.' : 'No meals logged on this day.'}</span>${isViewingToday ? '<button type="button" id="btn-empty-log" class="btn btn-sm">+ Log meal</button>' : ''}</div>`;
@@ -1487,7 +1503,7 @@
               <div class="row-cal">${en.cal}</div>
               <div class="row-pro">${en.pro}g P</div>
             </div>
-            <button type="button" class="x-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:en.idx}" aria-label="Remove">×</button>
+            <button type="button" class="del-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:esc(en.uid)}" aria-label="Delete ${esc(en.name)}">${TRASH_SVG}</button>
           </div>`).join('');
         eatenEl.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => {
           if (b.dataset.ekind === 'meal') {
@@ -1496,10 +1512,12 @@
             saveState(); renderToday();
             toast('Meal removed', () => { log.mealsDone[sl] = true; saveState(); renderToday(); });
           } else {
-            const idx = Number(b.dataset.eval);
-            const removed = log.extras.splice(idx, 1)[0];
+            const uid = b.dataset.eval;
+            const pos = (log.extras || []).findIndex(e => e.uid === uid);
+            if (pos === -1) return;
+            const removed = log.extras.splice(pos, 1)[0];
             saveState(); renderToday();
-            toast(`Removed ${removed.name}`, () => { log.extras.splice(idx, 0, removed); saveState(); renderToday(); });
+            toast(`Removed ${removed.name}`, () => { log.extras.splice(Math.min(pos, log.extras.length), 0, removed); saveState(); renderToday(); });
           }
         }));
       }
@@ -1515,8 +1533,10 @@
         return `
           <div>
             <div class="g-row" style="align-items:center;">
-              <button type="button" class="chk-dot ${done?'on':''} ${!isDark?'light-check':''}" data-tog="${sl}" aria-label="Toggle ${sl}">
-                ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+              <button type="button" class="chk-hit" data-tog="${sl}" aria-label="Toggle ${sl}">
+                <span class="chk-dot ${done?'on':''} ${!isDark?'light-check':''}">
+                  ${done ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+                </span>
               </button>
               <div class="grow" data-exp="${sl}" style="min-width:0; cursor:pointer;">
                 <div class="row-title truncate ${done?'strike':''}">${esc(m.pg)}</div>
