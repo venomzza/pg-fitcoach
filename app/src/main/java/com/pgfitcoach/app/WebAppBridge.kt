@@ -150,8 +150,8 @@ class WebAppBridge(
                     val reply = callBackendEndpoint(backendUrl, payload)
                     JSONObject().put("ok", true).put("mode", "backend").put("reply", reply)
                 } else if (apiKey.isNotEmpty()) {
-                    val reply = callGeminiInteractions(apiKey, payload)
-                    JSONObject().put("ok", true).put("mode", "gemini").put("reply", reply)
+                    val (reply, usedModel) = callGeminiInteractions(apiKey, payload)
+                    JSONObject().put("ok", true).put("mode", "gemini").put("model", usedModel).put("reply", reply)
                 } else {
                     JSONObject().put("ok", false).put("error", "NO_CONFIG")
                 }
@@ -188,7 +188,14 @@ class WebAppBridge(
         }
     }
 
-    private fun callGeminiInteractions(apiKey: String, payload: JSONObject): String {
+    private val geminiModelChain = listOf(
+        "gemini-helium",
+        "gemini-3.5-flash-lite",
+        "gemini-4-hydrogen",
+        "gemini-3.1-flash-lite"
+    )
+
+    private fun callGeminiInteractions(apiKey: String, payload: JSONObject): Pair<String, String> {
         val message = payload.optString("message", "")
         val systemInstruction = payload.optString("systemInstruction", "")
         val imageBase64 = payload.optString("imageBase64", "")
@@ -210,8 +217,29 @@ class WebAppBridge(
             }
         }
 
+        var lastError: Exception? = null
+        for (modelId in geminiModelChain) {
+            try {
+                val reply = callSingleGeminiModel(apiKey, modelId, systemInstruction, inputArr)
+                return reply to modelId
+            } catch (e: RetryableGeminiException) {
+                lastError = e
+                // Automatically try next model in fallback chain on 404/429/5xx/timeout
+            }
+        }
+        throw lastError ?: IllegalStateException("All Gemini models temporarily unavailable.")
+    }
+
+    private class RetryableGeminiException(message: String) : IllegalStateException(message)
+
+    private fun callSingleGeminiModel(
+        apiKey: String,
+        modelId: String,
+        systemInstruction: String,
+        inputArr: JSONArray
+    ): String {
         val bodyObj = JSONObject().apply {
-            put("model", "gemini-helium")
+            put("model", modelId)
             if (systemInstruction.isNotEmpty()) {
                 put("system_instruction", systemInstruction)
             }
@@ -221,8 +249,8 @@ class WebAppBridge(
         val conn = (URL("https://generativelanguage.googleapis.com/v1/interactions").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
-            connectTimeout = 20_000
-            readTimeout = 45_000
+            connectTimeout = 15_000
+            readTimeout = 25_000
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("x-goog-api-key", apiKey)
         }
@@ -237,7 +265,11 @@ class WebAppBridge(
                 } catch (_: Exception) {
                     respText.take(200)
                 }
-                throw IllegalStateException("Gemini HTTP $code: $errMsg")
+                val fullMsg = "Gemini HTTP $code ($modelId): $errMsg"
+                if (code in setOf(404, 429, 500, 502, 503, 504)) {
+                    throw RetryableGeminiException(fullMsg)
+                }
+                throw IllegalStateException(fullMsg)
             }
 
             val root = JSONObject(respText)
@@ -260,6 +292,8 @@ class WebAppBridge(
                 }
             }
             sb.toString().ifBlank { "No text response received from Gemini." }
+        } catch (e: java.net.SocketTimeoutException) {
+            throw RetryableGeminiException("Gemini timeout ($modelId)")
         } finally {
             conn.disconnect()
         }

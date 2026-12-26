@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 4,
-  "bundleName": "1.5.2",
+  "bundleVersion": 5,
+  "bundleName": "1.5.3",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "ee53514ad405f651f7b93642e22af6437e40ccc376b73ff6dc810b57efad66d7",
-  "releaseNotes": "Weekend menu update (v1.5.2): Saturday Breakfast is now Poha & Lunch is Fried Rice. Sunday Breakfast is now Chole Bhature & Lunch is Chole Chawal. Dinners unchanged. Existing saved plans auto-migrate."
+  "sha256": "e4e5b92f254a75f2b6edc9076b33da7839d4ecf7075266c23a76ebcb3f83475a",
+  "releaseNotes": "Coach reliability update (v1.5.3): Added one-tap Retry AI button on failed replies, fixed misleading 'Add Gemini key' message during HTTP 503 high-demand spikes, added + Poha & + Fried Rice photo quick-tags, and cleaner error messages. (APK v1.5.3 also adds automatic Gemini model fallback!)"
 }

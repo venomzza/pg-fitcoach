@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.1",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.1.apk",
-  "sha256": "0cc1a5fa2684e8904402973909254f921873163826452a3140d1dba17ae6b5e2",
-  "releaseNotes": "Critical Coach Fix (v1.5.1):\n• Fixed missing Daily Reminders HTML that crashed JS initialization in v1.5.0\n• Coach chat, Photo (Camera/Gallery), Menu Picker, Voice Notes, Reminders & OTA Check all verified working (0 missing DOM IDs out of 153)\n• Added automatic old-photo trimming in localStorage so chat never silently stops saving"
+  "versionCode": 9,
+  "versionName": "1.5.3",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.3.apk",
+  "sha256": "c31bc6b44110930bf55a8b09607485304f7cffad1619ca06f402332bcfa0b0f3",
+  "releaseNotes": "Coach AI Reliability (v1.5.3):\n• Automatic Gemini fallback chain (gemini-helium → 3.5-flash-lite → 4-hydrogen → 3.1-flash-lite) when HTTP 503/429/timeout spikes happen\n• One-tap Retry AI button on failed replies (no need to re-upload photo)\n• Fixed misleading 'Add Gemini key' message during temporary server spikes\n• Added + Poha & + Fried Rice photo quick-tags"
 }

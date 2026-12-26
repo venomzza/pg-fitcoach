@@ -964,8 +964,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.1', versionCode: 8, bundleVersion: 0, bundleName: '1.5.1', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.1', versionCode: 8, bundleVersion: 0, bundleName: '1.5.1', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.3', versionCode: 9, bundleVersion: 0, bundleName: '1.5.3', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.3', versionCode: 9, bundleVersion: 0, bundleName: '1.5.3', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1710,9 +1710,10 @@
               </div>` : ''}
             ${m.photoTags ? `
               <div class="tag-row">
+                ${m.retryable ? `<button type="button" class="tag-pill" style="border-color:var(--accent); color:var(--accent); font-weight:700;" data-retry="${mi}">↻ Retry AI</button>` : ''}
                 ${m.photoTags.map(fid => { const f = FOOD_CATALOG.find(x=>x.id===fid); return f ? `<button type="button" class="tag-pill" data-ptag="${fid}">+ ${esc(f.name.split('(')[0].trim())}</button>` : ''; }).join('')}
                 <button type="button" class="tag-pill" data-more="1">More…</button>
-              </div>` : ''}
+              </div>` : (m.retryable ? `<div class="tag-row"><button type="button" class="tag-pill" style="border-color:var(--accent); color:var(--accent); font-weight:700;" data-retry="${mi}">↻ Retry AI</button></div>` : '')}
           </div>
           <span class="xxs muted num" style="padding:0 4px;">${m.time || ''}</span>
         </div>`).join('');
@@ -1729,6 +1730,7 @@
       }));
       box.querySelectorAll('[data-ptag]').forEach(b => b.addEventListener('click', () => { const f = FOOD_CATALOG.find(x=>x.id===b.dataset.ptag); if (f) logCatalogItems([{item:f, qty:1}], 'Photo'); }));
       box.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', openMenuPicker));
+      box.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => retryCoachMessage(Number(b.dataset.retry))));
       scrollChat();
     }
 
@@ -1761,10 +1763,15 @@
       return { logged, warnings, undoMeta };
     }
 
-    function offlineAdvice(text, parsed, hasPhoto) {
+    function offlineAdvice(text, parsed, hasPhoto, aiFailed) {
       const log = getLog(todayISO()), tot = totalsFor(weekdayKey(), log), t = state.config.targets;
       const cl = t.calories - tot.cal, pl = Math.max(0, Math.round((t.protein - tot.pro)*10)/10);
-      if (hasPhoto && (!parsed || !parsed.logged.length)) return { text: 'Photo received. Add a free Gemini key in **Profile → AI Coach** for automatic photo analysis, or tap what was on your plate:', photoTags: ['chicken_biryani','naan_chole','puri_sabji','paratha','roti','rajma','analog_paneer','egg_whole','soya','chicken_tikka'] };
+      if (hasPhoto && (!parsed || !parsed.logged.length)) {
+        const msg = aiFailed
+          ? 'Gemini is temporarily busy right now. Tap **Retry AI** below, or log what was on your plate:'
+          : 'Photo received. Add a free Gemini key in **Profile → AI Coach** for automatic photo analysis, or tap what was on your plate:';
+        return { text: msg, photoTags: ['poha','fried_rice','chicken_biryani','naan_chole','puri_sabji','paratha','roti','rajma','analog_paneer','egg_whole','soya','chicken_tikka'] };
+      }
       if (parsed && parsed.logged.length) {
         let out = `Logged. Today stands at **${tot.cal}/${t.calories} kcal** (${cl>=0?cl+' left':Math.abs(cl)+' over'}) and **${tot.pro}/${t.protein}g protein**.`;
         if (parsed.warnings.length) out += `\n\n- ${parsed.warnings[0]}`;
@@ -1811,6 +1818,54 @@ Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch
 Keep replies concise, structured with short bullets and **bold** numbers (max 5-7 lines). For meal photos, estimate items + kcal/protein + one clear next step.`;
     }
 
+    function formatAiError(raw) {
+      const s = String(raw || 'Request failed');
+      if (s.includes('503') || /high demand|unavailable/i.test(s)) return 'Gemini servers temporarily busy (HTTP 503).';
+      if (s.includes('429') || /quota|rate/i.test(s)) return 'Rate limit reached (HTTP 429). Wait a few seconds and retry.';
+      if (/timeout/i.test(s)) return 'Request timed out. Check connection and retry.';
+      return s.slice(0, 140);
+    }
+
+    function runCoachAiRequest(idx, text, parsed, photo) {
+      const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2,5);
+      pendingAiCalls[reqId] = (res) => {
+        if (res.ok && res.reply) {
+          const usedBackup = res.model && res.model !== 'gemini-helium' ? `Backup · ${res.model}` : undefined;
+          state.coach.messages[idx] = { role: 'assistant', text: res.reply, tag: usedBackup, logged: parsed && parsed.logged.length ? parsed.logged : undefined, undoMeta: parsed && parsed.logged.length ? parsed.undoMeta : undefined, time: nowTime() };
+        } else {
+          const fb = offlineAdvice(text, parsed, !!photo, true);
+          state.coach.messages[idx] = { role: 'assistant', text: `*${formatAiError(res.error)}*\n\n${fb.text}`, logged: parsed && parsed.logged.length ? parsed.logged : undefined, undoMeta: parsed && parsed.logged.length ? parsed.undoMeta : undefined, photoTags: fb.photoTags, retryable: true, time: nowTime() };
+        }
+        if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
+        saveState(); renderCoach();
+      };
+      window.AndroidBridge.askCoachAI(reqId, JSON.stringify({
+        message: text + (parsed && parsed.logged.length ? `\n[Already logged: ${parsed.logged.map(x=>x.label).join('; ')}]` : ''),
+        systemInstruction: buildSystemPrompt(),
+        imageBase64: photo ? photo.base64 : '',
+        imageMime: photo ? photo.mime : 'image/jpeg'
+      }));
+    }
+
+    function retryCoachMessage(idx) {
+      const cfg = getCoachCfg();
+      if (!hasNative() || !(cfg.hasGeminiKey || cfg.backendUrl)) { toast('Configure AI in Profile first'); return; }
+      const botMsg = state.coach.messages[idx];
+      if (!botMsg) return;
+      let userMsg = null;
+      for (let i = idx - 1; i >= 0; i--) { if (state.coach.messages[i].role === 'user') { userMsg = state.coach.messages[i]; break; } }
+      if (!userMsg) { toast('Nothing to retry'); return; }
+      let photo = null;
+      if (userMsg.photo && userMsg.photo.startsWith('data:')) {
+        const comma = userMsg.photo.indexOf(',');
+        const mimeMatch = userMsg.photo.slice(0, comma).match(/data:([^;]+)/);
+        photo = { base64: userMsg.photo.slice(comma + 1), mime: mimeMatch ? mimeMatch[1] : 'image/jpeg', dataUrl: userMsg.photo };
+      }
+      state.coach.messages[idx] = { role: 'assistant', text: '', typing: true, time: nowTime() };
+      saveState(); renderCoach();
+      runCoachAiRequest(idx, userMsg.text, { logged: botMsg.logged || [], warnings: [], undoMeta: botMsg.undoMeta || {} }, photo);
+    }
+
     async function sendCoachMessage(rawText, opts = {}) {
       const photo = opts.photo || pendingPhoto;
       const text = rawText.trim() || (photo ? 'Estimate calories, protein, and next step for this meal photo.' : '');
@@ -1825,21 +1880,9 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
       if (hasNative() && (cfg.hasGeminiKey || cfg.backendUrl)) {
         const idx = state.coach.messages.push({ role: 'assistant', text: '', typing: true, time: nowTime() }) - 1;
         renderCoach();
-        const reqId = 'req_' + Date.now();
-        pendingAiCalls[reqId] = (res) => {
-          if (res.ok && res.reply) state.coach.messages[idx] = { role: 'assistant', text: res.reply, logged: parsed.logged.length?parsed.logged:undefined, undoMeta: parsed.logged.length?parsed.undoMeta:undefined, time: nowTime() };
-          else { const fb = offlineAdvice(text, parsed, !!photo); state.coach.messages[idx] = { role: 'assistant', text: `*AI offline: ${res.error||'error'}*\n\n${fb.text}`, logged: parsed.logged.length?parsed.logged:undefined, undoMeta: parsed.logged.length?parsed.undoMeta:undefined, photoTags: fb.photoTags, time: nowTime() }; }
-          if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
-          saveState(); renderCoach();
-        };
-        window.AndroidBridge.askCoachAI(reqId, JSON.stringify({
-          message: text + (parsed.logged.length ? `\n[Already logged: ${parsed.logged.map(x=>x.label).join('; ')}]` : ''),
-          systemInstruction: buildSystemPrompt(),
-          imageBase64: photo ? photo.base64 : '',
-          imageMime: photo ? photo.mime : 'image/jpeg'
-        }));
+        runCoachAiRequest(idx, text, parsed, photo);
       } else {
-        const fb = offlineAdvice(text, parsed, !!photo);
+        const fb = offlineAdvice(text, parsed, !!photo, false);
         state.coach.messages.push({ role: 'assistant', text: fb.text, logged: parsed.logged.length?parsed.logged:undefined, undoMeta: parsed.logged.length?parsed.undoMeta:undefined, photoTags: fb.photoTags, time: nowTime() });
         if (state.coach.messages.length > 50) state.coach.messages = state.coach.messages.slice(-50);
         saveState(); renderCoach();
