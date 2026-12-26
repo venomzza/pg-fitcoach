@@ -132,6 +132,22 @@ def check_index_html():
     else:
         fail("BUG-012 Invalid step attribute on #el-qty, #el-grams, or #el-pro")
 
+    # BUG-013: Meal-slot grouping, Coach Add-to-Log + two-way sync, Home pull-to-refresh
+    if "SLOT_ORDER" in js and "meal-grp-head" in js and "picker-slot" in html_ids and "el-slot" in html_ids:
+        ok("BUG-013 Meal-slot grouping (Breakfast/Lunch/Snack/Dinner) & slot editors present")
+    else:
+        fail("BUG-013 Missing meal-slot grouping or #picker-slot / #el-slot")
+
+    if "extractLogSuggestion" in js and "addSuggestedLog" in js and "data-add-sug" in js and "Removed from Log" in js:
+        ok("BUG-013 Coach one-tap Add to Log & two-way sync receipt present")
+    else:
+        fail("BUG-013 Missing Coach Add-to-Log or two-way sync logic")
+
+    if "ptr-bar" in html_ids and "refreshTodayData" in js and "wirePullToRefresh" in js:
+        ok("BUG-013 Home pull-to-refresh (#ptr-bar / refreshTodayData) present")
+    else:
+        fail("BUG-013 Missing Home pull-to-refresh implementation")
+
     # JS syntax validation via node --check
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
         tf.write(js)

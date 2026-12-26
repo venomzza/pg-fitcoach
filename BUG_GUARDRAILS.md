@@ -101,6 +101,13 @@
   - Always use `step="any"` on fractional qty inputs (`#el-qty`), `step="1" min="1"` on gram weight inputs (`#el-grams`, `data-qg`), and `step="0.1"` on decimal protein inputs (`#el-pro`).
   - `pre_release_check.py` asserts these attributes stay intact.
 
+### BUG-013 — Flat `Aaj Kya Khaya` List, No One-Tap Photo `Add to Log`, & Stale Home View (`v1.5.7 / OTA #9`)
+- **Symptom:** Logged items appeared in a single flat list without Breakfast/Lunch/Snack/Dinner grouping; meal photo estimates in Coach required manual re-logging; Home tab didn't support slide-down refresh or jump to today when logging from Coach.
+- **Guardrail:**
+  - Stamp `slot` (`breakfast`/`lunch`/`snack`/`dinner`) and `time` on every new `log.extras` entry (`parseVoiceOrText`, `logCatalogItems`, `addSuggestedLog`) and keep `#picker-slot` + `#el-slot` intact.
+  - Keep `<!--LOG:...-->` stripped inside `renderMarkdown()` and parsed inside `extractLogSuggestion()`, preserving `+ Add to Log` (`.log-cta-btn`) and live two-way sync status (`Removed from Log` / `Synced`).
+  - Keep `selectedDateISO = todayISO()` when logging from Coach and keep passive pull-to-refresh (`#ptr-bar`, `refreshTodayData`) on `#scroll-area`.
+
 ---
 
 ## Domain & Security Rules
