@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 15,
-  "bundleName": "1.6.4",
+  "bundleVersion": 16,
+  "bundleName": "1.6.5",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "fb0e5de49715772ef29757700c0793ea8de97e1dff4797ea83d82df6aea4dd96",
-  "releaseNotes": "v1.6.4 (OTA #15): Past-date logging support in Coach! Say \"kal ice cream khayi\" / \"yesterday\" / any date and Coach now targets the exact date instead of forcing today. Adds Today/Yesterday + date picker right inside the + Add to Log card, updates receipt labels with the logged date, and separates food vs habit Undo dates."
+  "sha256": "68979d627a8fd115f0a94ec48e2e5016fa7d1fdc5c84cfb410c27ce1e52b54ff",
+  "releaseNotes": "v1.6.5 (OTA #16): Always show Breakfast, Lunch, Snack & Dinner editorial cards on Dashboard with per-slot + quick-add buttons, one-tap Brkfst/Lunch/Snack/Dinner move pills on legacy unsorted items (so you can clearly separate Lunch rice vs Dinner rice), and daily protein target updated from 110g to 80g (with auto-migration & live protein graph sync)."
 }

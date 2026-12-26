@@ -701,6 +701,32 @@
       font-size: 10.5px; font-weight: 700; color: var(--accent);
       background: var(--accent-soft); padding: 1px 6.5px; border-radius: 999px; line-height: 1.3; white-space: nowrap;
     }
+    .mg-right-row { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .mg-add-btn {
+      width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
+      border: 1px solid var(--hairline); background: var(--surface); color: var(--text);
+      font-size: 17px; font-weight: 600; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .mg-add-btn:active { transform: scale(0.90); background: var(--accent-soft); color: var(--accent); }
+    .mg-add-btn.breakfast { color: #FBBF24; border-color: rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.10); }
+    .mg-add-btn.lunch { color: #34D399; border-color: rgba(52, 211, 153, 0.28); background: rgba(52, 211, 153, 0.10); }
+    .mg-add-btn.snack { color: #FB923C; border-color: rgba(251, 146, 60, 0.28); background: rgba(251, 146, 60, 0.10); }
+    .mg-add-btn.dinner { color: #818CF8; border-color: rgba(129, 140, 248, 0.28); background: rgba(129, 140, 248, 0.10); }
+    html:not(.dark) .mg-add-btn.breakfast { color: #B45309; }
+    html:not(.dark) .mg-add-btn.lunch { color: #047857; }
+    html:not(.dark) .mg-add-btn.snack { color: #C2410C; }
+    html:not(.dark) .mg-add-btn.dinner { color: #4338CA; }
+    .meal-grp.is-empty .meal-grp-head { padding: 10px 14px; }
+    .meal-grp.is-empty .mg-name { color: var(--text-2); font-size: 13px; }
+    .qa-slot-row { display: flex; gap: 5px; margin-top: 6px; align-items: center; }
+    .qa-slot-lbl { font-size: 10px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+    .qa-slot-btn {
+      border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text-2);
+      border-radius: 7px; padding: 2.5px 7.5px; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .qa-slot-btn:active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
     /* Protein Deficiency Tracker Card (Progress tab) */
     .pro-card {
@@ -865,7 +891,7 @@
           <div class="macro-grid">
             <div class="macro-cell c-pro">
               <div class="macro-lbl-row"><span class="m-dot pro"></span><span class="macro-lbl">Protein</span></div>
-              <div class="macro-val num" id="m-pro">0 <span>/ 110g</span></div>
+              <div class="macro-val num" id="m-pro">0 <span>/ 80g</span></div>
               <div class="thin-bar"><div id="b-pro" class="thin-fill pro" style="width:0%;"></div></div>
             </div>
             <div class="macro-cell c-wat">
@@ -1113,7 +1139,7 @@
           <div class="grow" style="min-width:0;">
             <div style="font-size:16px; font-weight:700;" id="prof-name">PG FitCoach</div>
             <div class="xs muted num" id="prof-meta">24M · 5'11" · 90.0 → 76 kg</div>
-            <div class="xxs muted num" style="margin-top:3px;" id="prof-targets">1,800 kcal · 110g protein</div>
+            <div class="xxs muted num" style="margin-top:3px;" id="prof-targets">1,800 kcal · 80g protein</div>
           </div>
           <button type="button" id="btn-edit-profile" class="btn btn-sm">Edit</button>
         </div>
@@ -1508,8 +1534,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.4', versionCode: 10, bundleVersion: 15, bundleName: '1.6.4', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.4', versionCode: 10, bundleVersion: 15, bundleName: '1.6.4', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.5', versionCode: 10, bundleVersion: 16, bundleName: '1.6.5', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.5', versionCode: 10, bundleVersion: 16, bundleName: '1.6.5', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1583,11 +1609,11 @@
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-26.2',
+        configVersion: '2026-12-26.3',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
-        targets: { calories: 1800, protein: 110, waterL: 3.0, walkMin: 30 },
+        targets: { calories: 1800, protein: 80, waterL: 3.0, walkMin: 30 },
         weekPlan: {
-          mon: { alert: 'Catalog-matched total (~1,456 kcal + ~200 kcal PG oil buffer). Add 1 scoop whey or 3 egg whites for ~110g P.', meals: {
+          mon: { alert: 'Catalog-matched total (~1,456 kcal + ~200 kcal PG oil buffer). Hits 80g+ protein easily!', meals: {
             breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Sandwich + 3 eggs', hack: '2 slice PG sandwich (120g, less mayo) + 3 boiled eggs (2 whole, 1 white)', cal: 401, pro: 22 },
             lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya bowl + 2 eggs', hack: '50g dry mini soya chunks + 150g dahi + salad + 2 boiled eggs', cal: 446, pro: 45 },
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 apple or guava (~150g)', cal: 185, pro: 7 },
@@ -1781,6 +1807,9 @@
                   });
                 });
               }
+              if (p.config.targets && Number(p.config.targets.protein) === 110) {
+                p.config.targets.protein = 80;
+              }
               p.config.configVersion = fresh.configVersion;
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
             }
@@ -1825,7 +1854,7 @@
     function syncProteinHistory(onlyDateISO) {
       if (!state || !state.logs) return;
       if (!state.proteinHistory || typeof state.proteinHistory !== 'object') state.proteinHistory = {};
-      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 110);
+      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 80);
       const dates = onlyDateISO ? [onlyDateISO] : Object.keys(state.logs);
       const today = todayISO();
       dates.forEach(d => {
@@ -2178,32 +2207,40 @@
       };
 
       const eatenEl = document.getElementById('eaten-list');
-      if (!eatenEntries.length) {
-        eatenEl.innerHTML = `<div class="meal-grp"><div class="empty-log"><div class="empty-log-ico">${PLATE_SVG}</div><div class="empty-log-title">${isViewingToday ? 'Plate is empty so far' : 'No meals logged on this day'}</div><div class="empty-log-sub">${isViewingToday ? 'Tick a planned meal below, pick from Menu, or snap a photo in Coach.' : 'Nothing was recorded for this date.'}</div>${isViewingToday ? '<button type="button" id="btn-empty-log" class="btn btn-primary btn-sm" style="margin-top:4px; border-radius:999px; padding:7px 16px;">+ Log meal</button>' : ''}</div></div>`;
-        const eb = document.getElementById('btn-empty-log');
-        if (eb) eb.addEventListener('click', openMenuPicker);
-      } else {
-        eatenEl.innerHTML = SLOT_ORDER.map(sl => {
-          const items = eatenEntries.filter(en => en.slot === sl);
-          if (!items.length) return '';
-          const sCal = Math.round(items.reduce((s, it) => s + (Number(it.cal)||0), 0));
-          const sPro = Math.round(items.reduce((s, it) => s + (Number(it.pro)||0), 0) * 10) / 10;
-          const pctGoal = Math.min(100, Math.round((sCal / (t.calories || 1800)) * 100));
-          const slotSvg = SLOT_SVGS[sl] || SLOT_SVGS.other;
-          return `<div class="meal-grp">
-            <div class="meal-grp-head ${sl}">
-              <div class="meal-grp-title">
-                <div class="mg-ico ${sl}">${slotSvg}</div>
-                <div class="mg-meta">
-                  <span class="mg-name">${SLOT_LABELS[sl]}</span>
-                  <span class="mg-sub num">${items.length} ${items.length === 1 ? 'item' : 'items'} · ${pctGoal}% of goal</span>
-                </div>
-              </div>
-              <div class="mg-totals num">
-                <span class="mg-kcal">${sCal}<em>kcal</em></span>
-                <span class="mg-pro">${sPro}g P</span>
+      eatenEl.innerHTML = SLOT_ORDER.map(sl => {
+        const items = eatenEntries.filter(en => en.slot === sl);
+        if (sl === 'other' && !items.length) return '';
+        const isEmpty = !items.length;
+        const sCal = Math.round(items.reduce((s, it) => s + (Number(it.cal)||0), 0));
+        const sPro = Math.round(items.reduce((s, it) => s + (Number(it.pro)||0), 0) * 10) / 10;
+        const pctGoal = Math.min(100, Math.round((sCal / (t.calories || 1800)) * 100));
+        const slotSvg = SLOT_SVGS[sl] || SLOT_SVGS.other;
+        const titleLbl = sl === 'other' ? 'Unsorted (Tap meal to move)' : SLOT_LABELS[sl];
+        const subTxt = isEmpty
+          ? 'Nothing logged yet'
+          : (sl === 'other'
+            ? `${items.length} ${items.length === 1 ? 'item' : 'items'} · move to B / L / S / D`
+            : `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${pctGoal}% of goal`);
+        const addBtn = sl !== 'other'
+          ? `<button type="button" class="mg-add-btn ${sl}" data-slot-add="${sl}" aria-label="Add to ${SLOT_LABELS[sl]}">+</button>`
+          : '';
+        return `<div class="meal-grp ${isEmpty ? 'is-empty' : ''}">
+          <div class="meal-grp-head ${sl}">
+            <div class="meal-grp-title">
+              <div class="mg-ico ${sl}">${slotSvg}</div>
+              <div class="mg-meta">
+                <span class="mg-name">${titleLbl}</span>
+                <span class="mg-sub num">${subTxt}</span>
               </div>
             </div>
+            <div class="mg-right-row">
+              ${isEmpty
+                ? `<span class="xxs muted num" style="font-weight:600;">0 kcal</span>`
+                : `<div class="mg-totals num"><span class="mg-kcal">${sCal}<em>kcal</em></span><span class="mg-pro">${sPro}g P</span></div>`}
+              ${addBtn}
+            </div>
+          </div>
+          ${!isEmpty ? `
             <div class="mg-bar"><div class="mg-fill ${sl}" style="width:${pctGoal}%;"></div></div>
             <div class="meal-grp-body">
               ${items.map(en => {
@@ -2213,12 +2250,21 @@
                 if (en.time) chips.push(`<span class="fi-chip num">${esc(en.time)}</span>`);
                 chips.push(`<span class="fi-chip">${esc(sb.label)}</span>`);
                 if (en.kind === 'extra') chips.push(`<span class="fi-chip" title="Tap to edit">${EDIT_SVG} Edit</span>`);
+                const assignRow = (sl === 'other' && en.kind === 'extra')
+                  ? `<div class="qa-slot-row">
+                      <span class="qa-slot-lbl">Move:</span>
+                      ${[['breakfast','Brkfst'],['lunch','Lunch'],['snack','Snack'],['dinner','Dinner']].map(([sk, slb]) =>
+                        `<button type="button" class="qa-slot-btn" data-move-uid="${esc(en.uid)}" data-move-slot="${sk}">${slb}</button>`
+                      ).join('')}
+                    </div>`
+                  : '';
                 return `
                 <div class="food-item">
                   <div class="fi-ico ${sb.cls}" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="cursor:pointer;">${sb.svg}</div>
                   <div class="fi-main" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}">
                     <div class="fi-name truncate">${esc(en.name)}</div>
                     <div class="fi-chips">${chips.join('')}</div>
+                    ${assignRow}
                   </div>
                   <div class="fi-macros num" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}">
                     <div class="fi-cal">${en.cal} kcal</div>
@@ -2227,42 +2273,51 @@
                   <button type="button" class="del-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:esc(en.uid)}" aria-label="Delete ${esc(en.name)}">${TRASH_SVG}</button>
                 </div>`;
               }).join('')}
-            </div>
-          </div>`;
-        }).join('');
-        eatenEl.querySelectorAll('[data-edit-kind]').forEach(el => el.addEventListener('click', () => {
-          if (el.dataset.editKind === 'extra') {
-            openEditLogged(el.dataset.editVal);
-          } else {
-            const sl = el.dataset.editVal;
-            if (sl === 'lunch' && !['sat','sun'].includes(activeDayKey) && log.lunchSwap) {
-              toast('Change swapped lunch in Planned Meals below');
-              return;
-            }
-            const m = state.config.weekPlan[activeDayKey].meals[sl];
-            document.getElementById('em-title').textContent = `Edit ${DAYS.find(x=>x.key===activeDayKey).full} ${sl}`;
-            document.getElementById('em-day').value = activeDayKey; document.getElementById('em-slot').value = sl;
-            document.getElementById('em-pg').value = m.pg; document.getElementById('em-hack').value = m.hack;
-            document.getElementById('em-cal').value = m.cal; document.getElementById('em-pro').value = m.pro;
-            openSheet('edit-sheet');
+            </div>` : ''}
+        </div>`;
+      }).join('');
+      eatenEl.querySelectorAll('[data-slot-add]').forEach(b => b.addEventListener('click', () => openMenuPicker(b.dataset.slotAdd)));
+      eatenEl.querySelectorAll('[data-move-uid]').forEach(b => b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const uid = b.dataset.moveUid, targetSlot = b.dataset.moveSlot;
+        const ex = (log.extras || []).find(e => e.uid === uid);
+        if (!ex) return;
+        ex.slot = targetSlot;
+        saveState(); renderToday();
+        toast(`Moved to ${SLOT_LABELS[targetSlot]}`);
+      }));
+      eatenEl.querySelectorAll('[data-edit-kind]').forEach(el => el.addEventListener('click', () => {
+        if (el.dataset.editKind === 'extra') {
+          openEditLogged(el.dataset.editVal);
+        } else {
+          const sl = el.dataset.editVal;
+          if (sl === 'lunch' && !['sat','sun'].includes(activeDayKey) && log.lunchSwap) {
+            toast('Change swapped lunch in Planned Meals below');
+            return;
           }
-        }));
-        eatenEl.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => {
-          if (b.dataset.ekind === 'meal') {
-            const sl = b.dataset.eval;
-            log.mealsDone[sl] = false;
-            saveState(); renderToday();
-            toast('Meal removed', () => { log.mealsDone[sl] = true; saveState(); renderToday(); });
-          } else {
-            const uid = b.dataset.eval;
-            const pos = (log.extras || []).findIndex(e => e.uid === uid);
-            if (pos === -1) return;
-            const removed = log.extras.splice(pos, 1)[0];
-            saveState(); renderToday();
-            toast(`Removed ${removed.name}`, () => { log.extras.splice(Math.min(pos, log.extras.length), 0, removed); saveState(); renderToday(); });
-          }
-        }));
-      }
+          const m = state.config.weekPlan[activeDayKey].meals[sl];
+          document.getElementById('em-title').textContent = `Edit ${DAYS.find(x=>x.key===activeDayKey).full} ${sl}`;
+          document.getElementById('em-day').value = activeDayKey; document.getElementById('em-slot').value = sl;
+          document.getElementById('em-pg').value = m.pg; document.getElementById('em-hack').value = m.hack;
+          document.getElementById('em-cal').value = m.cal; document.getElementById('em-pro').value = m.pro;
+          openSheet('edit-sheet');
+        }
+      }));
+      eatenEl.querySelectorAll('[data-ekind]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.ekind === 'meal') {
+          const sl = b.dataset.eval;
+          log.mealsDone[sl] = false;
+          saveState(); renderToday();
+          toast('Meal removed', () => { log.mealsDone[sl] = true; saveState(); renderToday(); });
+        } else {
+          const uid = b.dataset.eval;
+          const pos = (log.extras || []).findIndex(e => e.uid === uid);
+          if (pos === -1) return;
+          const removed = log.extras.splice(pos, 1)[0];
+          saveState(); renderToday();
+          toast(`Removed ${removed.name}`, () => { log.extras.splice(Math.min(pos, log.extras.length), 0, removed); saveState(); renderToday(); });
+        }
+      }));
 
       // SECTION 2: PLANNED MEALS
       document.getElementById('plan-sec-lbl').textContent = isViewingToday ? 'Planned Meals' : `${DAYS.find(d=>d.key===activeDayKey).full} Plan`;
@@ -2387,7 +2442,7 @@
     function renderProteinTracker() {
       syncProteinHistory();
       const hist = state.proteinHistory || {};
-      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 110);
+      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 80);
       const days = [];
       for (let i = proRange - 1; i >= 0; i--) {
         const iso = dateISOOffset(i);
@@ -2866,7 +2921,7 @@
         }
 
         // 3. Daily logs — push modified non-empty days (or previously synced days if cleared)
-        const curGoal = clampNum((state.config && state.config.targets && state.config.targets.protein) || 110, 1, 1000, 110);
+        const curGoal = clampNum((state.config && state.config.targets && state.config.targets.protein) || 80, 1, 1000, 80);
         const dayKeys = Object.keys(state.logs || {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
         const targetDays = forceAll ? dayKeys.slice(-60) : dayKeys.slice(-14);
         for (const d of targetDays) {
@@ -2877,7 +2932,7 @@
           const dk = weekdayKey(new Date(d + 'T12:00:00'));
           const t = totalsFor(dk, l);
           const pRec = state.proteinHistory && state.proteinHistory[d];
-          const pGoal = clampNum(pRec && pRec.goal ? pRec.goal : curGoal, 1, 1000, 110);
+          const pGoal = clampNum(pRec && pRec.goal ? pRec.goal : curGoal, 1, 1000, 80);
           const pro = clampNum(Math.round(t.pro * 10) / 10, 0, 1000, 0);
           const cal = clampNum(Math.round(t.cal), 0, 20000, 0);
           const deficit = clampNum(Math.round(Math.max(0, pGoal - pro) * 10) / 10, 0, 1000, 0);
@@ -3423,7 +3478,13 @@ HIDDEN LOG TAG RULE:
       }
     }
 
-    function openMenuPicker() { pickerQty = {}; pickerCat = 'all'; pickerSlot = defaultMealSlot(); document.getElementById('picker-search').value = ''; renderPicker(); openSheet('picker-sheet'); }
+    function openMenuPicker(explicitSlot) {
+      pickerQty = {}; pickerCat = 'all';
+      const valid = typeof explicitSlot === 'string' && ['breakfast','lunch','snack','dinner'].includes(explicitSlot);
+      pickerSlot = valid ? explicitSlot : defaultMealSlot();
+      document.getElementById('picker-search').value = '';
+      renderPicker(); openSheet('picker-sheet');
+    }
     function updatePickerSummary() {
       let c = 0, k = 0, p = 0;
       Object.entries(pickerQty).forEach(([id, qv]) => { const f = FOOD_CATALOG.find(x => x.id === id); if (f && qv > 0) { c += 1; k += f.cal * qv; p += f.pro * qv; } });
