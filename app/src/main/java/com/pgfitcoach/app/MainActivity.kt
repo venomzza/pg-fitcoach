@@ -46,12 +46,15 @@ class MainActivity : Activity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraFile: File? = null
     private var pendingVoiceLang: String = "en-IN"
+    private var lastPartialVoice: String = ""
+    private var voiceFallbackAttempted: Boolean = false
     private val imgExecutor = Executors.newSingleThreadExecutor()
 
     private companion object {
         const val REQ_FILE_CHOOSER = 1001
         const val REQ_CAMERA_CAPTURE = 1002
         const val REQ_GALLERY_PHOTO = 1003
+        const val REQ_VOICE_RECOGNIZE = 1004
         const val REQ_PERM_AUDIO = 2001
         const val REQ_PERM_CAMERA = 2002
     }
@@ -159,20 +162,22 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---- Native Speech-to-Text Voice Notes ----
+    // ---- Native Speech-to-Text Voice Notes (with Samsung/System Fallback) ----
 
     fun startNativeVoiceInput(langCode: String) {
         pendingVoiceLang = langCode
+        lastPartialVoice = ""
+        voiceFallbackAttempted = false
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_PERM_AUDIO)
             return
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            notifyVoiceState("error", "Speech recognition available nahi hai is phone pe — keyboard mic use kar sakta hai!")
+            launchSystemVoiceDialog(langCode)
             return
         }
         try {
-            stopNativeVoiceInput()
+            cancelVoiceRecognizer()
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
                 setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) {
@@ -185,30 +190,54 @@ class MainActivity : Activity() {
                         notifyVoiceState("processing", "Note kar raha hoon...")
                     }
                     override fun onError(error: Int) {
+                        val partial = lastPartialVoice.trim()
+                        if (partial.isNotEmpty() && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
+                            lastPartialVoice = ""
+                            cancelVoiceRecognizer()
+                            deliverVoiceResult(partial)
+                            return
+                        }
+                        val shouldFallback = error in setOf(
+                            SpeechRecognizer.ERROR_AUDIO,
+                            SpeechRecognizer.ERROR_SERVER,
+                            SpeechRecognizer.ERROR_CLIENT,
+                            SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
+                            SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+                            SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE,
+                            10 // ERROR_TOO_MANY_REQUESTS
+                        )
+                        if (shouldFallback && !voiceFallbackAttempted) {
+                            voiceFallbackAttempted = true
+                            cancelVoiceRecognizer()
+                            launchSystemVoiceDialog(pendingVoiceLang)
+                            return
+                        }
                         val msg = when (error) {
                             SpeechRecognizer.ERROR_NO_MATCH -> "Kuch sunai nahi diya, dubara bolo."
                             SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Aawaz nahi aayi, dubara mic dabao."
-                            SpeechRecognizer.ERROR_NETWORK -> "Internet slow hai voice ke liye."
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Internet slow hai voice ke liye."
                             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Mic permission allow karo."
                             else -> "Voice error ($error), dubara try karo."
                         }
+                        cancelVoiceRecognizer()
                         notifyVoiceState("error", msg)
                     }
                     override fun onResults(results: Bundle?) {
                         val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                        val text = matches?.firstOrNull().orEmpty()
-                        notifyVoiceState("idle", "")
-                        if (text.isNotBlank()) {
-                            val q = JSONObject.quote(text)
-                            webView.evaluateJavascript("window.__onVoiceResult && window.__onVoiceResult($q);", null)
-                        }
+                        val text = matches?.firstOrNull().orEmpty().ifBlank { lastPartialVoice }
+                        lastPartialVoice = ""
+                        cancelVoiceRecognizer()
+                        deliverVoiceResult(text)
                     }
                     override fun onPartialResults(partialResults: Bundle?) {
                         val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         val text = matches?.firstOrNull().orEmpty()
                         if (text.isNotBlank()) {
+                            lastPartialVoice = text
                             val q = JSONObject.quote(text)
-                            webView.evaluateJavascript("window.__onVoicePartial && window.__onVoicePartial($q);", null)
+                            runOnUiThread {
+                                webView.evaluateJavascript("window.__onVoicePartial && window.__onVoicePartial($q);", null)
+                            }
                         }
                     }
                     override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -217,22 +246,74 @@ class MainActivity : Activity() {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, langCode)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, langCode)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_PROMPT, "Bolo aaj kya khaya (e.g. 2 paratha aur 3 ande)")
             }
+            notifyVoiceState("listening", "Mic ready ho raha hai...")
             speechRecognizer?.startListening(intent)
-        } catch (e: Exception) {
-            notifyVoiceState("error", "Mic start failed: ${e.message}")
+        } catch (_: Exception) {
+            voiceFallbackAttempted = true
+            cancelVoiceRecognizer()
+            launchSystemVoiceDialog(langCode)
+        }
+    }
+
+    private fun launchSystemVoiceDialog(langCode: String) {
+        try {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, langCode)
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Bolo aaj kya khaya (e.g. 2 paratha aur 3 ande)")
+            }
+            notifyVoiceState("idle", "")
+            startActivityForResult(intent, REQ_VOICE_RECOGNIZE)
+        } catch (_: Exception) {
+            notifyVoiceState("error", "Is phone pe Google/System voice service nahi mili — keyboard mic use karo!")
+        }
+    }
+
+    /** Called when user taps Stop: finalize listening so onResults delivers spoken words. */
+    fun finishNativeVoiceInput() {
+        val sr = speechRecognizer
+        if (sr == null) {
+            val partial = lastPartialVoice.trim()
+            lastPartialVoice = ""
+            if (partial.isNotEmpty()) deliverVoiceResult(partial) else notifyVoiceState("idle", "")
+            return
+        }
+        try {
+            notifyVoiceState("processing", "Note kar raha hoon...")
+            sr.stopListening()
+        } catch (_: Exception) {
+            val partial = lastPartialVoice.trim()
+            lastPartialVoice = ""
+            cancelVoiceRecognizer()
+            if (partial.isNotEmpty()) deliverVoiceResult(partial) else notifyVoiceState("idle", "")
         }
     }
 
     fun stopNativeVoiceInput() {
+        cancelVoiceRecognizer()
+    }
+
+    private fun cancelVoiceRecognizer() {
         try {
-            speechRecognizer?.stopListening()
             speechRecognizer?.cancel()
             speechRecognizer?.destroy()
         } catch (_: Exception) {}
         speechRecognizer = null
+    }
+
+    private fun deliverVoiceResult(text: String) {
+        notifyVoiceState("idle", "")
+        if (text.isNotBlank()) {
+            val q = JSONObject.quote(text.trim())
+            runOnUiThread {
+                webView.evaluateJavascript("window.__onVoiceResult && window.__onVoiceResult($q);", null)
+            }
+        }
     }
 
     private fun notifyVoiceState(state: String, msg: String) {
@@ -386,6 +467,16 @@ class MainActivity : Activity() {
             REQ_GALLERY_PHOTO -> {
                 if (resultCode == RESULT_OK && data?.data != null) {
                     processPhotoUri(data.data!!)
+                }
+            }
+            REQ_VOICE_RECOGNIZE -> {
+                if (resultCode == RESULT_OK && data != null) {
+                    val matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                    val text = matches?.firstOrNull().orEmpty()
+                    if (text.isNotBlank()) deliverVoiceResult(text)
+                    else notifyVoiceState("error", "Kuch sunai nahi diya, dubara bolo.")
+                } else {
+                    notifyVoiceState("idle", "")
                 }
             }
         }

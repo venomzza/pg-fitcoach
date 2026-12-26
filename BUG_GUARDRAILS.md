@@ -76,6 +76,17 @@
 - **Guardrail:**
   - Keep `WindowInsetsCompat` system-bar padding listener in `MainActivity.kt`.
 
+### BUG-010 — Coach Voice/Audio Failed on Samsung & Stop Discarded Speech (`v1.1.0–1.5.4` → fixed in `v1.5.5`)
+- **Symptom:** Tapping the Coach mic / Quick Voice action failed silently or errored on Samsung/Android 14–15, and tapping Stop discarded what was spoken.
+- **Root Cause:**
+  1. `AndroidManifest.xml` lacked `<intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>` package visibility query.
+  2. `MainActivity.kt` had no fallback to the system voice popup (`RecognizerIntent.ACTION_RECOGNIZE_SPEECH`) when inline `SpeechRecognizer` failed (`ERROR_CLIENT`, `ERROR_RECOGNIZER_BUSY`, `ERROR_LANGUAGE_UNAVAILABLE`, `ERROR_SERVER`, etc.).
+  3. `stopNativeVoiceInput()` called `cancel()` + `destroy()` immediately instead of `stopListening()`, throwing away spoken words instead of finalizing `onResults()`.
+- **Guardrail:**
+  - Keep `<action android:name="android.speech.action.RECOGNIZE_SPEECH" />` in `AndroidManifest.xml`.
+  - Keep `launchSystemVoiceDialog()` + `REQ_VOICE_RECOGNIZE` fallback, `lastPartialVoice` preservation, and `finishNativeVoiceInput()` (called by `WebAppBridge.stopVoiceInput()`).
+  - Never call `cancel()`/`destroy()` directly in response to the user tapping Stop.
+
 ---
 
 ## Domain & Security Rules

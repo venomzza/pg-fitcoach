@@ -145,6 +145,23 @@ def check_native_files():
     else:
         fail("BUG-009 Missing WindowInsetsCompat padding in MainActivity.kt")
 
+    # BUG-010: Voice recognition manifest query, system dialog fallback, non-destructive Stop
+    manifest = (ROOT / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
+    if "android.speech.action.RECOGNIZE_SPEECH" in manifest:
+        ok("BUG-010 AndroidManifest.xml includes RECOGNIZE_SPEECH query")
+    else:
+        fail("BUG-010 Missing RECOGNIZE_SPEECH intent query in AndroidManifest.xml")
+
+    if "launchSystemVoiceDialog" in main_kt and "REQ_VOICE_RECOGNIZE" in main_kt and "finishNativeVoiceInput" in main_kt:
+        ok("BUG-010 MainActivity.kt has system voice fallback & non-destructive Stop")
+    else:
+        fail("BUG-010 Missing voice fallback or finishNativeVoiceInput in MainActivity.kt")
+
+    if "activity.finishNativeVoiceInput()" in bridge:
+        ok("BUG-010 WebAppBridge.stopVoiceInput calls finishNativeVoiceInput()")
+    else:
+        fail("BUG-010 WebAppBridge.stopVoiceInput must call finishNativeVoiceInput()")
+
 
 def check_secrets():
     pat = re.compile(r"AIza[0-9A-Za-z_\-]{30,}")

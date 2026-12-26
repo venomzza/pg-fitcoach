@@ -121,7 +121,7 @@ class WebAppBridge(
     @JavascriptInterface
     fun stopVoiceInput() {
         activity.runOnUiThread {
-            activity.stopNativeVoiceInput()
+            activity.finishNativeVoiceInput()
         }
     }
 

@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.5.3",
-  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.3.apk",
-  "sha256": "c31bc6b44110930bf55a8b09607485304f7cffad1619ca06f402332bcfa0b0f3",
-  "releaseNotes": "Coach AI Reliability (v1.5.3):\n• Automatic Gemini fallback chain (gemini-helium → 3.5-flash-lite → 4-hydrogen → 3.1-flash-lite) when HTTP 503/429/timeout spikes happen\n• One-tap Retry AI button on failed replies (no need to re-upload photo)\n• Fixed misleading 'Add Gemini key' message during temporary server spikes\n• Added + Poha & + Fried Rice photo quick-tags"
+  "versionCode": 10,
+  "versionName": "1.5.5",
+  "apkUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/releases/PGFitCoach-v1.5.5.apk",
+  "sha256": "930eb587394efbed29802c40b014788c435daff6d84e6ea8ed75a31f2a6c58b2",
+  "releaseNotes": "Coach Audio & Stability (v1.5.5):\n• Fixed Coach voice notes on Samsung / Android 14–15 with automatic system voice popup fallback (RecognizerIntent.ACTION_RECOGNIZE_SPEECH)\n• Added RECOGNIZE_SPEECH package visibility query in AndroidManifest.xml\n• Fixed Stop button discarding spoken words (now calls stopListening() + keeps partial speech backup)\n• Includes all v1.5.4 Calorie Counter, dustbin delete, instant meal tick, Weekend menu & Gemini fallback fixes"
 }

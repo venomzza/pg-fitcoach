@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 6,
-  "bundleName": "1.5.4",
+  "bundleVersion": 7,
+  "bundleName": "1.5.5",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "750b734fb8e9581179f4c96ceec23e338eac7d935a77f48072eec9ff0e2afde9",
-  "releaseNotes": "Calorie Counter & Today fixes (v1.5.4): Fixed critical renderToday crash where m-carbs/m-fats IDs were wiped on first render — removing food now deducts calories immediately and Planned Meals tick instantaneously without restarting! Replaced faint cross with a visible red dustbin button, added uid-based duplicate removal, kcal over label, and bigger tick tap area."
+  "sha256": "60fb51e9dbaa58d79921f9ab5227262adf8597fc64b32589c7e1d448559ec615",
+  "releaseNotes": "Voice/Audio UX update (v1.5.5): Keeps voice bar in processing state on Stop so final transcript arrives cleanly. (Install APK v1.5.5 for Samsung/Android 14–15 system voice dialog fallback, manifest speech query, and non-destructive Stop fix!)"
 }

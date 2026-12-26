@@ -978,8 +978,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.3', versionCode: 9, bundleVersion: 0, bundleName: '1.5.3', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.3', versionCode: 9, bundleVersion: 0, bundleName: '1.5.3', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.5.5', versionCode: 10, bundleVersion: 0, bundleName: '1.5.5', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.5.5', versionCode: 10, bundleVersion: 0, bundleName: '1.5.5', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1937,7 +1937,16 @@ Keep replies concise, structured with short bullets and **bold** numbers (max 5-
       document.getElementById('btn-voice-lang').textContent = lang.toUpperCase();
       if (hasNative()) window.AndroidBridge.startVoiceInput(lang); else toast('Voice works in Android app');
     }
-    function stopVoice() { if (hasNative()) window.AndroidBridge.stopVoiceInput(); window.__onVoiceState('idle',''); }
+    function stopVoice() {
+      if (hasNative()) {
+        window.__onVoiceState('processing', 'Note kar raha hoon...');
+        window.AndroidBridge.stopVoiceInput();
+        clearTimeout(stopVoice._t);
+        stopVoice._t = setTimeout(() => { if (voiceActive) window.__onVoiceState('idle', ''); }, 3500);
+      } else {
+        window.__onVoiceState('idle', '');
+      }
+    }
     function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
 
