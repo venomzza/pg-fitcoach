@@ -341,18 +341,28 @@
     .x-btn:active { background: var(--surface-2); color: var(--danger); }
 
     .del-btn {
-      border: 1px solid transparent; background: var(--danger-soft); color: var(--danger);
-      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.22); background: rgba(251, 113, 133, 0.08); color: var(--danger);
+      width: 34px; height: 34px; border-radius: 999px;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-      -webkit-tap-highlight-color: transparent; transition: transform 0.1s, opacity 0.1s;
+      -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, background 0.12s ease;
     }
-    .del-btn:active { transform: scale(0.92); opacity: 0.85; }
-    .del-btn svg { width: 16px; height: 16px; display: block; }
+    html:not(.dark) .del-btn { border-color: rgba(220, 38, 38, 0.20); background: rgba(220, 38, 38, 0.06); }
+    .del-btn:active { transform: scale(0.90); background: var(--danger-soft); }
+    .del-btn svg { width: 15px; height: 15px; display: block; }
 
     .empty-log {
-      padding: 20px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 26px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
       font-size: 13px; color: var(--muted);
     }
+    .empty-log-ico {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+    }
+    .empty-log-ico svg { width: 21px; height: 21px; display: block; }
+    .empty-log-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .empty-log-sub { font-size: 12px; color: var(--muted); max-width: 240px; line-height: 1.4; margin-top: -5px; }
 
     .quiet-note {
       display: flex; align-items: flex-start; gap: 9px; padding: 2px 4px;
@@ -431,9 +441,9 @@
       font-size: 13.5px; line-height: 1.56; word-break: break-word; overflow-wrap: anywhere;
     }
     .bubble.user {
-      background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+      background: linear-gradient(135deg, #047857 0%, #059669 100%);
       color: #FFFFFF; border-bottom-right-radius: 5px;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.30);
     }
     .bubble.bot {
       background: var(--bot-bubble); border: 1px solid var(--hairline);
@@ -595,25 +605,162 @@
     .ptr-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
     .ptr-bar.syncing .ptr-dot { animation: pulse 0.8s infinite; }
 
-    /* Grouped meal sections in Aaj Kya Khaya */
-    .meal-grp-stack { display: flex; flex-direction: column; gap: 12px; }
+    /* Premium Editorial Meal Journal Cards (Aaj Kya Khaya) */
+    .meal-grp-stack { display: flex; flex-direction: column; gap: 14px; }
     .meal-grp {
       background: var(--surface); border: 1px solid var(--hairline);
-      border-top-color: var(--top-sheen); border-radius: 20px; overflow: hidden;
+      border-top-color: var(--top-sheen); border-radius: 22px; overflow: hidden;
       box-shadow: var(--card-shadow);
     }
     .meal-grp-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 15px; background: var(--surface-2); border-bottom: 1px solid var(--hairline);
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px 11px; position: relative;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.09) 0%, transparent 100%);
     }
-    .meal-grp-title { display: inline-flex; align-items: center; gap: 7px; }
-    .slot-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
-    .slot-dot.breakfast { background: #FBBF24; box-shadow: 0 0 6px rgba(251,191,36,0.55); }
-    .slot-dot.lunch { background: #34D399; box-shadow: 0 0 6px rgba(52,211,153,0.55); }
-    .slot-dot.snack { background: #FB923C; box-shadow: 0 0 6px rgba(251,146,60,0.55); }
-    .slot-dot.dinner { background: #818CF8; box-shadow: 0 0 6px rgba(129,140,248,0.55); }
-    .meal-grp-head span:last-child { color: var(--text-2); letter-spacing: 0.01em; text-transform: none; font-weight: 700; }
+    .meal-grp-head.breakfast { background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(245, 158, 11, 0.03) 68%, transparent 100%); }
+    .meal-grp-head.lunch { background: linear-gradient(135deg, rgba(52, 211, 153, 0.14) 0%, rgba(16, 185, 129, 0.03) 68%, transparent 100%); }
+    .meal-grp-head.snack { background: linear-gradient(135deg, rgba(251, 146, 60, 0.14) 0%, rgba(249, 115, 22, 0.03) 68%, transparent 100%); }
+    .meal-grp-head.dinner { background: linear-gradient(135deg, rgba(129, 140, 248, 0.15) 0%, rgba(99, 102, 241, 0.03) 68%, transparent 100%); }
+    html:not(.dark) .meal-grp-head.breakfast { background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(254, 243, 199, 0.25) 65%, #FFFFFF 100%); }
+    html:not(.dark) .meal-grp-head.lunch { background: linear-gradient(135deg, rgba(16, 185, 129, 0.11) 0%, rgba(209, 250, 229, 0.25) 65%, #FFFFFF 100%); }
+    html:not(.dark) .meal-grp-head.snack { background: linear-gradient(135deg, rgba(249, 115, 22, 0.11) 0%, rgba(255, 237, 213, 0.25) 65%, #FFFFFF 100%); }
+    html:not(.dark) .meal-grp-head.dinner { background: linear-gradient(135deg, rgba(99, 102, 241, 0.11) 0%, rgba(224, 231, 255, 0.25) 65%, #FFFFFF 100%); }
+
+    .meal-grp-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mg-ico {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--hairline);
+    }
+    .mg-ico svg { width: 17px; height: 17px; display: block; }
+    .mg-ico.breakfast { background: rgba(251, 191, 36, 0.16); color: #FBBF24; border-color: rgba(251, 191, 36, 0.28); }
+    .mg-ico.lunch { background: rgba(52, 211, 153, 0.16); color: #34D399; border-color: rgba(52, 211, 153, 0.28); }
+    .mg-ico.snack { background: rgba(251, 146, 60, 0.16); color: #FB923C; border-color: rgba(251, 146, 60, 0.28); }
+    .mg-ico.dinner { background: rgba(129, 140, 248, 0.16); color: #818CF8; border-color: rgba(129, 140, 248, 0.28); }
+    html:not(.dark) .mg-ico.breakfast { color: #B45309; background: rgba(245, 158, 11, 0.13); border-color: rgba(217, 119, 6, 0.20); }
+    html:not(.dark) .mg-ico.lunch { color: #047857; background: rgba(16, 185, 129, 0.13); border-color: rgba(5, 150, 105, 0.20); }
+    html:not(.dark) .mg-ico.snack { color: #C2410C; background: rgba(249, 115, 22, 0.12); border-color: rgba(234, 88, 12, 0.20); }
+    html:not(.dark) .mg-ico.dinner { color: #4338CA; background: rgba(99, 102, 241, 0.12); border-color: rgba(79, 70, 229, 0.20); }
+
+    .mg-meta { display: flex; flex-direction: column; min-width: 0; }
+    .mg-name { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; line-height: 1.2; }
+    .mg-sub { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.15; }
+    .mg-totals { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .mg-kcal { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; line-height: 1.15; }
+    .mg-kcal em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+    .mg-pro {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 1.5px 7px; border-radius: 999px; line-height: 1.3;
+    }
+
+    .mg-bar { height: 2.5px; width: 100%; background: var(--ring-track); overflow: hidden; }
+    .mg-fill { height: 100%; border-radius: 0 999px 999px 0; background: var(--muted); transition: width 0.3s ease; }
+    .mg-fill.breakfast { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+    .mg-fill.lunch { background: linear-gradient(90deg, #059669, #34D399); }
+    .mg-fill.snack { background: linear-gradient(90deg, #EA580C, #FB923C); }
+    .mg-fill.dinner { background: linear-gradient(90deg, #6366F1, #818CF8); }
+
+    .meal-grp-body { display: flex; flex-direction: column; }
+    .food-item {
+      display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+      position: relative; transition: background 0.14s ease;
+    }
+    .food-item + .food-item::before {
+      content: ""; position: absolute; top: 0; left: 61px; right: 14px;
+      height: 1px; background: var(--hairline);
+    }
+    .food-item:active { background: var(--surface-2); }
+
+    .fi-ico {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-2); color: var(--text-2);
+      border: 1px solid var(--hairline);
+    }
+    .fi-ico svg { width: 16px; height: 16px; display: block; }
+    .fi-ico.src-planned { background: rgba(52, 211, 153, 0.10); color: var(--accent); border-color: rgba(52, 211, 153, 0.18); }
+    .fi-ico.src-photo { background: rgba(167, 139, 250, 0.12); color: var(--violet); border-color: rgba(167, 139, 250, 0.22); }
+    .fi-ico.src-coach { background: rgba(56, 189, 248, 0.12); color: var(--water); border-color: rgba(56, 189, 248, 0.22); }
+    .fi-ico.src-menu { background: rgba(251, 191, 36, 0.11); color: var(--amber); border-color: rgba(251, 191, 36, 0.20); }
+
+    .fi-main { flex: 1; min-width: 0; cursor: pointer; }
+    .fi-name { font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; line-height: 1.25; }
+    .fi-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .fi-chip {
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      background: var(--surface-2); padding: 1.5px 6.5px; border-radius: 6px;
+      line-height: 1.3; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .fi-chip.wt { color: var(--text-2); }
+    .fi-chip svg { width: 10px; height: 10px; opacity: 0.8; }
+
+    .fi-macros { text-align: right; flex-shrink: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .fi-cal { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; }
+    .fi-pro {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 1px 6.5px; border-radius: 999px; line-height: 1.3; white-space: nowrap;
+    }
+
+    /* Protein Deficiency Tracker Card (Progress tab) */
+    .pro-card {
+      background: var(--surface); border: 1px solid var(--hairline);
+      border-top-color: var(--top-sheen); border-radius: 22px; padding: 16px;
+      box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 13px;
+    }
+    .pro-range {
+      display: inline-flex; background: var(--surface-2); padding: 2.5px; border-radius: 10px; gap: 2px;
+      border: 1px solid var(--hairline);
+    }
+    .pro-rbtn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .pro-rbtn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+    .pro-kpis {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 14px; padding: 10px 4px;
+    }
+    .pro-kpi { text-align: center; border-right: 1px solid var(--hairline); padding: 0 3px; }
+    .pro-kpi:last-child { border-right: none; }
+    .pro-kpi-k { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .pro-kpi-v { font-size: 13.5px; font-weight: 800; margin-top: 3px; color: var(--text); letter-spacing: -0.01em; }
+    .pro-kpi-v.bad { color: var(--danger); }
+    .pro-kpi-v.ok { color: var(--accent); }
+    .pro-chart-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, rgba(148,163,184,0.04) 0%, transparent 100%);
+      border: 1px solid var(--hairline); border-radius: 15px; padding: 10px 8px 6px;
+    }
+    .pro-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .pro-leg-it { display: inline-flex; align-items: center; gap: 5px; }
+    .pro-leg-dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+    .pro-leg-dot.gap { border: 1.5px dashed var(--danger); background: rgba(251,113,133,0.14); }
+    .pro-inspector {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--hairline);
+    }
+    .pro-insp-btn {
+      border: 1px solid var(--hairline); background: var(--surface); color: var(--accent);
+      border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .pro-hist-row {
+      display: flex; align-items: center; gap: 11px; padding: 11px 14px; cursor: pointer;
+      position: relative; transition: background 0.14s ease;
+    }
+    .pro-hist-row + .pro-hist-row::before {
+      content: ""; position: absolute; top: 0; left: 14px; right: 14px;
+      height: 1px; background: var(--hairline);
+    }
+    .pro-hist-row:active { background: var(--surface-2); }
+    .pro-h-bar { width: 100%; height: 4px; border-radius: 999px; background: var(--ring-track); overflow: hidden; margin-top: 5px; }
+    .pro-h-fill { height: 100%; border-radius: 999px; }
+    .pro-pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+    .pro-pill.hit { background: var(--accent-soft); color: var(--accent); }
+    .pro-pill.mid { background: var(--amber-soft); color: var(--amber); }
+    .pro-pill.bad { background: var(--danger-soft); color: var(--danger); }
 
     /* One-tap Add to Log card inside Coach chat */
     .log-cta {
@@ -878,6 +1025,47 @@
             <div class="stat-cell"><div class="stat-k">Walk</div><div id="wk-tot-walk" class="stat-v">0m</div></div>
             <div class="stat-cell"><div class="stat-k">Days</div><div id="wk-days-cnt" class="stat-v">0/7</div></div>
           </div>
+        </div>
+        <!-- Protein Intake & Deficiency Graph (persisted in state.proteinHistory) -->
+        <div class="pro-card" id="pro-card">
+          <div class="row between" style="gap:8px;">
+            <div>
+              <div class="eyebrow" style="color:var(--accent);">PROTEIN DEFICIENCY</div>
+              <div class="sm bold" style="font-size:15px; margin-top:1px;">Intake vs Target</div>
+            </div>
+            <div class="pro-range" id="pro-range-seg">
+              <button type="button" class="pro-rbtn active" data-prange="7">7D</button>
+              <button type="button" class="pro-rbtn" data-prange="14">14D</button>
+              <button type="button" class="pro-rbtn" data-prange="30">30D</button>
+            </div>
+          </div>
+          <div class="pro-kpis num">
+            <div class="pro-kpi"><div class="pro-kpi-k">Avg / day</div><div id="pro-avg" class="pro-kpi-v">0g</div></div>
+            <div class="pro-kpi"><div class="pro-kpi-k">Hit Days</div><div id="pro-hit" class="pro-kpi-v ok">0</div></div>
+            <div class="pro-kpi"><div class="pro-kpi-k">Short Days</div><div id="pro-short" class="pro-kpi-v bad">0</div></div>
+            <div class="pro-kpi"><div class="pro-kpi-k">Deficit</div><div id="pro-def-tot" class="pro-kpi-v bad">0g</div></div>
+          </div>
+          <div class="pro-chart-wrap" id="pro-chart"></div>
+          <div class="pro-legend">
+            <span class="pro-leg-it"><span class="pro-leg-dot" style="background:var(--accent);"></span>Goal hit</span>
+            <span class="pro-leg-it"><span class="pro-leg-dot" style="background:var(--amber);"></span>70–99%</span>
+            <span class="pro-leg-it"><span class="pro-leg-dot" style="background:var(--danger);"></span>&lt;70%</span>
+            <span class="pro-leg-it"><span class="pro-leg-dot gap"></span>Shortfall gap</span>
+          </div>
+          <div class="pro-inspector" id="pro-inspector">
+            <div style="min-width:0;">
+              <div class="xxs muted bold" id="pro-insp-date">Tap a bar to inspect</div>
+              <div class="xs bold num" id="pro-insp-val" style="margin-top:2px;">—</div>
+            </div>
+            <button type="button" id="pro-insp-open" class="pro-insp-btn hidden">Open day →</button>
+          </div>
+        </div>
+        <div>
+          <div class="sec-head">
+            <span class="sec-lbl">Protein Deficiency Log</span>
+            <span class="xxs muted num" id="pro-hist-summary">0 days stored</span>
+          </div>
+          <div class="meal-grp" id="pro-hist"></div>
         </div>
         <form id="wt-form" class="card col" style="gap:10px;">
           <div class="row" style="align-items:flex-end;">
@@ -1261,8 +1449,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.0', versionCode: 10, bundleVersion: 11, bundleName: '1.6.0', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.0', versionCode: 10, bundleVersion: 11, bundleName: '1.6.0', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.1', versionCode: 10, bundleVersion: 12, bundleName: '1.6.1', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.1', versionCode: 10, bundleVersion: 12, bundleName: '1.6.1', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1499,6 +1687,7 @@
             if (!p.coach) p.coach = { endpoint: '', messages: [] };
             if (!p.ota) p.ota = { url: '', lastChecked: null };
             if (!p.themeMode) p.themeMode = 'dark';
+            if (!p.proteinHistory || typeof p.proteinHistory !== 'object') p.proteinHistory = {};
             if (!Array.isArray(p.weights) || !p.weights.length) p.weights = [{ date: todayISO(), weight: 90, note: 'Day 1' }];
             const fresh = buildDefaultConfig();
             if (p.config.configVersion !== fresh.configVersion) {
@@ -1528,6 +1717,7 @@
       return {
         config: buildDefaultConfig(),
         logs: {},
+        proteinHistory: {},
         weights: [{ date: todayISO(), weight: 90.0, note: 'Starting weight' }],
         ota: { url: '', lastChecked: null },
         themeMode: 'dark',
@@ -1554,10 +1744,38 @@
     let pickerSlot = defaultMealSlot();
     let voiceActive = false;
     let pendingAiCalls = {};
+    let proRange = 7;
+    let proSelectedDate = todayISO();
     let timerTotalSec = 480, timerRemSec = 480, timerRunning = false, timerInterval = null, timerTitle = 'Soft Boiled Eggs';
+
+    function syncProteinHistory(onlyDateISO) {
+      if (!state || !state.logs) return;
+      if (!state.proteinHistory || typeof state.proteinHistory !== 'object') state.proteinHistory = {};
+      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 110);
+      const dates = onlyDateISO ? [onlyDateISO] : Object.keys(state.logs);
+      const today = todayISO();
+      dates.forEach(d => {
+        const l = state.logs[d];
+        if (!l) return;
+        const dk = weekdayKey(new Date(d + 'T12:00:00'));
+        const t = totalsFor(dk, l);
+        const hasFood = t.cal > 0 || t.pro > 0;
+        if (!hasFood) {
+          if (state.proteinHistory[d]) delete state.proteinHistory[d];
+          return;
+        }
+        const prev = state.proteinHistory[d];
+        const goal = (d === today || !prev || !prev.goal) ? curGoal : Number(prev.goal);
+        const eaten = Math.round(t.pro * 10) / 10;
+        const deficit = Math.max(0, Math.round((goal - eaten) * 10) / 10);
+        const surplus = Math.max(0, Math.round((eaten - goal) * 10) / 10);
+        state.proteinHistory[d] = { date: d, eaten, goal, deficit, surplus, cal: Math.round(t.cal), updatedAt: Date.now() };
+      });
+    }
 
     function saveState() {
       try {
+        syncProteinHistory();
         if (state && state.coach && Array.isArray(state.coach.messages)) {
           let photosSeen = 0;
           for (let i = state.coach.messages.length - 1; i >= 0; i--) {
@@ -1841,30 +2059,50 @@
       else qt.classList.add('hidden');
       document.getElementById('chk-nosugar').checked = !!log.noSugarDrink;
 
-      // SECTION 1: AAJ KYA KHAYA (Grouped by Breakfast / Lunch / Snack / Dinner!)
+      // SECTION 1: AAJ KYA KHAYA (Premium Editorial Meal Journal grouped by slot!)
       const eatenEntries = [];
       ['breakfast','lunch','snack','dinner'].forEach(sl => {
         if (log.mealsDone[sl]) {
           const m = getMealObj(activeDayKey, sl, log);
-          eatenEntries.push({ kind: 'meal', slot: sl, name: m.pg, meta: 'Planned meal', cal: Number(m.cal)||0, pro: Number(m.pro)||0 });
+          eatenEntries.push({ kind: 'meal', slot: sl, name: m.pg, grams: null, time: '', source: 'Planned', cal: Number(m.cal)||0, pro: Number(m.pro)||0 });
         }
       });
       (log.extras || []).forEach((ex, idx) => {
         if (!ex.uid) ex.uid = 'u_legacy_' + idx + '_' + (ex.name || '').slice(0, 8);
-        const subParts = [];
-        if (ex.grams) subParts.push(`~${Math.round(ex.grams)}g`);
-        if (ex.time) subParts.push(ex.time);
-        subParts.push(ex.source || 'Logged');
-        eatenEntries.push({ kind: 'extra', uid: ex.uid, slot: inferSlotFromExtra(ex), idx, name: ex.name, meta: subParts.join(' · '), cal: Number(ex.cal)||0, pro: Number(ex.pro)||0 });
+        eatenEntries.push({
+          kind: 'extra', uid: ex.uid, slot: inferSlotFromExtra(ex), idx, name: ex.name,
+          grams: ex.grams ? Math.round(ex.grams) : null,
+          time: ex.time || '',
+          source: ex.source || 'Logged',
+          cal: Number(ex.cal)||0, pro: Number(ex.pro)||0
+        });
       });
 
       document.getElementById('eaten-sec-lbl').textContent = isViewingToday ? 'Aaj Kya Khaya' : `Logged on ${selectedDateISO.slice(5)}`;
       document.getElementById('eaten-summary').textContent = eatenEntries.length ? `${eatenEntries.length} logged · ${tot.cal} kcal` : 'Nothing logged';
 
       const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+      const EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      const PLATE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+      const SLOT_SVGS = {
+        breakfast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M8 18a4 4 0 0 1 8 0"/></svg>',
+        lunch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        snack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        dinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>'
+      };
+      const sourceBadge = (src) => {
+        const s = String(src || '').toLowerCase();
+        if (s.includes('planned')) return { cls: 'src-planned', label: 'Planned', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>' };
+        if (s.includes('photo')) return { cls: 'src-photo', label: 'Photo AI', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' };
+        if (s.includes('coach') || s.includes('voice') || s.includes('ai')) return { cls: 'src-coach', label: src || 'Coach', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>' };
+        if (s.includes('menu') || s.includes('picker')) return { cls: 'src-menu', label: 'Menu', svg: PLATE_SVG };
+        return { cls: 'src-menu', label: src || 'Logged', svg: PLATE_SVG };
+      };
+
       const eatenEl = document.getElementById('eaten-list');
       if (!eatenEntries.length) {
-        eatenEl.innerHTML = `<div class="group"><div class="empty-log"><span>${isViewingToday ? 'Nothing logged yet today.' : 'No meals logged on this day.'}</span>${isViewingToday ? '<button type="button" id="btn-empty-log" class="btn btn-sm">+ Log meal</button>' : ''}</div></div>`;
+        eatenEl.innerHTML = `<div class="meal-grp"><div class="empty-log"><div class="empty-log-ico">${PLATE_SVG}</div><div class="empty-log-title">${isViewingToday ? 'Plate is empty so far' : 'No meals logged on this day'}</div><div class="empty-log-sub">${isViewingToday ? 'Tick a planned meal below, pick from Menu, or snap a photo in Coach.' : 'Nothing was recorded for this date.'}</div>${isViewingToday ? '<button type="button" id="btn-empty-log" class="btn btn-primary btn-sm" style="margin-top:4px; border-radius:999px; padding:7px 16px;">+ Log meal</button>' : ''}</div></div>`;
         const eb = document.getElementById('btn-empty-log');
         if (eb) eb.addEventListener('click', openMenuPicker);
       } else {
@@ -1873,23 +2111,46 @@
           if (!items.length) return '';
           const sCal = Math.round(items.reduce((s, it) => s + (Number(it.cal)||0), 0));
           const sPro = Math.round(items.reduce((s, it) => s + (Number(it.pro)||0), 0) * 10) / 10;
+          const pctGoal = Math.min(100, Math.round((sCal / (t.calories || 1800)) * 100));
+          const slotSvg = SLOT_SVGS[sl] || SLOT_SVGS.other;
           return `<div class="meal-grp">
-            <div class="meal-grp-head">
-              <span class="meal-grp-title"><span class="slot-dot ${sl}"></span>${SLOT_LABELS[sl]}</span>
-              <span class="num">${sCal} kcal · ${sPro}g P</span>
+            <div class="meal-grp-head ${sl}">
+              <div class="meal-grp-title">
+                <div class="mg-ico ${sl}">${slotSvg}</div>
+                <div class="mg-meta">
+                  <span class="mg-name">${SLOT_LABELS[sl]}</span>
+                  <span class="mg-sub num">${items.length} ${items.length === 1 ? 'item' : 'items'} · ${pctGoal}% of goal</span>
+                </div>
+              </div>
+              <div class="mg-totals num">
+                <span class="mg-kcal">${sCal}<em>kcal</em></span>
+                <span class="mg-pro">${sPro}g P</span>
+              </div>
             </div>
-            ${items.map(en => `
-              <div class="g-row">
-                <div class="grow" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="min-width:0; cursor:pointer;">
-                  <div class="row-title truncate">${esc(en.name)}</div>
-                  <div class="row-sub">${esc(en.meta)}${en.kind==='extra'?' · Tap to edit':''}</div>
-                </div>
-                <div class="row-macros num" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="cursor:pointer;">
-                  <div class="row-cal">${en.cal} kcal</div>
-                  <div class="row-pro">${en.pro}g P</div>
-                </div>
-                <button type="button" class="del-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:esc(en.uid)}" aria-label="Delete ${esc(en.name)}">${TRASH_SVG}</button>
-              </div>`).join('')}
+            <div class="mg-bar"><div class="mg-fill ${sl}" style="width:${pctGoal}%;"></div></div>
+            <div class="meal-grp-body">
+              ${items.map(en => {
+                const sb = sourceBadge(en.source);
+                const chips = [];
+                if (en.grams) chips.push(`<span class="fi-chip wt num">~${en.grams}g</span>`);
+                if (en.time) chips.push(`<span class="fi-chip num">${esc(en.time)}</span>`);
+                chips.push(`<span class="fi-chip">${esc(sb.label)}</span>`);
+                if (en.kind === 'extra') chips.push(`<span class="fi-chip" title="Tap to edit">${EDIT_SVG} Edit</span>`);
+                return `
+                <div class="food-item">
+                  <div class="fi-ico ${sb.cls}" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}" style="cursor:pointer;">${sb.svg}</div>
+                  <div class="fi-main" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}">
+                    <div class="fi-name truncate">${esc(en.name)}</div>
+                    <div class="fi-chips">${chips.join('')}</div>
+                  </div>
+                  <div class="fi-macros num" data-edit-kind="${en.kind}" data-edit-val="${en.kind==='meal'?en.slot:esc(en.uid)}">
+                    <div class="fi-cal">${en.cal} kcal</div>
+                    <div class="fi-pro">${en.pro}g P</div>
+                  </div>
+                  <button type="button" class="del-btn" data-ekind="${en.kind}" data-eval="${en.kind==='meal'?en.slot:esc(en.uid)}" aria-label="Delete ${esc(en.name)}">${TRASH_SVG}</button>
+                </div>`;
+              }).join('')}
+            </div>
           </div>`;
         }).join('');
         eatenEl.querySelectorAll('[data-edit-kind]').forEach(el => el.addEventListener('click', () => {
@@ -2046,7 +2307,170 @@
       }));
     }
 
+    function renderProteinTracker() {
+      syncProteinHistory();
+      const hist = state.proteinHistory || {};
+      const curGoal = Number((state.config && state.config.targets && state.config.targets.protein) || 110);
+      const days = [];
+      for (let i = proRange - 1; i >= 0; i--) {
+        const iso = dateISOOffset(i);
+        const rec = hist[iso];
+        const goal = rec ? Number(rec.goal) || curGoal : curGoal;
+        const eaten = rec ? Math.round((Number(rec.eaten) || 0) * 10) / 10 : 0;
+        const deficit = rec ? Math.max(0, Math.round((goal - eaten) * 10) / 10) : 0;
+        const surplus = rec ? Math.max(0, Math.round((eaten - goal) * 10) / 10) : 0;
+        const pct = goal > 0 ? Math.round((eaten / goal) * 100) : 0;
+        const dObj = new Date(iso + 'T12:00:00');
+        const wk = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dObj.getDay()];
+        days.push({ iso, wk, shortLbl: iso.slice(5), hasLog: !!rec, eaten, goal, deficit, surplus, pct });
+      }
+
+      document.querySelectorAll('#pro-range-seg [data-prange]').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.prange) === proRange);
+      });
+
+      const logged = days.filter(d => d.hasLog);
+      const hitDays = logged.filter(d => d.deficit <= 0).length;
+      const shortDays = logged.filter(d => d.deficit > 0).length;
+      const avgPro = logged.length ? Math.round(logged.reduce((s, d) => s + d.eaten, 0) / logged.length) : 0;
+      const totDef = Math.round(logged.reduce((s, d) => s + d.deficit, 0));
+
+      document.getElementById('pro-avg').textContent = logged.length ? `${avgPro}g` : '—';
+      document.getElementById('pro-hit').textContent = logged.length ? `${hitDays}` : '0';
+      document.getElementById('pro-short').textContent = logged.length ? `${shortDays}` : '0';
+      document.getElementById('pro-def-tot').textContent = totDef > 0 ? `-${totDef}g` : '0g';
+
+      const maxVal = Math.max(curGoal * 1.18, ...days.map(d => Math.max(d.eaten, d.goal)));
+      const slotW = proRange === 7 ? 56 : (proRange === 14 ? 32 : 20);
+      const gapW = proRange === 7 ? 12 : (proRange === 14 ? 8 : 5);
+      const pL = 36, pR = 14, pT = 18, pB = 28;
+      const innerW = days.length * slotW + (days.length - 1) * gapW;
+      const W = Math.max(320, pL + pR + innerW);
+      const H = 192, pH = H - pT - pB;
+      const yAt = v => pT + ((maxVal - Math.max(0, Math.min(maxVal, v))) / (maxVal || 1)) * pH;
+      const baseY = H - pB;
+      const goalY = yAt(curGoal);
+      const barW = proRange === 7 ? 32 : (proRange === 14 ? 20 : 12);
+
+      const selExists = days.some(d => d.iso === proSelectedDate);
+      if (!selExists) proSelectedDate = (logged.length ? logged[logged.length - 1].iso : todayISO());
+
+      const chartEl = document.getElementById('pro-chart');
+      const midTick = Math.round(curGoal / 2);
+      const barsSvg = days.map((d, i) => {
+        const cx = pL + i * (slotW + gapW) + slotW / 2;
+        const bx = cx - barW / 2;
+        const isSel = d.iso === proSelectedDate;
+        const fillId = d.deficit <= 0 ? 'url(#proHitG)' : (d.pct >= 70 ? 'url(#proMidG)' : 'url(#proBadG)');
+        const eY = yAt(d.eaten);
+        const eH = Math.max(d.eaten > 0 ? 4 : 0, baseY - eY);
+        const dGoalY = yAt(d.goal);
+        const defH = d.hasLog && d.deficit > 0 ? Math.max(3, eY - dGoalY) : 0;
+        const showLbl = proRange === 7 || (proRange === 14 && (i % 2 === 0 || i === days.length - 1)) || (proRange === 30 && (i % 5 === 0 || i === days.length - 1));
+        const valLbl = proRange === 7 && d.hasLog ? `<text x="${cx}" y="${Math.min(eY, dGoalY) - 5}" text-anchor="middle" fill="${d.deficit > 0 ? 'var(--danger)' : 'var(--accent)'}" font-size="9.5" font-weight="700">${d.deficit > 0 ? `-${Math.round(d.deficit)}` : `${Math.round(d.eaten)}g`}</text>` : '';
+        const xLbl = showLbl ? `<text x="${cx}" y="${H - 9}" text-anchor="middle" fill="${isSel ? 'var(--text)' : 'var(--muted)'}" font-size="9.5" font-weight="${isSel ? '700' : '600'}">${proRange === 7 ? d.wk : d.iso.slice(8)}</text>` : '';
+        const selRing = isSel ? `<rect x="${bx - 3.5}" y="${pT - 2}" width="${barW + 7}" height="${pH + 4}" rx="8" fill="rgba(52,211,153,0.08)" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="0.55"/>` : '';
+        if (!d.hasLog) {
+          return `<g data-pdate="${d.iso}" style="cursor:pointer;">
+            ${selRing}
+            <rect x="${bx}" y="${baseY - 6}" width="${barW}" height="6" rx="3" fill="var(--ring-track)"/>
+            ${xLbl}
+          </g>`;
+        }
+        return `<g data-pdate="${d.iso}" style="cursor:pointer;">
+          ${selRing}
+          ${defH > 0 ? `<rect x="${bx}" y="${dGoalY}" width="${barW}" height="${defH}" rx="4" fill="rgba(251,113,133,0.14)" stroke="var(--danger)" stroke-width="1" stroke-dasharray="2.5 2"/>` : ''}
+          <rect x="${bx}" y="${eY}" width="${barW}" height="${eH}" rx="${Math.min(6, barW / 2)}" fill="${fillId}"/>
+          ${valLbl}
+          ${xLbl}
+        </g>`;
+      }).join('');
+
+      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:${Math.min(W, 300)}px; height:auto; display:block;">
+        <defs>
+          <linearGradient id="proHitG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+          <linearGradient id="proMidG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#D97706"/></linearGradient>
+          <linearGradient id="proBadG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+        </defs>
+        <line x1="${pL}" y1="${baseY}" x2="${W - pR}" y2="${baseY}" stroke="var(--hairline)" stroke-width="1"/>
+        <line x1="${pL}" y1="${yAt(midTick)}" x2="${W - pR}" y2="${yAt(midTick)}" stroke="var(--hairline)" stroke-dasharray="2 3" stroke-width="0.9"/>
+        <text x="${pL - 6}" y="${yAt(midTick) + 3.5}" text-anchor="end" fill="var(--muted)" font-size="9.5">${midTick}g</text>
+        <text x="${pL - 6}" y="${baseY + 3.5}" text-anchor="end" fill="var(--muted)" font-size="9.5">0g</text>
+        ${barsSvg}
+        <line x1="${pL}" y1="${goalY}" x2="${W - pR}" y2="${goalY}" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="1.4" stroke-opacity="0.9"/>
+        <text x="${pL - 6}" y="${goalY + 3.5}" text-anchor="end" fill="var(--accent)" font-size="9.5" font-weight="700">${curGoal}g</text>
+      </svg>`;
+
+      chartEl.querySelectorAll('[data-pdate]').forEach(g => g.addEventListener('click', () => {
+        proSelectedDate = g.dataset.pdate;
+        renderProteinTracker();
+      }));
+
+      // Inspector bar update
+      const sel = days.find(d => d.iso === proSelectedDate) || days[days.length - 1];
+      const inspDate = document.getElementById('pro-insp-date');
+      const inspVal = document.getElementById('pro-insp-val');
+      const inspOpen = document.getElementById('pro-insp-open');
+      if (sel) {
+        inspDate.textContent = sel.iso === todayISO() ? `Today (${sel.wk}, ${sel.shortLbl})` : `${sel.wk}, ${sel.iso}`;
+        if (!sel.hasLog) {
+          inspVal.textContent = `No meals logged · Goal ${sel.goal}g`;
+          inspVal.style.color = 'var(--muted)';
+        } else if (sel.deficit > 0) {
+          inspVal.textContent = `${sel.eaten}g / ${sel.goal}g · Deficiency: -${sel.deficit}g (${sel.pct}%)`;
+          inspVal.style.color = sel.pct >= 70 ? 'var(--amber)' : 'var(--danger)';
+        } else {
+          inspVal.textContent = `${sel.eaten}g / ${sel.goal}g · Target hit${sel.surplus > 0 ? ` (+${sel.surplus}g)` : ''}`;
+          inspVal.style.color = 'var(--accent)';
+        }
+        inspOpen.classList.remove('hidden');
+        inspOpen.onclick = () => {
+          selectedDateISO = sel.iso;
+          activeDayKey = weekdayKey(new Date(sel.iso + 'T12:00:00'));
+          switchTab('today');
+        };
+      }
+
+      // Stored Day-by-Day Deficiency History Log (all persisted dates, newest first)
+      const allKeys = Object.keys(hist).sort().reverse();
+      document.getElementById('pro-hist-summary').textContent = `${allKeys.length} ${allKeys.length === 1 ? 'day' : 'days'} stored`;
+      const histEl = document.getElementById('pro-hist');
+      if (!allKeys.length) {
+        histEl.innerHTML = `<div class="empty-log"><div class="empty-log-title">No protein history yet</div><div class="empty-log-sub">Log meals on Today — every day's intake and deficiency will be stored here automatically.</div></div>`;
+      } else {
+        histEl.innerHTML = allKeys.slice(0, 30).map(iso => {
+          const r = hist[iso];
+          const eaten = Math.round((Number(r.eaten) || 0) * 10) / 10;
+          const goal = Number(r.goal) || curGoal;
+          const deficit = Math.max(0, Math.round((goal - eaten) * 10) / 10);
+          const pct = goal > 0 ? Math.min(100, Math.round((eaten / goal) * 100)) : 0;
+          const dObj = new Date(iso + 'T12:00:00');
+          const wk = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dObj.getDay()];
+          const pillCls = deficit <= 0 ? 'hit' : (pct >= 70 ? 'mid' : 'bad');
+          const pillTxt = deficit <= 0 ? (r.surplus > 0 ? `Hit +${r.surplus}g` : 'Goal hit') : `-${deficit}g short`;
+          const barCol = deficit <= 0 ? 'var(--accent)' : (pct >= 70 ? 'var(--amber)' : 'var(--danger)');
+          return `<div class="pro-hist-row" data-phdate="${iso}">
+            <div class="grow" style="min-width:0;">
+              <div class="row between" style="gap:6px;">
+                <span class="xs bold" style="color:var(--text);">${iso === todayISO() ? 'Today' : wk} <span class="mono muted" style="font-weight:600; font-size:11px;">${iso}</span></span>
+                <span class="xxs num" style="color:var(--text-2); font-weight:700;">${eaten}g / ${goal}g (${pct}%)</span>
+              </div>
+              <div class="pro-h-bar"><div class="pro-h-fill" style="width:${pct}%; background:${barCol};"></div></div>
+            </div>
+            <span class="pro-pill ${pillCls} num">${pillTxt}</span>
+          </div>`;
+        }).join('');
+        histEl.querySelectorAll('[data-phdate]').forEach(row => row.addEventListener('click', () => {
+          const iso = row.dataset.phdate;
+          selectedDateISO = iso;
+          activeDayKey = weekdayKey(new Date(iso + 'T12:00:00'));
+          switchTab('today');
+        }));
+      }
+    }
+
     function renderWeight() {
+      renderProteinTracker();
       const ws = computeWeeklyStats();
       document.getElementById('wk-streak-lbl').textContent = `${ws.streak}d streak`;
       document.getElementById('wk-avg-cal').textContent = ws.avgCal ? ws.avgCal.toLocaleString() : '—';
@@ -2588,10 +3012,18 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
     }
 
     function buildReport() {
+      syncProteinHistory();
       const today = todayISO(), log = getLog(today), tot = totalsFor(weekdayKey(), log), info = getNativeInfo();
       const dates = Object.keys(state.logs).sort().slice(-7);
-      const lines = [`PG FitCoach Report (${today})`, `App v${info.versionName} (${info.versionCode})`, `Weight: ${latestWeight().toFixed(1)} → ${state.config.profile.goalWeight} kg`, `Today: ${tot.cal}/${state.config.targets.calories} kcal · ${tot.pro}/${state.config.targets.protein}g P · ${log.waterL}L · ${log.walkMin}m`];
-      dates.forEach(d => { const l = state.logs[d]; const t = totalsFor(weekdayKey(new Date(d+'T12:00:00')), l); lines.push(`- ${d}: ${t.cal} kcal, ${t.pro}g P, ${l.waterL}L, ${l.walkMin}m`); });
+      const pGoal = state.config.targets.protein;
+      const lines = [`PG FitCoach Report (${today})`, `App v${info.versionName} (${info.versionCode})`, `Weight: ${latestWeight().toFixed(1)} → ${state.config.profile.goalWeight} kg`, `Today: ${tot.cal}/${state.config.targets.calories} kcal · ${tot.pro}/${pGoal}g P · ${log.waterL}L · ${log.walkMin}m`];
+      dates.forEach(d => {
+        const l = state.logs[d];
+        const t = totalsFor(weekdayKey(new Date(d+'T12:00:00')), l);
+        const rec = (state.proteinHistory && state.proteinHistory[d]);
+        const def = rec ? rec.deficit : Math.max(0, Math.round((pGoal - t.pro) * 10) / 10);
+        lines.push(`- ${d}: ${t.cal} kcal, ${t.pro}/${rec ? rec.goal : pGoal}g P (${def > 0 ? `-${def}g short` : 'hit'}), ${l.waterL}L, ${l.walkMin}m`);
+      });
       return lines.join('\n');
     }
 
@@ -2602,6 +3034,7 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
     document.getElementById('btn-hdr-avatar').addEventListener('click', () => switchTab('profile'));
     document.getElementById('btn-jump-plan').addEventListener('click', () => { planSub = 'menu'; switchTab('plan'); });
     document.querySelectorAll('[data-plan-sub]').forEach(b => b.addEventListener('click', () => { planSub = b.dataset.planSub; renderPlan(); }));
+    document.querySelectorAll('#pro-range-seg [data-prange]').forEach(b => b.addEventListener('click', () => { proRange = Number(b.dataset.prange) || 7; renderProteinTracker(); }));
 
     function adjustWater(deltaL) {
       const l = getLog(selectedDateISO);
@@ -2839,12 +3272,14 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
       try {
         const fresh = loadState();
         if (fresh && fresh.logs) state.logs = fresh.logs;
+        if (fresh && fresh.proteinHistory) state.proteinHistory = fresh.proteinHistory;
         if (fresh && fresh.weights) state.weights = fresh.weights;
         if (fresh && fresh.config) state.config = fresh.config;
         if (fresh && fresh.coach && Array.isArray(fresh.coach.messages) && !Object.keys(pendingAiCalls).length) {
           state.coach = fresh.coach;
         }
       } catch (_) {}
+      syncProteinHistory();
       if (typeof window.__onWidgetSync === 'function') window.__onWidgetSync();
       renderToday();
       renderCoach();
@@ -2901,6 +3336,7 @@ Whenever you estimate a meal photo or uneaten meal the user wants to log, append
 
     const init = getNativeInfo();
     window.__applyTheme(init.isDark, init.themeMode || state.themeMode || 'dark');
+    if (Object.keys(state.logs || {}).length && !Object.keys(state.proteinHistory || {}).length) { syncProteinHistory(); saveState(); }
     window.__onWidgetSync();
     renderToday(); renderPlan(); renderWeight(); renderProfile(); renderCoach();
   </script>
