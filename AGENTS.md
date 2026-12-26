@@ -14,3 +14,4 @@
    - Add an automated assertion in `scripts/pre_release_check.py` when possible so it can never regress silently.
 5. **OTA-first delivery:** Ship UI/JS/diet/Coach-prompt fixes via **Silent Live Bundle OTA** (`ota/index.html` + `bundle.json`) to avoid Samsung Auto Blocker APK installs. Only rebuild an APK when native Kotlin/XML/Manifest/Gradle code changes.
 6. **Keep `loadDataWithBaseURL("file:///android_asset/index.html", ...)` intact** and **always sign APKs with the same keystore** (`dc25bf3ede2bd63757051a25ef79cad572f02d59072d80965b9f14eec43668b2`) so user data is never lost.
+7. **Dedicated QA agent gate:** Before every commit, Silent OTA push, or APK release, invoke the **`qa_guardrail`** subagent (spec in [`.agents/qa_guardrail.md`](./.agents/qa_guardrail.md)) and wait for `VERDICT: PASS` before publishing.
