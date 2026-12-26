@@ -1,0 +1,84 @@
+# PG FitCoach — Bug & Regression Guardrails
+
+> **Rule:** Before editing ANY code in `PGFitCoach`, read this file to make sure none of the issues below are reintroduced. After fixing any new bug, append an entry here AND add an automated assertion in [`scripts/pre_release_check.py`](scripts/pre_release_check.py) if automatable.
+
+---
+
+## Mandatory Pre-Push Checklist
+
+1. Never run parallel `replace_file_content` calls on overlapping ranges of `app/src/main/assets/index.html`.
+2. Run `python3 scripts/pre_release_check.py` (passes DOM ID, `innerHTML` ID-wipe, JS syntax, Gemini model, secret scan, and regression assertions).
+3. For **UI / diet / JS-only changes**, ALWAYS ship via **Silent Live Bundle OTA** (`ota/index.html` + `bundle.json`), NOT a new APK — avoids Samsung Auto Blocker prompts.
+4. For **Kotlin / native changes**, keep signing with the exact same `~/.android/debug.keystore` (cert SHA-256: `dc25bf3ede2bd63757051a25ef79cad572f02d59072d80965b9f14eec43668b2`) so in-place updates preserve all user data and API keys.
+5. After editing `app/src/main/assets/index.html`, always copy it to `ota/index.html`, update `bundle.json` SHA-256 + bump `bundleVersion`, push, and run `python3 scripts/pre_release_check.py --check-ota`.
+
+---
+
+## Known Past Bugs & Permanent Guardrails
+
+### BUG-001 — Missing HTML Block Crashed JS Initialization (`v1.5.0` → fixed in `v1.5.1`)
+- **Symptom:** Coach tab completely broken — Photo add, Send chat, Voice mic, Menu Picker, Theme switcher, and `Check` OTA button stopped responding.
+- **Root Cause:** Parallel edits to `index.html` dropped the `Daily Reminders` HTML block (`rem-water`, `rem-lunch`, `rem-walk`, `btn-test-notif`). At startup, `.addEventListener(...)` on `null` threw a `TypeError` before registering Coach/OTA listeners.
+- **Guardrail:**
+  - Never perform parallel edits on `app/src/main/assets/index.html`.
+  - Wrap optional element listener attachments with null checks (`if (el) el.addEventListener(...)`).
+  - `pre_release_check.py` verifies **every** `getElementById('...')` in JS exists in HTML (`0` missing IDs).
+
+### BUG-002 — `innerHTML` Wiped Static IDs, Freezing Calorie Deduction & Meal Ticks (`v1.5.0–1.5.3` → fixed in `v1.5.4 / OTA #6`)
+- **Symptom:** Removing logged food didn't deduct calories or update the eaten list; tapping Planned Meals only showed the tick after restarting the app.
+- **Root Cause:** Inside `renderToday()`, `splitLine.innerHTML = '<span>Est. Carbs: <b>...</b>...</span>'` overwrote and **deleted** `id="m-carbs"` and `id="m-fats"` after the first render. On every subsequent render, `document.getElementById('m-carbs').textContent = ...` threw a `TypeError` *before* redrawing `eaten-list`, `planned-list`, smart card, or widget.
+- **Guardrail:**
+  - Never replace a container's `innerHTML` if it contains static `id="..."` elements queried elsewhere unless those exact IDs are preserved inside the replacement template.
+  - `pre_release_check.py` checks `splitLine.innerHTML` preserves `id="m-carbs"` and `id="m-fats"`, and scans for any `.innerHTML =` that might drop referenced IDs.
+
+### BUG-003 — Faint Remove Cross & Fragile Index-Based Deletion (`v1.3.0–1.5.3` → fixed in `v1.5.4 / OTA #6`)
+- **Symptom:** Hard to see/tap `×` button in `Aaj Kya Khaya`, and removing duplicate logged foods relied on array index.
+- **Root Cause:** Tiny `26×26px` faint `×` button; delete handler used `log.extras.splice(idx, 1)` instead of unique `uid`.
+- **Guardrail:**
+  - Always use the visible red dustbin button (`.del-btn`, `34×34px`, `TRASH_SVG`) and delete extras by `uid` (`findIndex(e => e.uid === uid)`), with 4-second **Undo** toast support.
+  - Keep generous `36×36px` `.chk-hit` tap area around Planned Meal checkboxes.
+
+### BUG-004 — `localStorage` Photo Quota Overflow (`v1.5.0` → fixed in `v1.5.1`)
+- **Symptom:** Sending multiple meal photos silently stopped persisting Coach chat state.
+- **Root Cause:** Base64 chat photos accumulated unboundedly in `localStorage`.
+- **Guardrail:**
+  - `saveState()` must keep only the 3 most recent chat photos and include a quota-error fallback dropping old photos.
+
+### BUG-005 — Gemini HTTP 503 Single-Model Failure & Misleading Error Text (`v1.5.1–1.5.2` → fixed in `v1.5.3 / OTA #5`)
+- **Symptom:** Coach showed raw `HTTP 503: gemini-helium is currently experiencing high demand`, then misleadingly told the user *"Add a free Gemini key in Profile → AI Coach"* even though their key was already set. No Retry button.
+- **Root Cause:** `WebAppBridge.kt` only called `gemini-helium` once; `offlineAdvice()` didn't distinguish `aiFailed === true` from missing API key.
+- **Guardrail:**
+  - Keep multi-model fallback chain in `WebAppBridge.kt` (`gemini-helium` → `gemini-3.5-flash-lite` → `gemini-4-hydrogen` → `gemini-3.1-flash-lite`) for HTTP `404`/`429`/`500`/`502`/`503`/`504` and timeouts.
+  - Never use deprecated models (`gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`).
+  - Keep `aiFailed` flag in `offlineAdvice()` and the one-tap **`↻ Retry AI`** button on failed replies.
+
+### BUG-006 — Existing Users Didn't Get Menu Updates on OTA (`v1.5.2 / OTA #4`)
+- **Symptom:** Updating `buildDefaultConfig().weekPlan` alone doesn't update devices that already have `localStorage` state saved.
+- **Root Cause:** `loadState()` returned the saved `p.config.weekPlan` unconditionally.
+- **Guardrail:**
+  - Whenever changing default PG menu items, bump `configVersion` in `buildDefaultConfig()` and add a targeted migration in `loadState()` that updates only the changed menu slots while preserving user logs, profile, API settings, and custom edits to other meals.
+
+### BUG-007 — OTA Cache & "No Update" False Negatives (`v1.0.0–1.2.0` → fixed in `v1.1.0 / v1.4.0`)
+- **Symptom:** App showed "No update" right after pushing a new `update.json` / `bundle.json`.
+- **Root Cause:** GitHub `raw.githubusercontent.com` caches for ~300s (`max-age=300`) and early builds lacked `?t=<timestamp>` / `useCaches = false`.
+- **Guardrail:**
+  - Always keep `?t=<timestamp>` cache-buster and `useCaches = false` in `OtaUpdater.kt`.
+  - Keep `bundle.json` `sha256` strictly matching `ota/index.html`.
+  - Never change `loadDataWithBaseURL("file:///android_asset/index.html", ...)` — changing that base URL breaks `localStorage` origin and wipes user data!
+
+### BUG-008 — Unnecessary Samsung Auto Blocker Prompts (`v1.0.0–1.3.1` → fixed in `v1.4.0`)
+- **Symptom:** Every UI/diet tweak forced installing an APK and turning off Samsung Auto Blocker.
+- **Guardrail:**
+  - Prefer **Silent Live Bundle OTA** (`ota/index.html` + `bundle.json`) for every HTML/CSS/JS/diet change. Only build a native APK when Kotlin/XML/Manifest/Gradle changes are strictly required.
+
+### BUG-009 — Android 15 Edge-to-Edge Status Bar Overlap (`v1.1.0` → fixed in `v1.2.0`)
+- **Symptom:** Top header / Profile button overlapped Android status bar.
+- **Guardrail:**
+  - Keep `WindowInsetsCompat` system-bar padding listener in `MainActivity.kt`.
+
+---
+
+## Domain & Security Rules
+- **Diet facts:** Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil + starch, NOT real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Weekday outside lunches: Chicken Biryani (2 pcs), Naan + Chole, Puri Sabji. Never combine roti + rice.
+- **Secrets:** Never hardcode Gemini API keys (`AIza...`), tokens, `local.properties`, or `*.jks`/`*.keystore` into the repo.
+- **Hosting:** Release APKs go in `releases/PGFitCoach-v*.apk` (GitHub Release asset upload endpoint returns 401 in this environment).
