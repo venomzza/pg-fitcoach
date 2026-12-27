@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 16,
-  "bundleName": "1.6.5",
+  "bundleVersion": 17,
+  "bundleName": "1.6.6",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "68979d627a8fd115f0a94ec48e2e5016fa7d1fdc5c84cfb410c27ce1e52b54ff",
-  "releaseNotes": "v1.6.5 (OTA #16): Always show Breakfast, Lunch, Snack & Dinner editorial cards on Dashboard with per-slot + quick-add buttons, one-tap Brkfst/Lunch/Snack/Dinner move pills on legacy unsorted items (so you can clearly separate Lunch rice vs Dinner rice), and daily protein target updated from 110g to 80g (with auto-migration & live protein graph sync)."
+  "sha256": "f4ce5704b685e5b635ca3701b80ab3f419c90f2423e8df63941154deb0a4959c",
+  "releaseNotes": "v1.6.6 (OTA #17): Fixes photo meal logging missing Paneer/Gravy! Adds itemized bullet parser (extracts Rice + Matar/Analog Paneer + PG Gravy individually with grams/kcal/protein), retroactively shows + Add to Log (with item preview) on older photo replies, pushes local edits before pulling in Sync Now, and wraps Unsorted slot pills on narrow screens."
 }
