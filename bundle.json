@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 17,
-  "bundleName": "1.6.6",
+  "bundleVersion": 18,
+  "bundleName": "1.6.7",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "f4ce5704b685e5b635ca3701b80ab3f419c90f2423e8df63941154deb0a4959c",
-  "releaseNotes": "v1.6.6 (OTA #17): Fixes photo meal logging missing Paneer/Gravy! Adds itemized bullet parser (extracts Rice + Matar/Analog Paneer + PG Gravy individually with grams/kcal/protein), retroactively shows + Add to Log (with item preview) on older photo replies, pushes local edits before pulling in Sync Now, and wraps Unsorted slot pills on narrow screens."
+  "sha256": "a5e8d967bc94b89ddb312269e17fbe5bc0dbaf57056bdc922fef9cf9582b84fa",
+  "releaseNotes": "v1.6.7 (OTA #18): Coach Conversation Memory! Coach now remembers the last 10 messages (including photo/log context, without sending bulky images) plus your last 3 days of logged meals so follow-ups like \"usme se aadha khaya\" or \"wo paneer\" stay accurate and consistent."
 }
