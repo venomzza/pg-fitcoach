@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 18,
-  "bundleName": "1.6.7",
+  "bundleVersion": 19,
+  "bundleName": "1.6.8",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "a5e8d967bc94b89ddb312269e17fbe5bc0dbaf57056bdc922fef9cf9582b84fa",
-  "releaseNotes": "v1.6.7 (OTA #18): Coach Conversation Memory! Coach now remembers the last 10 messages (including photo/log context, without sending bulky images) plus your last 3 days of logged meals so follow-ups like \"usme se aadha khaya\" or \"wo paneer\" stay accurate and consistent."
+  "sha256": "916b6623a513d365f1fd35e37428f00499088ae72252c5c3a26ca6a35510d5ab",
+  "releaseNotes": "v1.6.8 (OTA #19): Tuesday morning menu updated to PG Pasta (~180g) + 3 boiled eggs (441 kcal, 23g P)! Added PG Pasta to Food Catalog, auto-migration (configVersion 2026-12-29.1), and updated Coach AI rules."
 }

@@ -1534,8 +1534,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.7', versionCode: 10, bundleVersion: 18, bundleName: '1.6.7', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.7', versionCode: 10, bundleVersion: 18, bundleName: '1.6.7', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.8', versionCode: 10, bundleVersion: 19, bundleName: '1.6.8', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.8', versionCode: 10, bundleVersion: 19, bundleName: '1.6.8', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1594,7 +1594,8 @@
       { id: 'chicken_biryani', name: 'Chicken Biryani (2 pcs chicken)', cat: 'pg', unit: '1 plate', grams: 350, cal: 650, pro: 25, warn: 'Eat 60–70% rice + both chicken pcs + dahi. Dinner: skip rice, 1–2 roti + 3–4 egg whites + 25m walk!', keys: ['chicken biryani','biryani'] },
       { id: 'naan_chole', name: 'Naan + Chole (1 large naan)', cat: 'pg', unit: '1 plate', grams: 300, cal: 620, pro: 16, warn: '2 butter naan = ~820 kcal! Prefer plain naan/roti. Dinner: 3–4 egg whites + salad + 25m walk!', keys: ['naan chole','naan sabji','naan aur chole','naan with chole'] },
       { id: 'naan', name: 'Plain / Butter Naan', cat: 'pg', unit: '1 pc', grams: 100, cal: 290, pro: 8, warn: 'Skip butter & prefer tandoori roti when possible.', keys: ['butter naan','plain naan','naan'] },
-      { id: 'puri_sabji', name: 'Puri Sabji Plate (3–4 puri)', cat: 'pg', unit: '1 plate', grams: 280, cal: 600, pro: 9, warn: 'High oil + low protein — max 3 puri. Dinner: 1 roti max + 3–4 egg whites + dahi + 30m walk!', keys: ['puri sabji','poori sabji','puri aloo'] }
+      { id: 'puri_sabji', name: 'Puri Sabji Plate (3–4 puri)', cat: 'pg', unit: '1 plate', grams: 280, cal: 600, pro: 9, warn: 'High oil + low protein — max 3 puri. Dinner: 1 roti max + 3–4 egg whites + dahi + 30m walk!', keys: ['puri sabji','poori sabji','puri aloo'] },
+      { id: 'pasta', name: 'PG Pasta (Red/Masala)', cat: 'pg', unit: '1 bowl', grams: 180, cal: 280, pro: 7, warn: 'Refined carb + oil — keep to 1 bowl (~180g) and pair with boiled eggs.', keys: ['pasta','macaroni','penne'] }
     ];
 
     const LUNCH_SWAPS = [
@@ -1609,7 +1610,7 @@
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-26.3',
+        configVersion: '2026-12-29.1',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 80, waterL: 3.0, walkMin: 30 },
         weekPlan: {
@@ -1619,8 +1620,8 @@
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 apple or guava (~150g)', cal: 185, pro: 7 },
             dinner: { title: 'Dinner', time: '8 PM', pg: 'Kadhi + rice + 2 whites', hack: '1 bowl kadhi (180g) + 1 katori rice (150g) + salad + 2 egg whites', cal: 424, pro: 17 }
           }},
-          tue: { alert: '1 oily PG paratha (~110g) max. Protein is low today (~76g) — add whey or 4 egg whites.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Paratha + 3 eggs', hack: '1 paratha (110g) + light aloo sabji (~60g) + 3 eggs (2 whole, 1 white)', cal: 510, pro: 22 },
+          tue: { alert: 'Pasta is carb/oil-heavy — stick to 1 bowl (~180g) + eggs. Add 1 extra egg white to clear 80g protein!', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Pasta + 3 eggs', hack: '1 bowl PG pasta (~180g, skip extra cheese/mayo) + 3 boiled eggs (2 whole, 1 white)', cal: 441, pro: 23 },
             lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Paneer + sprouts', hack: '100g real paneer + 100g sprouts + 100g dahi + salad (150g)', cal: 475, pro: 31 },
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee / green tea + 20g makhana + 1 fruit (~150g)', cal: 145, pro: 3 },
             dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti (70g atta) + less aloo (~100g) + 100g dahi + salad + 2 egg whites', cal: 447, pro: 20 }
@@ -1849,7 +1850,8 @@
                     const cur = p.config.weekPlan[dk].meals[sl];
                     const nxt = fresh.weekPlan[dk].meals[sl];
                     const isWeekendSwap = (dk === 'sat' || dk === 'sun') && (sl === 'breakfast' || sl === 'lunch') && cur && knownSwapped.has(cur.pg);
-                    if (!cur || cur.pg === nxt.pg || isWeekendSwap) p.config.weekPlan[dk].meals[sl] = nxt;
+                    const isTuePastaUpdate = dk === 'tue' && sl === 'breakfast' && cur && cur.pg === '1 Paratha + 3 eggs';
+                    if (!cur || cur.pg === nxt.pg || isWeekendSwap || isTuePastaUpdate) p.config.weekPlan[dk].meals[sl] = nxt;
                   });
                 });
               }
@@ -3491,7 +3493,7 @@ Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes order
 Today (${today}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk. Current meal window: ${curSlot}.
 Recent 3-day logged meals (for memory):
 ${buildRecentLogsContext()}
-Rules: Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
+Rules: Tuesday = Pasta (B, ~1 bowl 180g max + boiled eggs). Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
 ACCURACY RULES:
 - Always use COOKED weights for Indian meals unless user specifies dry/raw (e.g. 100g cooked rice ~130 kcal / 2.7g P; 1 medium roti 35g ~100 kcal / 3g P; 100g cooked dal/rajma/chole ~105-120 kcal / 5-6g P; 50g dry soya ~172 kcal / 26g P; 1 whole boiled egg ~72 kcal / 6.3g P; 1 egg white ~17 kcal / 3.6g P).
 - Keep numbers internally consistent: protein*4 + carbs*4 + fat*9 must closely match total kcal. Sum of item kcals must match Total kcal.
