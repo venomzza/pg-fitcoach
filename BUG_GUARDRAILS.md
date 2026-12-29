@@ -117,6 +117,6 @@
 ---
 
 ## Domain & Security Rules
-- **Diet facts:** Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil + starch, NOT real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Weekday outside lunches: Chicken Biryani (2 pcs), Naan + Chole, Puri Sabji. Never combine roti + rice.
+- **Diet facts:** Daily target = `1,800 kcal`, **`80g protein`**. **Tuesday & Thursday = NO EGGS (pure veg default — soya, real paneer, sprouts, dahi, roasted chana)**. Tuesday = Pasta (B, ~180g). Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil + starch, NOT real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Weekday outside lunches: Chicken Biryani (2 pcs), Naan + Chole, Puri Sabji. Never combine roti + rice.
 - **Secrets:** Never hardcode Gemini API keys (`AIza...`), tokens, `local.properties`, or `*.jks`/`*.keystore` into the repo.
 - **Hosting:** Release APKs go in `releases/PGFitCoach-v*.apk` (GitHub Release asset upload endpoint returns 401 in this environment).

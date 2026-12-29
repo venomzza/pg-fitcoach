@@ -1534,8 +1534,8 @@
     const hasNative = () => typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null;
 
     function getNativeInfo() {
-      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.8', versionCode: 10, bundleVersion: 19, bundleName: '1.6.8', otaUrl: '', themeMode: 'dark', isDark: true };
-      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.8', versionCode: 10, bundleVersion: 19, bundleName: '1.6.8', otaUrl: '', themeMode: 'dark', isDark: true }; }
+      if (!hasNative()) return { isNativeAndroid: false, versionName: '1.6.9', versionCode: 10, bundleVersion: 20, bundleName: '1.6.9', otaUrl: '', themeMode: 'dark', isDark: true };
+      try { return JSON.parse(window.AndroidBridge.getAppInfo()); } catch (e) { return { isNativeAndroid: true, versionName: '1.6.9', versionCode: 10, bundleVersion: 20, bundleName: '1.6.9', otaUrl: '', themeMode: 'dark', isDark: true }; }
     }
     function getCoachCfg() {
       if (!hasNative() || !window.AndroidBridge.getCoachConfig) {
@@ -1610,7 +1610,7 @@
 
     function buildDefaultConfig() {
       return {
-        configVersion: '2026-12-29.1',
+        configVersion: '2026-12-29.2',
         profile: { name: '', age: 24, height: "5'11\"", startWeight: 90, milestoneWeight: 82, goalWeight: 76, gender: 'M', lifestyle: 'Sedentary / Kettle-Only' },
         targets: { calories: 1800, protein: 80, waterL: 3.0, walkMin: 30 },
         weekPlan: {
@@ -1620,11 +1620,11 @@
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 apple or guava (~150g)', cal: 185, pro: 7 },
             dinner: { title: 'Dinner', time: '8 PM', pg: 'Kadhi + rice + 2 whites', hack: '1 bowl kadhi (180g) + 1 katori rice (150g) + salad + 2 egg whites', cal: 424, pro: 17 }
           }},
-          tue: { alert: 'Pasta is carb/oil-heavy — stick to 1 bowl (~180g) + eggs. Add 1 extra egg white to clear 80g protein!', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Pasta + 3 eggs', hack: '1 bowl PG pasta (~180g, skip extra cheese/mayo) + 3 boiled eggs (2 whole, 1 white)', cal: 441, pro: 23 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Paneer + sprouts', hack: '100g real paneer + 100g sprouts + 100g dahi + salad (150g)', cal: 475, pro: 31 },
-            snack: { title: 'Snack', time: '4:30 PM', pg: 'Makhana + fruit', hack: 'Black coffee / green tea + 20g makhana + 1 fruit (~150g)', cal: 145, pro: 3 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti (70g atta) + less aloo (~100g) + 100g dahi + salad + 2 egg whites', cal: 447, pro: 20 }
+          tue: { alert: 'Veg / No-egg day! Pasta (~180g) max — hit 86g P with kettle soya, sprouts, real paneer & dahi.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Pasta + dahi', hack: '1 bowl PG pasta (~180g, skip extra cheese/mayo) + 150g dahi', cal: 370, pro: 12 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya + sprouts bowl', hack: '50g dry mini soya chunks + 100g sprouts + 150g dahi + salad (150g)', cal: 412, pro: 41 },
+            snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee / green tea + 30g roasted chana + 1 fruit (~150g)', cal: 185, pro: 7 },
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + paneer', hack: '2 thin roti + less aloo (~100g) + 75g real paneer + 100g dahi + salad', cal: 612, pro: 26 }
           }},
           wed: { alert: 'Puri is oil-heavy — max 2 pcs (60g) and walk 20 min after dinner.', meals: {
             breakfast: { title: 'Breakfast', time: '9 AM', pg: '2 Puri + 2 eggs', hack: 'Max 2 puri (60g) + light aloo (~75g) + 2 boiled eggs', cal: 469, pro: 17 },
@@ -1632,11 +1632,11 @@
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit (~150g)', cal: 185, pro: 7 },
             dinner: { title: 'Dinner', time: '8 PM', pg: 'Rajma + 2 roti', hack: '1.5 bowl rajma (270g, more beans) + 2 roti + salad + 2 egg whites', cal: 559, pro: 28 }
           }},
-          thu: { alert: 'Keep lunch high-protein with tandoori chicken (140g) or 50g soya.', meals: {
-            breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Paratha / chane + eggs', hack: '1 paratha (110g) + small chole (~50g) + 3 eggs (2 whole, 1 white)', cal: 504, pro: 24 },
-            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Tandoori chicken', hack: '140g plain tandoori chicken tikka + salad (150g)', cal: 271, pro: 39 },
+          thu: { alert: 'Veg / No-egg day! Keep 1 paratha max — soya + real paneer + sprouts hit ~89g P cleanly.', meals: {
+            breakfast: { title: 'Breakfast', time: '9 AM', pg: '1 Paratha + chane + dahi', hack: '1 paratha (110g) + 0.5 bowl chole (~90g) + 150g dahi', cal: 475, pro: 15 },
+            lunch: { title: 'Lunch', time: '1:30 PM', pg: 'Soya + sprouts bowl', hack: '50g dry mini soya chunks + 100g sprouts + 150g dahi + salad (150g)', cal: 412, pro: 41 },
             snack: { title: 'Snack', time: '4:30 PM', pg: 'Roasted chana + fruit', hack: 'Black coffee + 30g roasted chana + 1 fruit (~150g)', cal: 185, pro: 7 },
-            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + whites', hack: '2 thin roti + less aloo (~100g) + 100g dahi + salad + 2 egg whites', cal: 447, pro: 20 }
+            dinner: { title: 'Dinner', time: '8 PM', pg: '2 Roti + aloo + paneer', hack: '2 thin roti + less aloo (~100g) + 75g real paneer + 100g dahi + salad', cal: 612, pro: 26 }
           }},
           fri: { alert: '1 aloo paratha (~110g) max — skip extra butter or ghee.', meals: {
             breakfast: { title: 'Breakfast', time: '9 AM', pg: 'Aloo paratha + 3 eggs', hack: '1 aloo paratha (110g) + 150g dahi + 3 eggs (2 whole, 1 white)', cal: 531, pro: 27 },
@@ -1850,8 +1850,9 @@
                     const cur = p.config.weekPlan[dk].meals[sl];
                     const nxt = fresh.weekPlan[dk].meals[sl];
                     const isWeekendSwap = (dk === 'sat' || dk === 'sun') && (sl === 'breakfast' || sl === 'lunch') && cur && knownSwapped.has(cur.pg);
-                    const isTuePastaUpdate = dk === 'tue' && sl === 'breakfast' && cur && cur.pg === '1 Paratha + 3 eggs';
-                    if (!cur || cur.pg === nxt.pg || isWeekendSwap || isTuePastaUpdate) p.config.weekPlan[dk].meals[sl] = nxt;
+                    const oldVegTueThu = new Set(['1 Paratha + 3 eggs','Pasta + 3 eggs','Paneer + sprouts','Makhana + fruit','2 Roti + aloo + whites','Paratha / chane + eggs','Tandoori chicken']);
+                    const isTueThuVeg = (dk === 'tue' || dk === 'thu') && cur && oldVegTueThu.has(cur.pg);
+                    if (!cur || cur.pg === nxt.pg || isWeekendSwap || isTueThuVeg) p.config.weekPlan[dk].meals[sl] = nxt;
                   });
                 });
               }
@@ -2041,13 +2042,14 @@
       const cl = t.calories - tot.cal;
       const pl = Math.max(0, Math.round(t.protein - tot.pro));
       const hr = new Date().getHours();
-      if (cl < -100) return { lbl: 'OVER BUDGET', text: `<b>${Math.abs(cl)} kcal over</b> today — keep remaining meals strictly egg whites + salad and walk <b>25–30 min</b>.` };
-      if (hr >= 17 && tot.pro < t.protein * 0.6) return { lbl: 'PROTEIN GAP', text: `Only <b>${tot.pro}g protein</b> so far (${pl}g left). Add <b>3–4 boiled egg whites</b> or <b>50g soya chunks</b> tonight.` };
-      if (hr < 11) return { lbl: 'MORNING PLAN', text: `Limit PG paratha/puri and pair with <b>3 boiled eggs</b>. Remaining: <b>${Math.max(0,cl)} kcal · ${pl}g P</b>.` };
-      if (hr < 15) return { lbl: 'LUNCH PICK', text: `Best kettle option: <b>50g soya + dahi + 2 eggs</b> (41g P). Ordering outside? Pick <b>chicken biryani (2 pcs)</b> + skip 30% rice.` };
+      const noEgg = ['tue','thu'].includes(weekdayKey());
+      if (cl < -100) return { lbl: 'OVER BUDGET', text: `<b>${Math.abs(cl)} kcal over</b> today — keep remaining meals strictly ${noEgg ? '50g soya / plain dahi + salad' : 'egg whites + salad'} and walk <b>25–30 min</b>.` };
+      if (hr >= 17 && tot.pro < t.protein * 0.6) return { lbl: 'PROTEIN GAP', text: `Only <b>${tot.pro}g protein</b> so far (${pl}g left). Add ${noEgg ? '<b>50g soya chunks</b> or <b>75–100g real paneer</b>' : '<b>3–4 boiled egg whites</b> or <b>50g soya chunks</b>'} tonight.` };
+      if (hr < 11) return { lbl: 'MORNING PLAN', text: noEgg ? `No-egg day! Keep PG breakfast to 1 bowl/pc and pair with <b>150g dahi</b>. Remaining: <b>${Math.max(0,cl)} kcal · ${pl}g P</b>.` : `Limit PG paratha/puri and pair with <b>3 boiled eggs</b>. Remaining: <b>${Math.max(0,cl)} kcal · ${pl}g P</b>.` };
+      if (hr < 15) return { lbl: 'LUNCH PICK', text: noEgg ? `Best veg kettle option: <b>50g soya + 100g sprouts + dahi</b> (41g P) or <b>100g real paneer + sprouts</b> (31g P).` : `Best kettle option: <b>50g soya + dahi + 2 eggs</b> (41g P). Ordering outside? Pick <b>chicken biryani (2 pcs)</b> + skip 30% rice.` };
       if (hr < 19) return { lbl: 'EVENING PICK', text: `<b>Black coffee / green tea</b> + 1 fruit${cl > 550 ? ' + 30g roasted chana' : ''}. ${pl > 30 ? 'Plan high-protein dinner!' : 'On track!'}` };
-      if (hr < 22) return { lbl: 'DINNER PICK', text: `<b>${Math.max(0,cl)} kcal & ${pl}g P left</b> — 1–2 roti (no rice) + PG sabji + <b>${pl > 25 ? '3–4 egg whites + dahi' : 'dahi + salad'}</b> + 20m walk.` };
-      return { lbl: 'LATE NIGHT', text: `Warm water first. Still hungry? <b>2 boiled egg whites (~35 kcal)</b> or cucumber with chaat masala.` };
+      if (hr < 22) return { lbl: 'DINNER PICK', text: `<b>${Math.max(0,cl)} kcal & ${pl}g P left</b> — 1–2 roti (no rice) + PG sabji + <b>${pl > 25 ? (noEgg ? '75g real paneer + dahi' : '3–4 egg whites + dahi') : 'dahi + salad'}</b> + 20m walk.` };
+      return { lbl: 'LATE NIGHT', text: noEgg ? `Warm water first. Still hungry? <b>100g plain dahi</b> or cucumber with chaat masala.` : `Warm water first. Still hungry? <b>2 boiled egg whites (~35 kcal)</b> or cucumber with chaat masala.` };
     }
     function syncWidget() {
       if (!hasNative() || !window.AndroidBridge.syncWidgetStats) return;
@@ -3493,7 +3495,7 @@ Weekday lunch context: PG doesn't serve lunch Mon–Fri, so user sometimes order
 Today (${today}): ${tot.cal}/${t.calories} kcal, ${tot.pro}/${t.protein}g protein, ${log.waterL}L water, ${log.walkMin}m walk. Current meal window: ${curSlot}.
 Recent 3-day logged meals (for memory):
 ${buildRecentLogsContext()}
-Rules: Tuesday = Pasta (B, ~1 bowl 180g max + boiled eggs). Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
+Rules: Tuesday & Thursday = NO EGGS (default pure veg — use soya chunks, real paneer, sprouts, dahi, roasted chana instead of eggs). Tuesday morning = Pasta (~1 bowl 180g max + dahi). Saturday = Poha (B), Fried Rice (L), Analog Paneer (D — palm oil+starch, not real protein). Sunday = Chole Bhature (B), Chole Chawal (L), Aloo Gobhi (D). Never combine roti + rice.
 ACCURACY RULES:
 - Always use COOKED weights for Indian meals unless user specifies dry/raw (e.g. 100g cooked rice ~130 kcal / 2.7g P; 1 medium roti 35g ~100 kcal / 3g P; 100g cooked dal/rajma/chole ~105-120 kcal / 5-6g P; 50g dry soya ~172 kcal / 26g P; 1 whole boiled egg ~72 kcal / 6.3g P; 1 egg white ~17 kcal / 3.6g P).
 - Keep numbers internally consistent: protein*4 + carbs*4 + fat*9 must closely match total kcal. Sum of item kcals must match Total kcal.

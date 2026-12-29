@@ -1,8 +1,8 @@
 {
-  "bundleVersion": 19,
-  "bundleName": "1.6.8",
+  "bundleVersion": 20,
+  "bundleName": "1.6.9",
   "minAppCode": 7,
   "bundleUrl": "https://raw.githubusercontent.com/venomzza/pg-fitcoach/main/ota/index.html",
-  "sha256": "916b6623a513d365f1fd35e37428f00499088ae72252c5c3a26ca6a35510d5ab",
-  "releaseNotes": "v1.6.8 (OTA #19): Tuesday morning menu updated to PG Pasta (~180g) + 3 boiled eggs (441 kcal, 23g P)! Added PG Pasta to Food Catalog, auto-migration (configVersion 2026-12-29.1), and updated Coach AI rules."
+  "sha256": "25852afd94c7e7a88011c5cc7a3bff3161b14a104422592e1d904e5e1ba87768",
+  "releaseNotes": "v1.6.9 (OTA #20): Tuesday & Thursday are now 100% egg-free veg plans! Tue (Pasta + dahi, Soya+sprouts bowl, Roasted chana + fruit, Roti + aloo + real paneer = 1,579 kcal, 86g P) & Thu (1 Paratha + chole + dahi, Soya+sprouts bowl, Roasted chana + fruit, Roti + aloo + real paneer = 1,684 kcal, 89g P). Home smart nudges & Coach AI also skip eggs on Tue/Thu."
 }
